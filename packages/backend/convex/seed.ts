@@ -561,6 +561,28 @@ export const run = internalMutation({
       ],
     });
 
+    // --- Partner app onboarding + guided tour ----------------------------
+    const partnerOnboarding = [
+      { title: "Welcome, agent", body: "Accept nearby jobs and get rescue kits to travellers in minutes." },
+      { title: "Scan to hand over", body: "Scan the kit QR at pickup and return so everything stays tracked." },
+      { title: "Navigate & earn", body: "Open Google Maps or Waze to navigate, and watch your earnings per job." },
+    ];
+    for (let i = 0; i < partnerOnboarding.length; i++) {
+      await ctx.db.insert("onboardingSlides", {
+        tenantId, app: "partner", order: i, title: partnerOnboarding[i].title, body: partnerOnboarding[i].body,
+        imageUrl: `https://picsum.photos/seed/partner-onboard${i}/800/600`,
+        ctaLabel: i === partnerOnboarding.length - 1 ? "Start" : undefined, active: true,
+      });
+    }
+    await ctx.db.insert("tours", {
+      tenantId, app: "partner", key: "agent_basics", title: "Agent basics", description: "How to fulfil a job.", repeatable: true, active: true, sortOrder: 0,
+      steps: [
+        { target: "queue", title: "Your queue", body: "New and active jobs appear here, nearest first.", placement: "bottom", order: 0, route: "/queue" },
+        { target: "accept", title: "Accept a job", body: "Open a job to see the customer, kit and destination, then accept.", placement: "top", order: 1, route: "/queue" },
+        { target: "handover", title: "Hand over & return", body: "Scan the QR to mark pickup, then complete the return to release the deposit.", placement: "top", order: 2, route: "/queue" },
+      ],
+    });
+
     // --- Discount code + referral ----------------------------------------
     await ctx.db.insert("discountCodes", { tenantId, code: "REBOUND10", kind: "percent", value: 10, provider: "lemonsqueezy", maxRedemptions: 1000, redeemedCount: 42, active: true });
     await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "credited", provider: "lemonsqueezy", createdAt: t - 3 * DAY });

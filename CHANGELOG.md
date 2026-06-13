@@ -3,6 +3,30 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.4.0] — 2026-06-13
+
+Canonical backend grows the platform APIs that power the **Admin** and **Partner** satellites —
+the full three-app ecosystem is now live end-to-end on one Convex backend.
+
+### Added
+- **Admin/Merchant API** (`convex/admin.ts`, RBAC-guarded): overview KPIs; reservations +
+  refund / deposit-release / state-machine-checked override; integrations key-store (E6, secrets
+  encrypted at rest via `lib/secret.ts`, never returned); single-active payment provider switch
+  (E5); white-label theme update (E1); geofenced countries + regions (E8); RBAC roles + catalogue (E4).
+  `lib/adminAuth.requireActor` enforces permissions; `users.customRoleKeys` assigns tenant roles.
+- **Partner/Agent API** (`convex/partner.ts`): job queue, accept, advance through the reservation
+  state machine, live location broadcast, earnings (take-rate). `convex/chat.ts` — resource-scoped
+  reservation chat. `users.getDemoAgent`. Seeded partner onboarding + a guided tour.
+- Screenshot tooling for the satellites (`scripts/capture-admin.mjs`, `scripts/capture-partner.mjs`).
+
+### Verification
+- **45 unit tests** green (admin RBAC denial, secret masking, single-provider switch, custom-role
+  grant, money actions) + the customer read-API suite; `tsc --noEmit` clean.
+
+### Ecosystem
+- `travel-rescue-admin` **v0.1.0** (Next.js console) and `travel-rescue-partner` **v0.1.0** (Expo
+  agent app) are live against this backend, each with committed screenshots.
+
 ## [0.3.0] — 2026-06-13
 
 Customer Expo app — Phase 1 browse & funnel at Bounce design parity, running live

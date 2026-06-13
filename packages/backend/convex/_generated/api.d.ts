@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as catalogue from "../catalogue.js";
+import type * as chat from "../chat.js";
 import type * as content from "../content.js";
 import type * as healthcheck from "../healthcheck.js";
 import type * as lib_adminAuth from "../lib/adminAuth.js";
@@ -21,6 +22,7 @@ import type * as lib_rbac from "../lib/rbac.js";
 import type * as lib_reservationStateMachine from "../lib/reservationStateMachine.js";
 import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
+import type * as partner from "../partner.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
 import type * as reviews from "../reviews.js";
@@ -38,6 +40,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   catalogue: typeof catalogue;
+  chat: typeof chat;
   content: typeof content;
   healthcheck: typeof healthcheck;
   "lib/adminAuth": typeof lib_adminAuth;
@@ -49,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   "lib/reservationStateMachine": typeof lib_reservationStateMachine;
   "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
+  partner: typeof partner;
   regions: typeof regions;
   reservations: typeof reservations;
   reviews: typeof reviews;

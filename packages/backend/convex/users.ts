@@ -47,3 +47,18 @@ export const getDemoCustomer = query({
     return demo ? publicUser(demo) : null;
   },
 });
+
+export const getDemoAgent = query({
+  args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
+      .collect();
+    const demo =
+      users.find((u) => u.isDemo && u.roles.includes("agent")) ??
+      users.find((u) => u.roles.includes("agent"));
+    return demo ? publicUser(demo) : null;
+  },
+});
