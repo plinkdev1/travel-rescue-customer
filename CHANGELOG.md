@@ -3,6 +3,24 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.10.0] — 2026-06-13
+
+Auth scaffold — white-label & key-driven (E0/E2).
+
+### Added
+- **`auth.providers`** query — reports which OAuth providers (Google/Apple/Facebook) are configured
+  for the tenant in **Admin → Integrations** (`auth_<provider>` slots, seeded); no secrets returned.
+- **Customer sign-in screen** — branded; **one-tap demo + email work with no keys**, OAuth buttons
+  activate only when their keys are set (otherwise "Set up in Admin → Integrations"). Session state
+  (`signedIn` / email) in the store; Profile shows sign-in / sign-out.
+
+### Notes
+- Real session issuance (Convex Auth: Password + OAuth + a one-tap demo provider) drops in once keys
+  exist — the backend query + client UX are already shaped for it. Nothing is hard-coded.
+
+### Verification
+- **54 unit tests** green; backend + customer typecheck clean. 15 customer screenshots.
+
 ## [0.9.0] — 2026-06-13
 
 Partner provider-types backend (E10).

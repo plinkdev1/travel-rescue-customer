@@ -639,6 +639,9 @@ export const run = internalMutation({
     await mkIntegration("resend", "Resend (email)", true);
     await mkIntegration("expo_push", "Expo Push Notifications", true);
     await mkIntegration("openai", "AI Assistant (LLM)", false);
+    await mkIntegration("auth_google", "Sign in with Google (OAuth)", false);
+    await mkIntegration("auth_apple", "Sign in with Apple (OAuth)", false);
+    await mkIntegration("auth_facebook", "Sign in with Facebook (OAuth)", false);
 
     // --- Custom RBAC role example ----------------------------------------
     await ctx.db.insert("roles", { tenantId, key: "regional_manager", name: "Regional Manager", description: "Manages spots and regions for a market.", permissions: ["spots:manage", "regions:manage", "analytics:read_own"], isSystem: false });
@@ -748,7 +751,7 @@ export const run = internalMutation({
         physicalKits: 24,
         serviceJobs: 1,
         countries: 4,
-        integrations: 7,
+        integrations: 10,
         tours: 2,
         onboardingSlides: onboarding.length,
         discountCodes: 1,

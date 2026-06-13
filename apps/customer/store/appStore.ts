@@ -22,6 +22,10 @@ export type BookingDraft = {
 type AppState = {
   onboardingComplete: boolean;
   setOnboardingComplete: (v: boolean) => void;
+  signedIn: boolean;
+  userEmail: string | null;
+  signIn: (email?: string) => void;
+  signOut: () => void;
   mapsProvider: MapsProvider;
   setMapsProvider: (p: MapsProvider) => void;
   locale: string;
@@ -51,6 +55,10 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       onboardingComplete: false,
       setOnboardingComplete: (v) => set({ onboardingComplete: v }),
+      signedIn: false,
+      userEmail: null,
+      signIn: (email) => set({ signedIn: true, userEmail: email ?? null }),
+      signOut: () => set({ signedIn: false, userEmail: null }),
       mapsProvider: "google",
       setMapsProvider: (p) => set({ mapsProvider: p }),
       locale: "en",
@@ -68,6 +76,8 @@ export const useAppStore = create<AppState>()(
       ),
       partialize: (s) => ({
         onboardingComplete: s.onboardingComplete,
+        signedIn: s.signedIn,
+        userEmail: s.userEmail,
         mapsProvider: s.mapsProvider,
         locale: s.locale,
       }),

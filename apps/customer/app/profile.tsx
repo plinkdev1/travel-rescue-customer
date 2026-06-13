@@ -6,7 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { AppHeader } from "../components/AppHeader";
-import { Body, Card, Heading, Pill } from "../components/ui";
+import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
 import { useAppStore } from "../store/appStore";
 
@@ -34,6 +34,9 @@ export default function Profile() {
   const router = useRouter();
   const demo = useQuery(api.users.getDemoCustomer, {});
   const mapsProvider = useAppStore((s) => s.mapsProvider);
+  const signedIn = useAppStore((s) => s.signedIn);
+  const userEmail = useAppStore((s) => s.userEmail);
+  const signOut = useAppStore((s) => s.signOut);
   const initials = (demo?.name ?? "T")
     .split(" ")
     .map((w) => w[0])
@@ -66,6 +69,21 @@ export default function Profile() {
           </View>
           {demo?.isDemo ? <Pill label="Demo" bg={t.colors.surface.lavender} color={t.colors.accent.plum} /> : null}
         </View>
+
+        {!signedIn ? (
+          <Button label="Sign in or register" icon="log-in-outline" onPress={() => router.push("/signin")} style={{ marginTop: 8 }} />
+        ) : (
+          <Card style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Ionicons name="checkmark-circle" size={22} color={t.colors.success.text} />
+            <View style={{ flex: 1 }}>
+              <Body size="bodySm">Signed in</Body>
+              <Body weight="700" color={t.colors.text.ink}>{userEmail ?? "Demo traveller"}</Body>
+            </View>
+            <Pressable onPress={signOut}>
+              <Body weight="700" color={t.colors.brand.cta}>Sign out</Body>
+            </Pressable>
+          </Card>
+        )}
 
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 8, backgroundColor: t.colors.brand.primary }}>
           <Ionicons name="wallet-outline" size={26} color="#FFFFFF" />
