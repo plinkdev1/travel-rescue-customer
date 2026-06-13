@@ -3,6 +3,20 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.12.0] — 2026-06-13
+
+i18n rolled across the whole app ecosystem.
+
+### Added
+- `@rebound/i18n` catalogue gains provider-app strings (queue / available legs / service queue /
+  earnings / provider type / etc.) across the locales.
+- **partner / servicer / driver** apps now vendor the 16-language catalogue + a `useT()` hook +
+  a **language switcher** in settings; their queue/earnings/settings titles translate live (locale
+  persists per device). `scripts/capture-i18n.mjs` for multilingual screenshots.
+
+### Ecosystem
+- partner **v0.3.0**, servicer **v0.2.0**, driver **v0.2.0** — all 16 languages. (Admin next.)
+
 ## [0.11.0] — 2026-06-13
 
 Internationalization — **16 languages** live with a runtime switcher.

@@ -14,6 +14,8 @@ export type Catalogue = {
   signInRegister: string; signedIn: string; signOut: string; walletCredit: string; referEarn: string; language: string; settings: string; directions: string; navigation: string; replayOnboarding: string;
   authTitle: string; authSubtitle: string; continueDemo: string; orLabel: string; continueEmail: string; setupInAdmin: string;
   st_confirmed: string; st_active: string; st_completed: string; st_returned: string; st_cancelled: string; st_dispatched: string;
+  // Provider apps (partner / servicer / driver). Optional — missing locales fall back to EN.
+  yourQueue?: string; availableLegs?: string; serviceQueue?: string; earnings?: string; totalEarned?: string; profileSettings?: string; providerType?: string; accept?: string; navigate?: string; complete?: string; noItems?: string;
 };
 
 const en: Catalogue = {
@@ -26,6 +28,7 @@ const en: Catalogue = {
   signInRegister: "Sign in or register", signedIn: "Signed in", signOut: "Sign out", walletCredit: "Wallet credit", referEarn: "Refer & earn", language: "Language", settings: "Settings", directions: "Directions", navigation: "Navigation", replayOnboarding: "Replay onboarding",
   authTitle: "Sign in to see your booking", authSubtitle: "Create an account or sign in to make and manage your booking.", continueDemo: "Continue as demo traveller", orLabel: "or", continueEmail: "Continue with email", setupInAdmin: "Set up in Admin → Integrations to enable",
   st_confirmed: "Confirmed", st_active: "Active", st_completed: "Completed", st_returned: "Returned", st_cancelled: "Cancelled", st_dispatched: "Dispatched",
+  yourQueue: "Your queue", availableLegs: "Available legs", serviceQueue: "Service queue", earnings: "Earnings", totalEarned: "Total earned", profileSettings: "Profile & settings", providerType: "Provider type", accept: "Accept", navigate: "Navigate", complete: "Complete", noItems: "Nothing right now",
 };
 
 const es: Catalogue = {
@@ -38,6 +41,7 @@ const es: Catalogue = {
   signInRegister: "Inicia sesión o regístrate", signedIn: "Sesión iniciada", signOut: "Cerrar sesión", walletCredit: "Saldo del monedero", referEarn: "Invita y gana", language: "Idioma", settings: "Ajustes", directions: "Indicaciones", navigation: "Navegación", replayOnboarding: "Repetir introducción",
   authTitle: "Inicia sesión para ver tu reserva", authSubtitle: "Crea una cuenta o inicia sesión para gestionar tu reserva.", continueDemo: "Continuar como viajero de prueba", orLabel: "o", continueEmail: "Continuar con correo", setupInAdmin: "Actívalo en Admin → Integraciones",
   st_confirmed: "Confirmado", st_active: "Activo", st_completed: "Completado", st_returned: "Devuelto", st_cancelled: "Cancelado", st_dispatched: "Enviado",
+  yourQueue: "Tu cola", availableLegs: "Trayectos disponibles", serviceQueue: "Cola de servicio", earnings: "Ganancias", totalEarned: "Total ganado", profileSettings: "Perfil y ajustes", providerType: "Tipo de proveedor", accept: "Aceptar", navigate: "Navegar", complete: "Completar", noItems: "Nada por ahora",
 };
 
 const ptPT: Catalogue = {
@@ -166,6 +170,7 @@ const ar: Catalogue = {
   signInRegister: "تسجيل الدخول أو الاشتراك", signedIn: "تم تسجيل الدخول", signOut: "تسجيل الخروج", walletCredit: "رصيد المحفظة", referEarn: "ادعُ واربح", language: "اللغة", settings: "الإعدادات", directions: "الاتجاهات", navigation: "الملاحة", replayOnboarding: "إعادة التعريف",
   authTitle: "سجّل الدخول لرؤية حجزك", authSubtitle: "أنشئ حسابًا أو سجّل الدخول لإدارة حجزك.", continueDemo: "المتابعة كمسافر تجريبي", orLabel: "أو", continueEmail: "المتابعة بالبريد", setupInAdmin: "فعّله في الإدارة ← التكاملات",
   st_confirmed: "مؤكد", st_active: "نشط", st_completed: "مكتمل", st_returned: "أُعيد", st_cancelled: "أُلغي", st_dispatched: "أُرسل",
+  yourQueue: "قائمتك", availableLegs: "الرحلات المتاحة", serviceQueue: "قائمة الصيانة", earnings: "الأرباح", totalEarned: "إجمالي الأرباح", profileSettings: "الملف والإعدادات", providerType: "نوع المزوّد", accept: "قبول", navigate: "تنقّل", complete: "إكمال", noItems: "لا شيء الآن",
 };
 
 const ja: Catalogue = {
@@ -178,6 +183,7 @@ const ja: Catalogue = {
   signInRegister: "ログインまたは登録", signedIn: "ログイン済み", signOut: "ログアウト", walletCredit: "ウォレット残高", referEarn: "紹介して獲得", language: "言語", settings: "設定", directions: "経路", navigation: "ナビ", replayOnboarding: "案内を再生",
   authTitle: "予約を見るにはログイン", authSubtitle: "アカウントを作成またはログインして予約を管理します。", continueDemo: "デモ旅行者として続行", orLabel: "または", continueEmail: "メールで続行", setupInAdmin: "管理 → 連携で有効化",
   st_confirmed: "確認済み", st_active: "進行中", st_completed: "完了", st_returned: "返却済み", st_cancelled: "キャンセル", st_dispatched: "発送済み",
+  yourQueue: "あなたのキュー", availableLegs: "対応可能な区間", serviceQueue: "サービスキュー", earnings: "収益", totalEarned: "合計収益", profileSettings: "プロフィールと設定", providerType: "提供者タイプ", accept: "受ける", navigate: "ナビ", complete: "完了", noItems: "今はありません",
 };
 
 const ko: Catalogue = {
