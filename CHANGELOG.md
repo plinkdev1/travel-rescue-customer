@@ -3,6 +3,26 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.6.0] — 2026-06-13
+
+Two new provider apps — **Servicer** and **Driver** — live on the canonical backend, completing
+the 5-app ecosystem (E10 fulfilment roles).
+
+### Added
+- **Backend** (`servicer.ts`, `driver.ts`): servicer queue + inspect/complete (quality outcome →
+  kit decision + servicer payout); driver leg queue + accept/complete (state-machine validated) +
+  per-leg payout. `chat` participants broadened to all parties; `users.getDemoDriver/getDemoServicer`.
+- **Schema** (additive): `appSurface` += servicer/driver; `serviceJobs.reservationId` (fee basis).
+- **Seed**: servicer + driver onboarding & tours; an open delivery leg; a pending service job.
+- **Tooling**: `scripts/capture-servicer.mjs`, `scripts/capture-driver.mjs`; `docs/NEW-REPOS-SETUP.md`.
+
+### Verification
+- **53 unit tests** green (servicer RBAC + completion payout; driver accept/complete leg payout).
+
+### Ecosystem (new repos — delivered as ZIPs + setup template)
+- **`travel-rescue-servicer` v0.1.0** — maintenance app (queue → inspect → outcome → payout).
+- **`travel-rescue-driver` v0.1.0** — ride-hailing legs (accept → navigate → live map → complete → payout).
+
 ## [0.5.0] — 2026-06-13
 
 Multi-party economy — the real-world flows: **handler ≠ returner**, ride-hailing **drivers**,

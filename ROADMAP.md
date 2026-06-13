@@ -113,13 +113,13 @@ acceptance.
 
 - ⏳ Signup chooses **spot vs agent** + capabilities (handover/intake/storage/delivery); per-capability earnings; storage/inventory + intake (returner) flow + QR return → triggers servicing.
 
-## Phase 10 — Servicer app 🟢 *(new repo: `travel-rescue-servicer`)*
+## Phase 10 — Servicer app 🟢 *(new repo: `travel-rescue-servicer`)* — ✅ v0.1.0
 
-- ⏳ Maintenance queue, inspect returned kits, set outcome (launder/recycle/dispose/return-to-brand) + quality pass, servicing earnings. Onboarding + tours + theme. Delivered as a ZIP + repo template.
+- ✅ Maintenance queue, inspect returned kits, set outcome (launder/recycle/dispose/return-to-brand) + quality pass, servicing earnings. Onboarding + tours + theme. Delivered as ZIP + `docs/NEW-REPOS-SETUP.md`.
 
-## Phase 11 — Driver app 🔴 *(new repo: `travel-rescue-driver`)*
+## Phase 11 — Driver app 🔴 *(new repo: `travel-rescue-driver`)* — ✅ v0.1.0
 
-- ⏳ Ride-hailing-style: available delivery/pickup legs, accept, navigate (Maps/Waze), live broadcast, proof-of-handover, per-leg earnings. Onboarding + tours + theme. Delivered as a ZIP + repo template.
+- ✅ Ride-hailing-style: available delivery/pickup legs, accept, navigate (Maps/Waze), live broadcast + map, per-leg earnings, chat. Onboarding + tours + theme. Delivered as ZIP + setup template.
 
 ## Carried over (earlier phases, still pending)
 

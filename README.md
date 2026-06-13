@@ -61,10 +61,14 @@ partner can all be expressed through tenant config — no code fork required.
 | App | Persona | Platform | Repo | Role |
 |-----|---------|----------|------|------|
 | **Customer** | Traveller in need | Expo (iOS/Android/web) | **this repo** | **Canonical** — owns + deploys Convex, publishes `@rebound/api` |
-| **Partner** | Spot staff / delivery agents | Expo (mobile) | `travel-rescue-partner` | Satellite client |
+| **Partner** | Spots / agents (handover, intake, storage) | Expo (mobile) | `travel-rescue-partner` | Satellite client |
 | **Admin + Merchant** | Platform ops + brand partners | Next.js (web) | `travel-rescue-admin` | Satellite client |
+| **Servicer** | Maintenance (launder / repair / recycle) | Expo (mobile) | `travel-rescue-servicer` | Satellite client |
+| **Driver** | Ride-hailing delivery / pickup legs | Expo (mobile) | `travel-rescue-driver` | Satellite client |
 
-All three talk to **one Convex backend** (Uber / Uber-Eats model).
+All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-party economy
+(handler ≠ returner, drivers, servicers, configurable fees/payouts) is specced in
+[`docs/ECOSYSTEM-FLOWS.md`](./docs/ECOSYSTEM-FLOWS.md).
 
 ## Features
 
