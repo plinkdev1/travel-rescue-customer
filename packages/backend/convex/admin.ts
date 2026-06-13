@@ -21,6 +21,8 @@ import {
 import { encryptSecret, maskSecret } from "./lib/secret";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { DEFAULT_FEE_CONFIG } from "./lib/fees";
+import { providerContext } from "./payments";
+import { runPaymentOp } from "./lib/paymentAdapter";
 
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
@@ -178,19 +180,23 @@ export const refundReservation = mutation({
     const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.RESERVATIONS_REFUND);
     const r = await ctx.db.get(args.reservationId);
     if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    const tenant = await ctx.db.get(r.tenantId);
+    const pctx = await providerContext(ctx, tenant!);
     const amount = args.amountMinor ?? r.totalMinor;
+    // Route the refund through the tenant's ACTIVE provider (never hard-coded).
+    const op = runPaymentOp({ provider: pctx.provider, op: "refund", live: pctx.live, idempotencyKey: `${r.qrCode ?? r._id}_${Date.now()}` });
     await ctx.db.insert("payments", {
       reservationId: r._id,
       type: "refund",
-      provider: "stripe",
+      provider: op.provider,
       amountMinor: amount,
       currency: r.currency,
-      providerRef: `re_${Date.now()}`,
+      providerRef: op.providerRef,
       status: "succeeded",
       createdAt: Date.now(),
     });
-    await audit(ctx, r.tenantId, actor._id, "reservation.refund", "reservations", r._id, { amountMinor: amount });
-    return { ok: true, amountMinor: amount };
+    await audit(ctx, r.tenantId, actor._id, "reservation.refund", "reservations", r._id, { amountMinor: amount, provider: op.provider, mode: op.mode });
+    return { ok: true, amountMinor: amount, provider: op.provider, mode: op.mode };
   },
 });
 
@@ -200,18 +206,30 @@ export const releaseDeposit = mutation({
     const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.DEPOSIT_MANAGE);
     const r = await ctx.db.get(args.reservationId);
     if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    const existing = await ctx.db
+      .query("payments")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", r._id))
+      .collect();
+    if (existing.some((p) => p.type === "deposit_release" || p.type === "deposit_capture")) {
+      throw new ConvexError({ code: "DEPOSIT_ALREADY_SETTLED" });
+    }
+    const tenant = await ctx.db.get(r.tenantId);
+    const pctx = await providerContext(ctx, tenant!);
+    const op = runPaymentOp({ provider: pctx.provider, op: "release_deposit", live: pctx.live, idempotencyKey: r.qrCode ?? String(r._id) });
     await ctx.db.insert("payments", {
       reservationId: r._id,
       type: "deposit_release",
-      provider: "stripe",
+      provider: op.provider,
       amountMinor: r.depositMinor,
       currency: r.currency,
-      providerRef: `dr_${Date.now()}`,
+      providerRef: op.providerRef,
       status: "released",
       createdAt: Date.now(),
     });
-    await audit(ctx, r.tenantId, actor._id, "deposit.release", "reservations", r._id, { amountMinor: r.depositMinor });
-    return { ok: true };
+    const hold = existing.find((p) => p.type === "deposit_hold");
+    if (hold) await ctx.db.patch(hold._id, { status: "released" });
+    await audit(ctx, r.tenantId, actor._id, "deposit.release", "reservations", r._id, { amountMinor: r.depositMinor, provider: op.provider, mode: op.mode });
+    return { ok: true, provider: op.provider, mode: op.mode };
   },
 });
 

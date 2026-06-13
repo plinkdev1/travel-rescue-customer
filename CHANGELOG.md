@@ -3,6 +3,27 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.16.0] — 2026-06-13
+
+Payment-provider adapter groundfloor (E5) — deposit lifecycle through the active provider.
+
+### Added
+- **Adapter (`lib/paymentAdapter.ts`):** one pure interface for charge / deposit hold·capture·release /
+  refund behind the tenant's single **active** provider. Test vs live is driven by whether a real secret
+  exists for that provider in `integrations` — **no key ⇒ labelled test mode** with deterministic mock
+  refs, so the whole flow works keyless (the white-label model). `liveCallRequired` marks where the action
+  layer will issue the real call; `nativelySupported` reflects provider capabilities (e.g. LS holds).
+- **`payments.ts`:** `providerContext` (resolves active provider + test/live), `payments.lifecycle`
+  (deposit state + provider/mode + ledger), `payments.captureDeposit` (RBAC `deposit:manage`).
+- `createReservation` now routes the charge + deposit hold through the adapter (provider-tagged refs +
+  real mode); `admin.refundReservation` / `admin.releaseDeposit` **no longer hard-code Stripe** — they
+  route through the active provider and guard against double-settling the deposit.
+- 8 new tests (adapter + deposit lifecycle, RBAC, idempotency). **68 green.**
+
+### Ecosystem
+- **`travel-rescue-admin` v0.5.0** — reservation detail shows the deposit lifecycle (provider · test/live ·
+  MoR badges, deposit state) with **Capture / Release** actions routed through the active provider.
+
 ## [0.15.0] — 2026-06-13
 
 Customer choice & separate ratings (E12) + automatic payout settlement (E11/Phase 7).

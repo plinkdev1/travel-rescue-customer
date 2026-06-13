@@ -12,6 +12,8 @@ import type { Id } from "./_generated/dataModel";
 import { computeQuote } from "./lib/pricing";
 import { applyPct } from "./lib/money";
 import { assertTransition } from "./lib/reservationStateMachine";
+import { providerContext } from "./payments";
+import { runPaymentOp } from "./lib/paymentAdapter";
 
 const DEFAULT_WAIVER_MINOR = 1000;
 
@@ -214,7 +216,14 @@ export const createReservation = mutation({
 
     const now = Date.now();
     const qr = `RES-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const provider = (tenant?.paymentConfig.activeProvider ?? "lemonsqueezy") as "lemonsqueezy" | "stripe" | "paypal";
+    // Route the charge + deposit hold through the tenant's ACTIVE provider. With
+    // no live key these run in labelled test mode (keys never block the flow).
+    const pctx = tenant
+      ? await providerContext(ctx, tenant)
+      : { provider: "lemonsqueezy" as const, live: false, mode: "test" as const, merchantOfRecord: true };
+    const provider = pctx.provider;
+    const charge = runPaymentOp({ provider, op: "charge", live: pctx.live, idempotencyKey: qr });
+    const hold = runPaymentOp({ provider, op: "hold_deposit", live: pctx.live, idempotencyKey: qr });
 
     // Customer choices (E12): the handover spot is the chosen handler; persist the
     // home-city return region + intake point and any preferred delivery driver so
@@ -263,18 +272,18 @@ export const createReservation = mutation({
       paymentIntentId: `pi_${provider}_${qr}`,
       timeline: [
         { status: "pending_payment", at: now },
-        { status: "confirmed", at: now + 1, note: "Payment authorised (test mode)" },
+        { status: "confirmed", at: now + 1, note: pctx.mode === "live" ? "Payment authorised" : "Payment authorised (test mode)" },
       ],
       createdAt: now,
     });
 
-    await ctx.db.insert("payments", { reservationId, type: "rental", provider, amountMinor: q.totalMinor, currency, providerRef: `ch_${qr}`, status: "succeeded", createdAt: now });
-    await ctx.db.insert("payments", { reservationId, type: "deposit_hold", provider, amountMinor: q.depositMinor, currency, providerRef: `hold_${qr}`, status: "pending", createdAt: now });
+    await ctx.db.insert("payments", { reservationId, type: "rental", provider, amountMinor: q.totalMinor, currency, providerRef: charge.providerRef, status: "succeeded", createdAt: now });
+    await ctx.db.insert("payments", { reservationId, type: "deposit_hold", provider, amountMinor: q.depositMinor, currency, providerRef: hold.providerRef, status: "pending", createdAt: now });
 
     if (codeDoc) await ctx.db.patch(codeDoc._id, { redeemedCount: codeDoc.redeemedCount + 1 });
     if (user && q.creditAppliedMinor > 0) await ctx.db.patch(user._id, { walletCreditMinor: user.walletCreditMinor - q.creditAppliedMinor });
 
-    return { reservationId, totalMinor: q.totalMinor, depositMinor: q.depositMinor, currency, provider, testMode: true };
+    return { reservationId, totalMinor: q.totalMinor, depositMinor: q.depositMinor, currency, provider, testMode: pctx.mode === "test", mode: pctx.mode };
   },
 });
 

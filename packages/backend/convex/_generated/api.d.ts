@@ -19,6 +19,7 @@ import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_fees from "../lib/fees.js";
 import type * as lib_geo from "../lib/geo.js";
 import type * as lib_money from "../lib/money.js";
+import type * as lib_paymentAdapter from "../lib/paymentAdapter.js";
 import type * as lib_payments from "../lib/payments.js";
 import type * as lib_pricing from "../lib/pricing.js";
 import type * as lib_rbac from "../lib/rbac.js";
@@ -26,6 +27,7 @@ import type * as lib_reservationStateMachine from "../lib/reservationStateMachin
 import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
 import type * as partner from "../partner.js";
+import type * as payments from "../payments.js";
 import type * as payouts from "../payouts.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
@@ -54,6 +56,7 @@ declare const fullApi: ApiFromModules<{
   "lib/fees": typeof lib_fees;
   "lib/geo": typeof lib_geo;
   "lib/money": typeof lib_money;
+  "lib/paymentAdapter": typeof lib_paymentAdapter;
   "lib/payments": typeof lib_payments;
   "lib/pricing": typeof lib_pricing;
   "lib/rbac": typeof lib_rbac;
@@ -61,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
   partner: typeof partner;
+  payments: typeof payments;
   payouts: typeof payouts;
   regions: typeof regions;
   reservations: typeof reservations;
