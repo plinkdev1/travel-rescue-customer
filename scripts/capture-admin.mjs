@@ -13,7 +13,7 @@ const outDir = path.resolve(process.argv[3] ?? "/home/user/travel-rescue-admin/d
 
 const routes = [
   ["/", "01-overview", null],
-  ["/reservations", "02-reservations", "tbody tr"],
+  ["/reservations", "02-reservations", 'tbody tr:has-text("Completed")'],
   ["/integrations", "03-integrations", null],
   ["/payments", "04-payments", null],
   ["/fees", "05-fees", null],
