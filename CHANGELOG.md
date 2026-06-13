@@ -3,6 +3,17 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.1.1] — 2026-06-13
+
+Session-handoff package (no code changes).
+
+### Added
+- `HANDOFF.md` — start-here guide for a fresh session with Convex egress: current state,
+  exact first commands (live `convex dev` + seed), egress/keys, working agreement, build order,
+  Playwright screenshot/E2E recommendation, non-negotiables.
+- `docs/NEW-SESSION-PROMPT.md` — copy-paste kickoff + resume prompts for the next session.
+- Showcase READMEs across the partner and admin repos (cohesive product-line presentation).
+
 ## [0.1.0] — 2026-06-13
 
 Phase 0 — backend foundation & ecosystem architecture (offline-verified).
