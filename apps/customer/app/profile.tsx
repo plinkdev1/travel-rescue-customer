@@ -5,6 +5,7 @@ import { useRouter, type Href } from "expo-router";
 import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
+import { useT } from "../lib/i18n";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
@@ -31,6 +32,7 @@ function Row({ icon, label, value, onPress }: { icon: IconName; label: string; v
 
 export default function Profile() {
   const t = useTheme();
+  const { t: tr } = useT();
   const router = useRouter();
   const demo = useQuery(api.users.getDemoCustomer, {});
   const mapsProvider = useAppStore((s) => s.mapsProvider);
@@ -71,16 +73,16 @@ export default function Profile() {
         </View>
 
         {!signedIn ? (
-          <Button label="Sign in or register" icon="log-in-outline" onPress={() => router.push("/signin")} style={{ marginTop: 8 }} />
+          <Button label={tr("signInRegister")} icon="log-in-outline" onPress={() => router.push("/signin")} style={{ marginTop: 8 }} />
         ) : (
           <Card style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 12 }}>
             <Ionicons name="checkmark-circle" size={22} color={t.colors.success.text} />
             <View style={{ flex: 1 }}>
-              <Body size="bodySm">Signed in</Body>
+              <Body size="bodySm">{tr("signedIn")}</Body>
               <Body weight="700" color={t.colors.text.ink}>{userEmail ?? "Demo traveller"}</Body>
             </View>
             <Pressable onPress={signOut}>
-              <Body weight="700" color={t.colors.brand.cta}>Sign out</Body>
+              <Body weight="700" color={t.colors.brand.cta}>{tr("signOut")}</Body>
             </Pressable>
           </Card>
         )}
@@ -89,7 +91,7 @@ export default function Profile() {
           <Ionicons name="wallet-outline" size={26} color="#FFFFFF" />
           <View style={{ flex: 1 }}>
             <Body size="bodySm" color={t.colors.surface.lavender}>
-              Wallet credit
+              {tr("walletCredit")}
             </Body>
             <Heading level={2} color="#FFFFFF">
               {formatMoney(demo?.walletCreditMinor ?? 0, "EUR")}
@@ -100,7 +102,7 @@ export default function Profile() {
         <Card style={{ marginTop: 14, gap: 8, backgroundColor: t.colors.surface.lavender }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Ionicons name="gift-outline" size={20} color={t.colors.accent.plum} />
-            <Heading level={3}>Refer &amp; earn</Heading>
+            <Heading level={3}>{tr("referEarn")}</Heading>
           </View>
           <Body size="bodySm">Give friends credit on their first rescue kit, and earn credit yourself.</Body>
           <View
@@ -122,15 +124,15 @@ export default function Profile() {
         </Card>
 
         <View style={{ marginTop: 12 }}>
-          <Row icon="language-outline" label="Languages" value="English" onPress={() => router.push("/settings")} />
+          <Row icon="language-outline" label={tr("language")} value={demo?.locale ?? "en"} onPress={() => router.push("/settings")} />
           <Row icon="navigate-circle-outline" label="Guided tours" onPress={() => router.push("/tours")} />
           <Row
             icon="map-outline"
-            label="Directions"
+            label={tr("directions")}
             value={mapsProvider === "waze" ? "Waze" : "Google Maps"}
             onPress={() => router.push("/settings")}
           />
-          <Row icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
+          <Row icon="settings-outline" label={tr("settings")} onPress={() => router.push("/settings")} />
           <Row icon="document-text-outline" label="Terms of service" onPress={() => {}} />
           <Row icon="shield-outline" label="Privacy" onPress={() => {}} />
         </View>

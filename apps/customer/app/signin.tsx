@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../lib/api";
 import { useTheme, useBrand } from "../theme/theme";
+import { useT } from "../lib/i18n";
 import { Body, Button, Heading } from "../components/ui";
 import { useAppStore } from "../store/appStore";
 
@@ -19,6 +20,7 @@ export default function SignIn() {
   const t = useTheme();
   const router = useRouter();
   const { brandName } = useBrand();
+  const { t: tr } = useT();
   const insets = useSafeAreaInsets();
   const providers = useQuery(api.auth.providers, {});
   const signIn = useAppStore((s) => s.signIn);
@@ -43,14 +45,14 @@ export default function SignIn() {
           </View>
           <Heading level={2}>{brandName}</Heading>
         </View>
-        <Heading level={1}>Sign in to see your booking</Heading>
-        <Body size="bodyLg">Create an account or sign in to make and manage your booking.</Body>
+        <Heading level={1}>{tr("authTitle")}</Heading>
+        <Body size="bodyLg">{tr("authSubtitle")}</Body>
 
-        <Button label="Continue as demo traveller" icon="flash" onPress={() => go()} style={{ marginTop: 8 }} />
+        <Button label={tr("continueDemo")} icon="flash" onPress={() => go()} style={{ marginTop: 8 }} />
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 4 }}>
           <View style={{ flex: 1, height: 1, backgroundColor: t.colors.surface.muted }} />
-          <Body size="bodySm">or</Body>
+          <Body size="bodySm">{tr("orLabel")}</Body>
           <View style={{ flex: 1, height: 1, backgroundColor: t.colors.surface.muted }} />
         </View>
 
@@ -64,7 +66,7 @@ export default function SignIn() {
               disabled={!p.configured}
             />
             {!p.configured ? (
-              <Body size="caption" style={{ marginLeft: 6 }}>Set up in Admin → Integrations to enable</Body>
+              <Body size="caption" style={{ marginLeft: 6 }}>{tr("setupInAdmin")}</Body>
             ) : null}
           </View>
         ))}
@@ -79,7 +81,7 @@ export default function SignIn() {
             placeholderTextColor={t.colors.text.secondary}
             style={{ height: 54, borderRadius: t.buttonRadius, paddingHorizontal: 18, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink, fontSize: 16 }}
           />
-          <Button label="Continue with email" icon="mail-outline" variant="secondary" onPress={() => go(email || undefined)} />
+          <Button label={tr("continueEmail")} icon="mail-outline" variant="secondary" onPress={() => go(email || undefined)} />
         </View>
 
         <Body size="caption" style={{ marginTop: 4 }}>

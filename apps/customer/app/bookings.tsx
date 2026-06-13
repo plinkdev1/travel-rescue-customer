@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
+import { useT } from "../lib/i18n";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
@@ -41,6 +42,7 @@ function fmtRange(startAt: number, endAt: number): string {
 
 export default function Bookings() {
   const t = useTheme();
+  const { t: tr } = useT();
   const router = useRouter();
   const demo = useQuery(api.users.getDemoCustomer, {});
   const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
@@ -50,7 +52,7 @@ export default function Bookings() {
       <AppHeader active="bookings" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <Heading level={1} style={{ marginBottom: 16 }}>
-          Your bookings
+          {tr("yourBookings")}
         </Heading>
 
         {reservations === undefined ? (
@@ -58,7 +60,7 @@ export default function Bookings() {
         ) : reservations.length === 0 ? (
           <Card style={{ alignItems: "center", gap: 8, paddingVertical: 40 }}>
             <Ionicons name="bag-handle-outline" size={40} color={t.colors.text.secondary} />
-            <Heading level={3}>No bookings yet</Heading>
+            <Heading level={3}>{tr("noBookings")}</Heading>
             <Body style={{ textAlign: "center" }}>Find a spot and reserve a rescue kit — it&apos;ll show up here.</Body>
           </Card>
         ) : (
@@ -91,9 +93,9 @@ export default function Bookings() {
                     </Body>
                   </View>
                   {TRACKABLE.includes(r.status) ? (
-                    <Button label="Track your kit" icon="navigate" variant="secondary" onPress={() => router.push(`/track/${r._id}`)} style={{ height: 46 }} />
+                    <Button label={tr("track")} icon="navigate" variant="secondary" onPress={() => router.push(`/track/${r._id}`)} style={{ height: 46 }} />
                   ) : RATEABLE.includes(r.status) ? (
-                    <Button label="Rate your trip" icon="star" variant="secondary" onPress={() => router.push(`/rate/${r._id}`)} style={{ height: 46 }} />
+                    <Button label={tr("rate")} icon="star" variant="secondary" onPress={() => router.push(`/rate/${r._id}`)} style={{ height: 46 }} />
                   ) : null}
                 </Card>
               );

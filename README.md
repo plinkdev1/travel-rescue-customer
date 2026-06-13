@@ -87,7 +87,7 @@ All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-part
 - 💰 **Merchant-of-Record payments** via Lemon Squeezy (+ optional Stripe / PayPal, mutually exclusive)
 - 🔑 **Admin-managed integrations** — clients enter their own API keys (no code edits)
 - 🌍 **Geofenced markets** — add countries (toggles) + cities/regions with polygons on demand
-- 🌐 i18n (EN canonical, ~15–20 locales) · 🧭 Google Maps **or** Waze directions
+- 🌐 **i18n — 16 languages live** with a runtime switcher (en, es, pt-PT, pt-BR, fr, de, it, nl, sv, pl, tr, ru, **ar** RTL, ja, ko, zh) · 🧭 Google Maps **or** Waze directions
 
 ## Screenshots
 
@@ -106,6 +106,8 @@ All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-part
 | <img src="./docs/screenshots/10-tours.png" width="240" /> | <img src="./docs/screenshots/11-tour-overlay.png" width="240" /> | <img src="./docs/screenshots/12-settings.png" width="240" /> |
 | **Live tracking (§13.3 loop)** | **Rate your trip** | **Sign in (white-label, key-driven)** |
 | <img src="./docs/screenshots/13-track.png" width="240" /> | <img src="./docs/screenshots/14-rate.png" width="240" /> | <img src="./docs/screenshots/15-signin.png" width="240" /> |
+| **16 languages (switcher)** | **Home · Español** | **Home · 日本語** |
+| <img src="./docs/screenshots/16-languages.png" width="240" /> | <img src="./docs/screenshots/17-home-es.png" width="240" /> | <img src="./docs/screenshots/18-home-ja.png" width="240" /> |
 
 Design tokens (the Bounce-adjacent indigo system) live in
 [`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts); a tenant overrides any subset via

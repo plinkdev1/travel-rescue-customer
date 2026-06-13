@@ -1,0 +1,209 @@
+/**
+ * Rebound UI string catalogues. EN is canonical; every other locale mirrors its
+ * shape. Interpolation tokens: {count}, {city}, {provider}, {version}, {amount}.
+ * Translations are PoC-grade starters — tenants/clients refine them like any other
+ * content. Add a locale by adding one object here + an entry in `locales` (index).
+ */
+export type Catalogue = {
+  continue: string; skip: string; getStarted: string; save: string; cancel: string; seeAll: string; gotIt: string;
+  navSearch: string; navDelivery: string; navBookings: string; navProfile: string;
+  homeSpotsIn: string; homeSearch: string; homeHowItWorks: string; homeTravellersChoice: string; open24h: string; openNow: string; closed: string;
+  chooseKit: string; reviewConfirm: string; reserve: string; totalDueNow: string; refundableDeposit: string; kitProtection: string;
+  yourBookings: string; noBookings: string; track: string; rate: string; progress: string; chat: string;
+  howWasTrip: string; submitRating: string; thanks: string;
+  signInRegister: string; signedIn: string; signOut: string; walletCredit: string; referEarn: string; language: string; settings: string; directions: string; navigation: string; replayOnboarding: string;
+  authTitle: string; authSubtitle: string; continueDemo: string; orLabel: string; continueEmail: string; setupInAdmin: string;
+  st_confirmed: string; st_active: string; st_completed: string; st_returned: string; st_cancelled: string; st_dispatched: string;
+};
+
+const en: Catalogue = {
+  continue: "Continue", skip: "Skip", getStarted: "Get started", save: "Save", cancel: "Cancel", seeAll: "See all", gotIt: "Got it",
+  navSearch: "Search", navDelivery: "Delivery", navBookings: "Bookings", navProfile: "Profile",
+  homeSpotsIn: "{count} spots in {city}", homeSearch: "Where do you need a kit?", homeHowItWorks: "How Rebound works", homeTravellersChoice: "Traveller's choice", open24h: "Open 24h", openNow: "Open", closed: "Closed",
+  chooseKit: "Choose your kit", reviewConfirm: "Review & confirm", reserve: "Reserve", totalDueNow: "Total due now", refundableDeposit: "Refundable deposit", kitProtection: "Kit Protection",
+  yourBookings: "Your bookings", noBookings: "No bookings yet", track: "Track your kit", rate: "Rate your trip", progress: "Progress", chat: "Chat",
+  howWasTrip: "How was your trip?", submitRating: "Submit rating", thanks: "Thank you!",
+  signInRegister: "Sign in or register", signedIn: "Signed in", signOut: "Sign out", walletCredit: "Wallet credit", referEarn: "Refer & earn", language: "Language", settings: "Settings", directions: "Directions", navigation: "Navigation", replayOnboarding: "Replay onboarding",
+  authTitle: "Sign in to see your booking", authSubtitle: "Create an account or sign in to make and manage your booking.", continueDemo: "Continue as demo traveller", orLabel: "or", continueEmail: "Continue with email", setupInAdmin: "Set up in Admin → Integrations to enable",
+  st_confirmed: "Confirmed", st_active: "Active", st_completed: "Completed", st_returned: "Returned", st_cancelled: "Cancelled", st_dispatched: "Dispatched",
+};
+
+const es: Catalogue = {
+  continue: "Continuar", skip: "Omitir", getStarted: "Empezar", save: "Guardar", cancel: "Cancelar", seeAll: "Ver todo", gotIt: "Entendido",
+  navSearch: "Buscar", navDelivery: "Entrega", navBookings: "Reservas", navProfile: "Perfil",
+  homeSpotsIn: "{count} puntos en {city}", homeSearch: "¿Dónde necesitas un kit?", homeHowItWorks: "Cómo funciona Rebound", homeTravellersChoice: "Elección del viajero", open24h: "Abierto 24h", openNow: "Abierto", closed: "Cerrado",
+  chooseKit: "Elige tu kit", reviewConfirm: "Revisar y confirmar", reserve: "Reservar", totalDueNow: "Total a pagar", refundableDeposit: "Depósito reembolsable", kitProtection: "Protección del kit",
+  yourBookings: "Tus reservas", noBookings: "Aún no hay reservas", track: "Sigue tu kit", rate: "Valora tu viaje", progress: "Progreso", chat: "Chat",
+  howWasTrip: "¿Qué tal tu viaje?", submitRating: "Enviar valoración", thanks: "¡Gracias!",
+  signInRegister: "Inicia sesión o regístrate", signedIn: "Sesión iniciada", signOut: "Cerrar sesión", walletCredit: "Saldo del monedero", referEarn: "Invita y gana", language: "Idioma", settings: "Ajustes", directions: "Indicaciones", navigation: "Navegación", replayOnboarding: "Repetir introducción",
+  authTitle: "Inicia sesión para ver tu reserva", authSubtitle: "Crea una cuenta o inicia sesión para gestionar tu reserva.", continueDemo: "Continuar como viajero de prueba", orLabel: "o", continueEmail: "Continuar con correo", setupInAdmin: "Actívalo en Admin → Integraciones",
+  st_confirmed: "Confirmado", st_active: "Activo", st_completed: "Completado", st_returned: "Devuelto", st_cancelled: "Cancelado", st_dispatched: "Enviado",
+};
+
+const ptPT: Catalogue = {
+  continue: "Continuar", skip: "Ignorar", getStarted: "Começar", save: "Guardar", cancel: "Cancelar", seeAll: "Ver tudo", gotIt: "Entendi",
+  navSearch: "Procurar", navDelivery: "Entrega", navBookings: "Reservas", navProfile: "Perfil",
+  homeSpotsIn: "{count} pontos em {city}", homeSearch: "Onde precisas de um kit?", homeHowItWorks: "Como funciona a Rebound", homeTravellersChoice: "Escolha do viajante", open24h: "Aberto 24h", openNow: "Aberto", closed: "Fechado",
+  chooseKit: "Escolhe o teu kit", reviewConfirm: "Rever e confirmar", reserve: "Reservar", totalDueNow: "Total a pagar", refundableDeposit: "Depósito reembolsável", kitProtection: "Proteção do kit",
+  yourBookings: "As tuas reservas", noBookings: "Ainda sem reservas", track: "Segue o teu kit", rate: "Avalia a tua viagem", progress: "Progresso", chat: "Chat",
+  howWasTrip: "Como foi a tua viagem?", submitRating: "Enviar avaliação", thanks: "Obrigado!",
+  signInRegister: "Inicia sessão ou regista-te", signedIn: "Sessão iniciada", signOut: "Terminar sessão", walletCredit: "Saldo da carteira", referEarn: "Convida e ganha", language: "Idioma", settings: "Definições", directions: "Direções", navigation: "Navegação", replayOnboarding: "Repetir introdução",
+  authTitle: "Inicia sessão para ver a tua reserva", authSubtitle: "Cria uma conta ou inicia sessão para gerir a tua reserva.", continueDemo: "Continuar como viajante demo", orLabel: "ou", continueEmail: "Continuar com email", setupInAdmin: "Ativa em Admin → Integrações",
+  st_confirmed: "Confirmado", st_active: "Ativo", st_completed: "Concluído", st_returned: "Devolvido", st_cancelled: "Cancelado", st_dispatched: "Despachado",
+};
+
+const ptBR: Catalogue = {
+  ...ptPT,
+  skip: "Pular", getStarted: "Começar", settings: "Configurações", save: "Salvar",
+  homeSearch: "Onde você precisa de um kit?", homeHowItWorks: "Como a Rebound funciona", chooseKit: "Escolha seu kit", yourBookings: "Suas reservas",
+  track: "Acompanhe seu kit", rate: "Avalie sua viagem", howWasTrip: "Como foi sua viagem?", signInRegister: "Entre ou cadastre-se", signOut: "Sair",
+  authTitle: "Entre para ver sua reserva", continueDemo: "Continuar como viajante demo", setupInAdmin: "Ative em Admin → Integrações", replayOnboarding: "Repetir introdução",
+};
+
+const fr: Catalogue = {
+  continue: "Continuer", skip: "Passer", getStarted: "Commencer", save: "Enregistrer", cancel: "Annuler", seeAll: "Voir tout", gotIt: "Compris",
+  navSearch: "Recherche", navDelivery: "Livraison", navBookings: "Réservations", navProfile: "Profil",
+  homeSpotsIn: "{count} points à {city}", homeSearch: "Où avez-vous besoin d'un kit ?", homeHowItWorks: "Comment fonctionne Rebound", homeTravellersChoice: "Choix des voyageurs", open24h: "Ouvert 24h", openNow: "Ouvert", closed: "Fermé",
+  chooseKit: "Choisissez votre kit", reviewConfirm: "Vérifier et confirmer", reserve: "Réserver", totalDueNow: "Total à payer", refundableDeposit: "Caution remboursable", kitProtection: "Protection du kit",
+  yourBookings: "Vos réservations", noBookings: "Aucune réservation", track: "Suivez votre kit", rate: "Évaluez votre trajet", progress: "Progression", chat: "Discussion",
+  howWasTrip: "Comment s'est passé votre trajet ?", submitRating: "Envoyer l'avis", thanks: "Merci !",
+  signInRegister: "Connexion ou inscription", signedIn: "Connecté", signOut: "Déconnexion", walletCredit: "Crédit du portefeuille", referEarn: "Parrainez et gagnez", language: "Langue", settings: "Paramètres", directions: "Itinéraire", navigation: "Navigation", replayOnboarding: "Revoir l'intro",
+  authTitle: "Connectez-vous pour voir votre réservation", authSubtitle: "Créez un compte ou connectez-vous pour gérer votre réservation.", continueDemo: "Continuer en tant que voyageur démo", orLabel: "ou", continueEmail: "Continuer avec l'e-mail", setupInAdmin: "Activez-le dans Admin → Intégrations",
+  st_confirmed: "Confirmé", st_active: "Actif", st_completed: "Terminé", st_returned: "Rendu", st_cancelled: "Annulé", st_dispatched: "Expédié",
+};
+
+const de: Catalogue = {
+  continue: "Weiter", skip: "Überspringen", getStarted: "Loslegen", save: "Speichern", cancel: "Abbrechen", seeAll: "Alle ansehen", gotIt: "Verstanden",
+  navSearch: "Suche", navDelivery: "Lieferung", navBookings: "Buchungen", navProfile: "Profil",
+  homeSpotsIn: "{count} Stationen in {city}", homeSearch: "Wo brauchst du ein Kit?", homeHowItWorks: "So funktioniert Rebound", homeTravellersChoice: "Wahl der Reisenden", open24h: "24h geöffnet", openNow: "Geöffnet", closed: "Geschlossen",
+  chooseKit: "Wähle dein Kit", reviewConfirm: "Prüfen & bestätigen", reserve: "Reservieren", totalDueNow: "Jetzt fällig", refundableDeposit: "Erstattbare Kaution", kitProtection: "Kit-Schutz",
+  yourBookings: "Deine Buchungen", noBookings: "Noch keine Buchungen", track: "Kit verfolgen", rate: "Reise bewerten", progress: "Fortschritt", chat: "Chat",
+  howWasTrip: "Wie war deine Reise?", submitRating: "Bewertung senden", thanks: "Danke!",
+  signInRegister: "Anmelden oder registrieren", signedIn: "Angemeldet", signOut: "Abmelden", walletCredit: "Guthaben", referEarn: "Empfehlen & verdienen", language: "Sprache", settings: "Einstellungen", directions: "Route", navigation: "Navigation", replayOnboarding: "Einführung wiederholen",
+  authTitle: "Melde dich an, um deine Buchung zu sehen", authSubtitle: "Erstelle ein Konto oder melde dich an, um deine Buchung zu verwalten.", continueDemo: "Als Demo-Reisender fortfahren", orLabel: "oder", continueEmail: "Mit E-Mail fortfahren", setupInAdmin: "In Admin → Integrationen aktivieren",
+  st_confirmed: "Bestätigt", st_active: "Aktiv", st_completed: "Abgeschlossen", st_returned: "Zurückgegeben", st_cancelled: "Storniert", st_dispatched: "Versandt",
+};
+
+const it: Catalogue = {
+  continue: "Continua", skip: "Salta", getStarted: "Inizia", save: "Salva", cancel: "Annulla", seeAll: "Vedi tutto", gotIt: "Capito",
+  navSearch: "Cerca", navDelivery: "Consegna", navBookings: "Prenotazioni", navProfile: "Profilo",
+  homeSpotsIn: "{count} punti a {city}", homeSearch: "Dove ti serve un kit?", homeHowItWorks: "Come funziona Rebound", homeTravellersChoice: "Scelta dei viaggiatori", open24h: "Aperto 24h", openNow: "Aperto", closed: "Chiuso",
+  chooseKit: "Scegli il tuo kit", reviewConfirm: "Rivedi e conferma", reserve: "Prenota", totalDueNow: "Totale da pagare", refundableDeposit: "Cauzione rimborsabile", kitProtection: "Protezione kit",
+  yourBookings: "Le tue prenotazioni", noBookings: "Ancora nessuna prenotazione", track: "Segui il tuo kit", rate: "Valuta il viaggio", progress: "Avanzamento", chat: "Chat",
+  howWasTrip: "Com'è andato il viaggio?", submitRating: "Invia valutazione", thanks: "Grazie!",
+  signInRegister: "Accedi o registrati", signedIn: "Accesso eseguito", signOut: "Esci", walletCredit: "Credito portafoglio", referEarn: "Invita e guadagna", language: "Lingua", settings: "Impostazioni", directions: "Indicazioni", navigation: "Navigazione", replayOnboarding: "Rivedi introduzione",
+  authTitle: "Accedi per vedere la prenotazione", authSubtitle: "Crea un account o accedi per gestire la prenotazione.", continueDemo: "Continua come viaggiatore demo", orLabel: "o", continueEmail: "Continua con email", setupInAdmin: "Attiva in Admin → Integrazioni",
+  st_confirmed: "Confermato", st_active: "Attivo", st_completed: "Completato", st_returned: "Restituito", st_cancelled: "Annullato", st_dispatched: "Spedito",
+};
+
+const nl: Catalogue = {
+  continue: "Doorgaan", skip: "Overslaan", getStarted: "Beginnen", save: "Opslaan", cancel: "Annuleren", seeAll: "Alles bekijken", gotIt: "Begrepen",
+  navSearch: "Zoeken", navDelivery: "Bezorging", navBookings: "Boekingen", navProfile: "Profiel",
+  homeSpotsIn: "{count} punten in {city}", homeSearch: "Waar heb je een kit nodig?", homeHowItWorks: "Hoe Rebound werkt", homeTravellersChoice: "Keuze van reizigers", open24h: "24u open", openNow: "Open", closed: "Gesloten",
+  chooseKit: "Kies je kit", reviewConfirm: "Controleer & bevestig", reserve: "Reserveren", totalDueNow: "Nu te betalen", refundableDeposit: "Terugbetaalbare borg", kitProtection: "Kit-bescherming",
+  yourBookings: "Je boekingen", noBookings: "Nog geen boekingen", track: "Volg je kit", rate: "Beoordeel je reis", progress: "Voortgang", chat: "Chat",
+  howWasTrip: "Hoe was je reis?", submitRating: "Beoordeling versturen", thanks: "Bedankt!",
+  signInRegister: "Inloggen of registreren", signedIn: "Ingelogd", signOut: "Uitloggen", walletCredit: "Wallet-tegoed", referEarn: "Verwijs & verdien", language: "Taal", settings: "Instellingen", directions: "Routebeschrijving", navigation: "Navigatie", replayOnboarding: "Introductie opnieuw",
+  authTitle: "Log in om je boeking te zien", authSubtitle: "Maak een account of log in om je boeking te beheren.", continueDemo: "Doorgaan als demoreiziger", orLabel: "of", continueEmail: "Doorgaan met e-mail", setupInAdmin: "Inschakelen in Admin → Integraties",
+  st_confirmed: "Bevestigd", st_active: "Actief", st_completed: "Voltooid", st_returned: "Geretourneerd", st_cancelled: "Geannuleerd", st_dispatched: "Verzonden",
+};
+
+const sv: Catalogue = {
+  continue: "Fortsätt", skip: "Hoppa över", getStarted: "Kom igång", save: "Spara", cancel: "Avbryt", seeAll: "Visa allt", gotIt: "Uppfattat",
+  navSearch: "Sök", navDelivery: "Leverans", navBookings: "Bokningar", navProfile: "Profil",
+  homeSpotsIn: "{count} platser i {city}", homeSearch: "Var behöver du ett kit?", homeHowItWorks: "Så funkar Rebound", homeTravellersChoice: "Resenärernas val", open24h: "Öppet dygnet runt", openNow: "Öppet", closed: "Stängt",
+  chooseKit: "Välj ditt kit", reviewConfirm: "Granska & bekräfta", reserve: "Boka", totalDueNow: "Att betala nu", refundableDeposit: "Återbetalbar deposition", kitProtection: "Kit-skydd",
+  yourBookings: "Dina bokningar", noBookings: "Inga bokningar än", track: "Spåra ditt kit", rate: "Betygsätt resan", progress: "Förlopp", chat: "Chatt",
+  howWasTrip: "Hur var resan?", submitRating: "Skicka betyg", thanks: "Tack!",
+  signInRegister: "Logga in eller registrera", signedIn: "Inloggad", signOut: "Logga ut", walletCredit: "Plånbokssaldo", referEarn: "Tipsa & tjäna", language: "Språk", settings: "Inställningar", directions: "Vägbeskrivning", navigation: "Navigering", replayOnboarding: "Spela upp introduktion",
+  authTitle: "Logga in för att se din bokning", authSubtitle: "Skapa ett konto eller logga in för att hantera din bokning.", continueDemo: "Fortsätt som demoresenär", orLabel: "eller", continueEmail: "Fortsätt med e-post", setupInAdmin: "Aktivera i Admin → Integrationer",
+  st_confirmed: "Bekräftad", st_active: "Aktiv", st_completed: "Slutförd", st_returned: "Återlämnad", st_cancelled: "Avbruten", st_dispatched: "Skickad",
+};
+
+const pl: Catalogue = {
+  continue: "Dalej", skip: "Pomiń", getStarted: "Zaczynaj", save: "Zapisz", cancel: "Anuluj", seeAll: "Zobacz wszystko", gotIt: "Rozumiem",
+  navSearch: "Szukaj", navDelivery: "Dostawa", navBookings: "Rezerwacje", navProfile: "Profil",
+  homeSpotsIn: "{count} punktów w {city}", homeSearch: "Gdzie potrzebujesz zestawu?", homeHowItWorks: "Jak działa Rebound", homeTravellersChoice: "Wybór podróżnych", open24h: "Otwarte 24h", openNow: "Otwarte", closed: "Zamknięte",
+  chooseKit: "Wybierz zestaw", reviewConfirm: "Sprawdź i potwierdź", reserve: "Rezerwuj", totalDueNow: "Do zapłaty", refundableDeposit: "Zwrotna kaucja", kitProtection: "Ochrona zestawu",
+  yourBookings: "Twoje rezerwacje", noBookings: "Brak rezerwacji", track: "Śledź zestaw", rate: "Oceń podróż", progress: "Postęp", chat: "Czat",
+  howWasTrip: "Jak minęła podróż?", submitRating: "Wyślij ocenę", thanks: "Dziękujemy!",
+  signInRegister: "Zaloguj się lub zarejestruj", signedIn: "Zalogowano", signOut: "Wyloguj", walletCredit: "Środki w portfelu", referEarn: "Poleć i zarabiaj", language: "Język", settings: "Ustawienia", directions: "Trasa", navigation: "Nawigacja", replayOnboarding: "Powtórz wprowadzenie",
+  authTitle: "Zaloguj się, aby zobaczyć rezerwację", authSubtitle: "Utwórz konto lub zaloguj się, aby zarządzać rezerwacją.", continueDemo: "Kontynuuj jako podróżny demo", orLabel: "lub", continueEmail: "Kontynuuj z e-mailem", setupInAdmin: "Włącz w Admin → Integracje",
+  st_confirmed: "Potwierdzone", st_active: "Aktywne", st_completed: "Zakończone", st_returned: "Zwrócone", st_cancelled: "Anulowane", st_dispatched: "Wysłane",
+};
+
+const tr: Catalogue = {
+  continue: "Devam", skip: "Atla", getStarted: "Başla", save: "Kaydet", cancel: "İptal", seeAll: "Tümünü gör", gotIt: "Anladım",
+  navSearch: "Ara", navDelivery: "Teslimat", navBookings: "Rezervasyonlar", navProfile: "Profil",
+  homeSpotsIn: "{city} içinde {count} nokta", homeSearch: "Kiti nerede istiyorsun?", homeHowItWorks: "Rebound nasıl çalışır", homeTravellersChoice: "Gezgin tercihi", open24h: "24s açık", openNow: "Açık", closed: "Kapalı",
+  chooseKit: "Kitini seç", reviewConfirm: "Gözden geçir ve onayla", reserve: "Rezerve et", totalDueNow: "Şimdi ödenecek", refundableDeposit: "İade edilebilir depozito", kitProtection: "Kit koruması",
+  yourBookings: "Rezervasyonların", noBookings: "Henüz rezervasyon yok", track: "Kitini takip et", rate: "Yolculuğunu değerlendir", progress: "İlerleme", chat: "Sohbet",
+  howWasTrip: "Yolculuğun nasıldı?", submitRating: "Değerlendir", thanks: "Teşekkürler!",
+  signInRegister: "Giriş yap veya kaydol", signedIn: "Giriş yapıldı", signOut: "Çıkış yap", walletCredit: "Cüzdan bakiyesi", referEarn: "Davet et ve kazan", language: "Dil", settings: "Ayarlar", directions: "Yol tarifi", navigation: "Navigasyon", replayOnboarding: "Tanıtımı tekrar oynat",
+  authTitle: "Rezervasyonunu görmek için giriş yap", authSubtitle: "Rezervasyonunu yönetmek için hesap oluştur veya giriş yap.", continueDemo: "Demo gezgin olarak devam et", orLabel: "veya", continueEmail: "E-posta ile devam et", setupInAdmin: "Admin → Entegrasyonlar'da etkinleştir",
+  st_confirmed: "Onaylandı", st_active: "Etkin", st_completed: "Tamamlandı", st_returned: "İade edildi", st_cancelled: "İptal edildi", st_dispatched: "Gönderildi",
+};
+
+const ru: Catalogue = {
+  continue: "Продолжить", skip: "Пропустить", getStarted: "Начать", save: "Сохранить", cancel: "Отмена", seeAll: "Показать все", gotIt: "Понятно",
+  navSearch: "Поиск", navDelivery: "Доставка", navBookings: "Брони", navProfile: "Профиль",
+  homeSpotsIn: "{count} точек в {city}", homeSearch: "Где нужен набор?", homeHowItWorks: "Как работает Rebound", homeTravellersChoice: "Выбор путешественников", open24h: "Круглосуточно", openNow: "Открыто", closed: "Закрыто",
+  chooseKit: "Выберите набор", reviewConfirm: "Проверить и подтвердить", reserve: "Забронировать", totalDueNow: "К оплате", refundableDeposit: "Возвратный депозит", kitProtection: "Защита набора",
+  yourBookings: "Ваши брони", noBookings: "Пока нет броней", track: "Отследить набор", rate: "Оцените поездку", progress: "Прогресс", chat: "Чат",
+  howWasTrip: "Как прошла поездка?", submitRating: "Отправить оценку", thanks: "Спасибо!",
+  signInRegister: "Войти или зарегистрироваться", signedIn: "Вы вошли", signOut: "Выйти", walletCredit: "Баланс кошелька", referEarn: "Приглашай и зарабатывай", language: "Язык", settings: "Настройки", directions: "Маршрут", navigation: "Навигация", replayOnboarding: "Повторить введение",
+  authTitle: "Войдите, чтобы увидеть бронь", authSubtitle: "Создайте аккаунт или войдите, чтобы управлять бронью.", continueDemo: "Продолжить как демо-путешественник", orLabel: "или", continueEmail: "Продолжить по эл. почте", setupInAdmin: "Включите в Admin → Интеграции",
+  st_confirmed: "Подтверждено", st_active: "Активно", st_completed: "Завершено", st_returned: "Возвращено", st_cancelled: "Отменено", st_dispatched: "Отправлено",
+};
+
+const ar: Catalogue = {
+  continue: "متابعة", skip: "تخطٍّ", getStarted: "ابدأ", save: "حفظ", cancel: "إلغاء", seeAll: "عرض الكل", gotIt: "فهمت",
+  navSearch: "بحث", navDelivery: "توصيل", navBookings: "الحجوزات", navProfile: "الملف",
+  homeSpotsIn: "{count} نقطة في {city}", homeSearch: "أين تحتاج إلى حقيبة؟", homeHowItWorks: "كيف يعمل Rebound", homeTravellersChoice: "اختيار المسافرين", open24h: "مفتوح ٢٤ ساعة", openNow: "مفتوح", closed: "مغلق",
+  chooseKit: "اختر حقيبتك", reviewConfirm: "مراجعة وتأكيد", reserve: "احجز", totalDueNow: "المبلغ المستحق", refundableDeposit: "وديعة قابلة للاسترداد", kitProtection: "حماية الحقيبة",
+  yourBookings: "حجوزاتك", noBookings: "لا حجوزات بعد", track: "تتبّع حقيبتك", rate: "قيّم رحلتك", progress: "التقدّم", chat: "محادثة",
+  howWasTrip: "كيف كانت رحلتك؟", submitRating: "إرسال التقييم", thanks: "شكرًا!",
+  signInRegister: "تسجيل الدخول أو الاشتراك", signedIn: "تم تسجيل الدخول", signOut: "تسجيل الخروج", walletCredit: "رصيد المحفظة", referEarn: "ادعُ واربح", language: "اللغة", settings: "الإعدادات", directions: "الاتجاهات", navigation: "الملاحة", replayOnboarding: "إعادة التعريف",
+  authTitle: "سجّل الدخول لرؤية حجزك", authSubtitle: "أنشئ حسابًا أو سجّل الدخول لإدارة حجزك.", continueDemo: "المتابعة كمسافر تجريبي", orLabel: "أو", continueEmail: "المتابعة بالبريد", setupInAdmin: "فعّله في الإدارة ← التكاملات",
+  st_confirmed: "مؤكد", st_active: "نشط", st_completed: "مكتمل", st_returned: "أُعيد", st_cancelled: "أُلغي", st_dispatched: "أُرسل",
+};
+
+const ja: Catalogue = {
+  continue: "続ける", skip: "スキップ", getStarted: "はじめる", save: "保存", cancel: "キャンセル", seeAll: "すべて見る", gotIt: "了解",
+  navSearch: "検索", navDelivery: "配達", navBookings: "予約", navProfile: "プロフィール",
+  homeSpotsIn: "{city}の{count}か所", homeSearch: "どこでキットが必要ですか？", homeHowItWorks: "Reboundの仕組み", homeTravellersChoice: "旅行者の選択", open24h: "24時間営業", openNow: "営業中", closed: "閉店",
+  chooseKit: "キットを選ぶ", reviewConfirm: "確認して予約", reserve: "予約する", totalDueNow: "お支払い合計", refundableDeposit: "返金可能なデポジット", kitProtection: "キット補償",
+  yourBookings: "あなたの予約", noBookings: "予約はまだありません", track: "キットを追跡", rate: "旅行を評価", progress: "進行状況", chat: "チャット",
+  howWasTrip: "旅行はいかがでしたか？", submitRating: "評価を送信", thanks: "ありがとう！",
+  signInRegister: "ログインまたは登録", signedIn: "ログイン済み", signOut: "ログアウト", walletCredit: "ウォレット残高", referEarn: "紹介して獲得", language: "言語", settings: "設定", directions: "経路", navigation: "ナビ", replayOnboarding: "案内を再生",
+  authTitle: "予約を見るにはログイン", authSubtitle: "アカウントを作成またはログインして予約を管理します。", continueDemo: "デモ旅行者として続行", orLabel: "または", continueEmail: "メールで続行", setupInAdmin: "管理 → 連携で有効化",
+  st_confirmed: "確認済み", st_active: "進行中", st_completed: "完了", st_returned: "返却済み", st_cancelled: "キャンセル", st_dispatched: "発送済み",
+};
+
+const ko: Catalogue = {
+  continue: "계속", skip: "건너뛰기", getStarted: "시작하기", save: "저장", cancel: "취소", seeAll: "모두 보기", gotIt: "확인",
+  navSearch: "검색", navDelivery: "배송", navBookings: "예약", navProfile: "프로필",
+  homeSpotsIn: "{city}의 {count}곳", homeSearch: "어디에서 키트가 필요하세요?", homeHowItWorks: "Rebound 이용 방법", homeTravellersChoice: "여행자의 선택", open24h: "24시간 영업", openNow: "영업 중", closed: "영업 종료",
+  chooseKit: "키트 선택", reviewConfirm: "확인 및 예약", reserve: "예약하기", totalDueNow: "결제 금액", refundableDeposit: "환불 가능 보증금", kitProtection: "키트 보호",
+  yourBookings: "내 예약", noBookings: "아직 예약이 없습니다", track: "키트 추적", rate: "여행 평가", progress: "진행 상황", chat: "채팅",
+  howWasTrip: "여행은 어떠셨나요?", submitRating: "평가 제출", thanks: "감사합니다!",
+  signInRegister: "로그인 또는 가입", signedIn: "로그인됨", signOut: "로그아웃", walletCredit: "지갑 잔액", referEarn: "추천하고 적립", language: "언어", settings: "설정", directions: "길찾기", navigation: "내비게이션", replayOnboarding: "소개 다시 보기",
+  authTitle: "예약을 보려면 로그인", authSubtitle: "계정을 만들거나 로그인하여 예약을 관리하세요.", continueDemo: "데모 여행자로 계속", orLabel: "또는", continueEmail: "이메일로 계속", setupInAdmin: "관리 → 연동에서 활성화",
+  st_confirmed: "확정됨", st_active: "진행 중", st_completed: "완료됨", st_returned: "반납됨", st_cancelled: "취소됨", st_dispatched: "발송됨",
+};
+
+const zh: Catalogue = {
+  continue: "继续", skip: "跳过", getStarted: "开始", save: "保存", cancel: "取消", seeAll: "查看全部", gotIt: "知道了",
+  navSearch: "搜索", navDelivery: "配送", navBookings: "预订", navProfile: "我的",
+  homeSpotsIn: "{city}的{count}个地点", homeSearch: "你在哪里需要套装？", homeHowItWorks: "Rebound 如何运作", homeTravellersChoice: "旅行者之选", open24h: "24小时营业", openNow: "营业中", closed: "已关闭",
+  chooseKit: "选择你的套装", reviewConfirm: "确认并预订", reserve: "预订", totalDueNow: "现需支付", refundableDeposit: "可退押金", kitProtection: "套装保障",
+  yourBookings: "你的预订", noBookings: "暂无预订", track: "追踪套装", rate: "评价行程", progress: "进度", chat: "聊天",
+  howWasTrip: "你的行程如何？", submitRating: "提交评价", thanks: "谢谢！",
+  signInRegister: "登录或注册", signedIn: "已登录", signOut: "退出登录", walletCredit: "钱包余额", referEarn: "推荐有奖", language: "语言", settings: "设置", directions: "导航", navigation: "导航", replayOnboarding: "重看引导",
+  authTitle: "登录以查看预订", authSubtitle: "创建账户或登录以管理你的预订。", continueDemo: "以演示旅客身份继续", orLabel: "或", continueEmail: "使用邮箱继续", setupInAdmin: "在管理后台 → 集成中启用",
+  st_confirmed: "已确认", st_active: "进行中", st_completed: "已完成", st_returned: "已归还", st_cancelled: "已取消", st_dispatched: "已发出",
+};
+
+export const catalogues = {
+  en, es, "pt-PT": ptPT, "pt-BR": ptBR, fr, de, it, nl, sv, pl, tr, ru, ar, ja, ko, zh,
+} as const;

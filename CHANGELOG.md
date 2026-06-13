@@ -3,6 +3,24 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.11.0] — 2026-06-13
+
+Internationalization — **16 languages** live with a runtime switcher.
+
+### Added
+- **`@rebound/i18n` rebuilt** — 16 locale catalogues (en, es, pt-PT, pt-BR, fr, de, it, nl, sv, pl,
+  tr, ru, **ar** [RTL], ja, ko, zh) + a tiny runtime (`t()`, `locales`, `isRtl`, `getCatalogue`).
+- **Customer app** — `useT()` hook; **language switcher in Settings** (all 16, native names);
+  home, sign-in, bookings and profile wired to the catalogue. Locale persists and the UI re-renders
+  on switch (verified in EN/ES/JA/AR).
+
+### Notes
+- The same `@rebound/i18n` package drops into admin / partner / servicer / driver next (shared
+  catalogue, identical `t()` pattern) so the whole ecosystem speaks all 16.
+
+### Verification
+- `@rebound/i18n` + customer typecheck clean; 54 tests green. 19 customer screenshots.
+
 ## [0.10.0] — 2026-06-13
 
 Auth scaffold — white-label & key-driven (E0/E2).

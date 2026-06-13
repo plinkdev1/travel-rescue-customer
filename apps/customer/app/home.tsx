@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
+import { useT } from "../lib/i18n";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Card, Heading, IconButton } from "../components/ui";
 import { SpotChoiceCard, SpotPreview } from "../components/SpotCard";
@@ -23,6 +24,7 @@ function dateLabel(d = new Date()): string {
 
 export default function Home() {
   const t = useTheme();
+  const { t: tr } = useT();
   const router = useRouter();
   const { height } = useWindowDimensions();
 
@@ -152,7 +154,7 @@ export default function Home() {
             ) : null}
 
             <Heading level={1} style={{ marginTop: 4, marginBottom: 16 }}>
-              {`${spots?.length ?? region?.spotCount ?? 0} spots in ${region?.cityName ?? "your city"}`}
+              {tr("homeSpotsIn", { count: spots?.length ?? region?.spotCount ?? 0, city: region?.cityName ?? "" })}
             </Heading>
 
             <ScrollView
@@ -166,7 +168,7 @@ export default function Home() {
             </ScrollView>
 
             <Heading level={2} style={{ marginTop: 28, marginBottom: 14 }}>
-              How Rebound works
+              {tr("homeHowItWorks")}
             </Heading>
             <View style={{ gap: 12 }}>
               {HOW_IT_WORKS.map((c) => (

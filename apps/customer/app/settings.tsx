@@ -2,10 +2,12 @@ import React from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { locales } from "@rebound/i18n";
 import { useTheme } from "../theme/theme";
 import { PageHeader } from "../components/PageHeader";
 import { Body, Card, Heading } from "../components/ui";
 import { useAppStore } from "../store/appStore";
+import { useT } from "../lib/i18n";
 
 function RadioRow({
   icon,
@@ -25,11 +27,7 @@ function RadioRow({
       <Body size="bodyLg" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>
         {label}
       </Body>
-      <Ionicons
-        name={selected ? "radio-button-on" : "radio-button-off"}
-        size={22}
-        color={selected ? t.colors.brand.cta : t.colors.text.secondary}
-      />
+      <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={22} color={selected ? t.colors.brand.cta : t.colors.text.secondary} />
     </Pressable>
   );
 }
@@ -37,19 +35,17 @@ function RadioRow({
 export default function Settings() {
   const t = useTheme();
   const router = useRouter();
-  const { mapsProvider, setMapsProvider, locale, setLocale, setOnboardingComplete } = useAppStore();
+  const { t: tr } = useT();
+  const { mapsProvider, setMapsProvider, locale, setLocale } = useAppStore();
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
-      <PageHeader title="Settings" />
+      <PageHeader title={tr("settings")} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 18 }} showsVerticalScrollIndicator={false}>
         <View>
           <Heading level={3} style={{ marginBottom: 4 }}>
-            Directions
+            {tr("directions")}
           </Heading>
-          <Body size="bodySm" style={{ marginBottom: 4 }}>
-            Choose which app opens for navigation to spots.
-          </Body>
           <Card>
             <RadioRow icon="map" label="Google Maps" selected={mapsProvider === "google"} onPress={() => setMapsProvider("google")} />
             <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} />
@@ -59,12 +55,20 @@ export default function Settings() {
 
         <View>
           <Heading level={3} style={{ marginBottom: 8 }}>
-            Language
+            {tr("language")} <Body size="bodySm">· {locales.length} languages</Body>
           </Heading>
-          <Card>
-            <RadioRow icon="language" label="English" selected={locale === "en"} onPress={() => setLocale("en")} />
-            <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} />
-            <RadioRow icon="language" label="Português (PT)" selected={locale === "pt-PT"} onPress={() => setLocale("pt-PT")} />
+          <Card style={{ paddingVertical: 4 }}>
+            {locales.map((l, i) => (
+              <View key={l.code}>
+                {i > 0 ? <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} /> : null}
+                <Pressable onPress={() => setLocale(l.code)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 }}>
+                  <Body size="bodyLg" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>
+                    {l.name} <Body size="bodySm">· {l.english}</Body>
+                  </Body>
+                  <Ionicons name={locale === l.code ? "radio-button-on" : "radio-button-off"} size={22} color={locale === l.code ? t.colors.brand.cta : t.colors.text.secondary} />
+                </Pressable>
+              </View>
+            ))}
           </Card>
         </View>
 
@@ -83,22 +87,22 @@ export default function Settings() {
             <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} />
             <Pressable
               onPress={() => {
-                setOnboardingComplete(false);
+                useAppStore.getState().setOnboardingComplete(false);
                 router.replace("/onboarding");
               }}
               style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 }}
             >
               <Ionicons name="refresh-outline" size={22} color={t.colors.text.ink} />
               <Body size="bodyLg" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>
-                Replay onboarding
+                {tr("replayOnboarding")}
               </Body>
               <Ionicons name="chevron-forward" size={18} color={t.colors.text.secondary} />
             </Pressable>
           </Card>
         </View>
 
-        <Body size="caption" style={{ textAlign: "center", marginTop: 8 }}>
-          Rebound · App version 0.3.0
+        <Body size="caption" style={{ textAlign: "center" }}>
+          Rebound · App version 0.11.0
         </Body>
       </ScrollView>
     </View>
