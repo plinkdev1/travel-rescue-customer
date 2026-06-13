@@ -3,6 +3,15 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.13.0] — 2026-06-13
+
+i18n now spans **all 5 apps** — admin localized too.
+
+### Added
+- `@rebound/i18n` catalogue gains admin console nav strings. **`travel-rescue-admin` v0.3.0** vendors
+  the 16-language catalogue with a sidebar language picker (RTL-aware) + localized navigation.
+- All five apps (customer, partner, servicer, driver, admin) now ship the 16-language switcher.
+
 ## [0.12.0] — 2026-06-13
 
 i18n rolled across the whole app ecosystem.
