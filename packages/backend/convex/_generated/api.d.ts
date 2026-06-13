@@ -1,16 +1,79 @@
 /* eslint-disable */
 /**
- * OFFLINE SHIM — see server.js. The module list below is maintained by hand
- * while Convex egress is blocked; `npx convex dev` regenerates it from the
- * actual contents of convex/ once egress is allowed.
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
  */
-import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
+
+import type * as catalogue from "../catalogue.js";
+import type * as content from "../content.js";
 import type * as healthcheck from "../healthcheck.js";
+import type * as lib_geo from "../lib/geo.js";
+import type * as lib_money from "../lib/money.js";
+import type * as lib_payments from "../lib/payments.js";
+import type * as lib_pricing from "../lib/pricing.js";
+import type * as lib_rbac from "../lib/rbac.js";
+import type * as lib_reservationStateMachine from "../lib/reservationStateMachine.js";
+import type * as lib_tenant from "../lib/tenant.js";
+import type * as regions from "../regions.js";
+import type * as reservations from "../reservations.js";
+import type * as reviews from "../reviews.js";
 import type * as seed from "../seed.js";
+import type * as spots from "../spots.js";
+import type * as tenants from "../tenants.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  catalogue: typeof catalogue;
+  content: typeof content;
   healthcheck: typeof healthcheck;
+  "lib/geo": typeof lib_geo;
+  "lib/money": typeof lib_money;
+  "lib/payments": typeof lib_payments;
+  "lib/pricing": typeof lib_pricing;
+  "lib/rbac": typeof lib_rbac;
+  "lib/reservationStateMachine": typeof lib_reservationStateMachine;
+  "lib/tenant": typeof lib_tenant;
+  regions: typeof regions;
+  reservations: typeof reservations;
+  reviews: typeof reviews;
   seed: typeof seed;
+  spots: typeof spots;
+  tenants: typeof tenants;
 }>;
-export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
-export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
+export declare const components: {};

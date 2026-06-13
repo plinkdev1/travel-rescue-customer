@@ -42,13 +42,13 @@ acceptance.
 - ✅ Pure tested engines: reservation state machine, pricing, money, geo, **payments provider model (E5)**, **RBAC (E4)**.
 - ✅ Shared packages `@rebound/ui` (tokens), `@rebound/i18n` (EN), `@rebound/config`.
 - ✅ Seed (Lisbon EUR + London GBP): tenant w/ LS MoR + theme + enabled countries, 4 tiers, 5 brands, catalogue, ~24 spots, 5 users, 4 reservations across states, kits, reviews, tours, onboarding, integrations, discount, referral, geofences.
-- 🔒 Convex Auth (Google/Apple/Facebook/email) + tenant theming wiring — **next on egress**.
-- 🔒 Live deploy + seed run; throwaway auth screen — **next on egress**.
+- ✅ Live deploy (anonymous Convex) + `seed:run` run for real → Lisbon + London populated; real codegen owns `_generated`.
+- ⏳ Convex Auth (Google/Apple/Facebook/email) + one-tap demo login + tenant theming wiring — **next**.
 
 ## Phase 1 — Customer: browse & funnel 🟣 *(no payment)*
 
 - ⏳ `ThemeProvider` from tenant config (E1); splash/onboarding (E2); design-system components (§5.4).
-- ⏳ Backend read API: `regions.list`, `tiers.list`+contents, `spots.nearby` (distance/walk/availability), `reservations.priceQuote`.
+- ✅ Backend read API: `regions.list`, `catalogue.listTiers`+contents, `spots.nearby` (distance/walk/availability/open-now), `reservations.priceQuote`, `content.onboarding/tours`, `reviews.listForSubject`.
 - ⏳ Home (map + bottom sheet + dynamic sections), location search, Spot detail, How-it-works modal.
 - ⏳ Booking funnel → live price quote. **Guided-tours page (E3)** + Maps/Waze setting scaffold (E7).
   *Done when:* a guest browses Lisbon/London → priced review at Bounce parity; onboarding + a tour are replayable.

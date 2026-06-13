@@ -57,11 +57,14 @@ The cloud environment's network policy must allow `*.convex.dev` + `*.convex.clo
 on the **next session reload**, not the running container. Later phases also need
 `api.stripe.com`, `js.stripe.com`, `api.lemonsqueezy.com`, `api.resend.com`, `*.expo.dev`.
 
-While egress is blocked we develop offline:
-- `convex/_generated/*` is a **hand-authored shim** mirroring Convex's output so the
-  code typechecks and runs under `convex-test`. **Do not put logic in `_generated/`.**
-  `npx convex dev` overwrites it once egress is allowed. Add each new Convex function
-  module to `_generated/api.d.ts` while the shim is in use.
+Egress is now **open**: bring up the live backend with
+`CONVEX_AGENT_MODE=anonymous npx convex dev` (persistent — also watches files and
+regenerates `convex/_generated`). The local deployment serves at `http://127.0.0.1:3210`;
+point the apps at it via `EXPO_PUBLIC_CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL`.
+- `convex/_generated/*` is now **real codegen owned by `convex dev`** (the old hand-authored
+  shim is retired). **Do not edit `_generated/` by hand**; just add function modules and let
+  the watcher update the API. If you must work without egress, `convex-test` still runs the
+  whole suite in-memory from `schema.ts` + the modules.
 - Verification is real via `convex-test`; always keep `test` + `typecheck` green.
 
 ## Conventions
@@ -81,7 +84,7 @@ While egress is blocked we develop offline:
 
 ## Git workflow (current: yolo while building)
 
-- Develop on the assigned feature branch (`claude/laughing-bell-ll6irr`); push there, **and** fast-forward `main` and push it too (the reviewer authorised direct-to-main during the build).
+- Develop on the assigned feature branch (currently `claude/funny-pascal-w7i21n`); push there, **and** fast-forward `main` and push it too (the reviewer authorised direct-to-main during the build).
 - Small, descriptive checkpoint commits; **every push bumps the version** (semver) and produces a delivered ZIP (`scripts/make-release.sh`).
 - Commit message footer: the session link.
 

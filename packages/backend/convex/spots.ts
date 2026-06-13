@@ -1,0 +1,137 @@
+/**
+ * Spots read API — the marketplace supply (café/shop/hotel/locker/operated
+ * dispensing & return points). `nearby` powers the map + bottom-sheet list with
+ * great-circle distance, walking time, per-tier availability and an open-now
+ * flag; `get` returns the spot detail with recent reviews.
+ */
+import { ConvexError, v } from "convex/values";
+import { query } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { distanceMeters, walkMinutes } from "./lib/geo";
+
+const geoArg = v.object({ lat: v.number(), lng: v.number() });
+
+/** Best-effort open-now check (PoC; treats stored "HH:mm" as wall-clock UTC). */
+function isOpenNow(hours: Doc<"spots">["hours"], now = new Date()): boolean {
+  if (hours.open24h) return true;
+  const dow = (now.getUTCDay() + 6) % 7; // schema days: 0=Mon … 6=Sun
+  const entry = hours.days.find((d) => d.day === dow);
+  if (!entry || entry.closed || !entry.open || !entry.close) return false;
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const [oh, om] = entry.open.split(":").map(Number);
+  const [ch, cm] = entry.close.split(":").map(Number);
+  return mins >= oh * 60 + om && mins <= ch * 60 + cm;
+}
+
+async function tierLevelMap(
+  ctx: { db: { query: any } },
+  tenantId: Id<"tenants">,
+): Promise<Map<string, number>> {
+  const tiers = await ctx.db
+    .query("tiers")
+    .withIndex("by_tenant", (q: any) => q.eq("tenantId", tenantId))
+    .collect();
+  return new Map(tiers.map((t: Doc<"tiers">) => [t._id, t.level]));
+}
+
+function decorate(spot: Doc<"spots">, origin: { lat: number; lng: number }, levels: Map<string, number>) {
+  const meters = distanceMeters(origin, spot.geo);
+  return {
+    _id: spot._id,
+    serviceRegionId: spot.serviceRegionId,
+    name: spot.name,
+    type: spot.type,
+    description: spot.description ?? null,
+    photoUrl: spot.photoUrls?.[0] ?? null,
+    geo: spot.geo,
+    addressFormatted: spot.addressFormatted,
+    status: spot.status,
+    badges: spot.badges,
+    discountPct: spot.discountPct ?? null,
+    priceFromMinor: spot.priceFromMinor,
+    ratingAvg: spot.ratingAvg,
+    ratingCount: spot.ratingCount,
+    open24h: spot.hours.open24h,
+    openNow: isOpenNow(spot.hours),
+    distanceMeters: meters,
+    walkMinutes: walkMinutes(meters),
+    availableByTier: spot.capacity.map((c) => ({
+      tierId: c.tierId,
+      level: levels.get(c.tierId) ?? null,
+      available: c.available,
+    })),
+  };
+}
+
+export const nearby = query({
+  args: {
+    regionId: v.id("serviceRegions"),
+    origin: v.optional(geoArg),
+    limit: v.optional(v.number()),
+    tierLevel: v.optional(v.number()),
+    openNow: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const region = await ctx.db.get(args.regionId);
+    if (!region) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId: args.regionId });
+    const origin = args.origin ?? region.centerGeo;
+    const levels = await tierLevelMap(ctx, region.tenantId);
+
+    const spots = await ctx.db
+      .query("spots")
+      .withIndex("by_region_status", (q) =>
+        q.eq("serviceRegionId", args.regionId).eq("status", "active"),
+      )
+      .collect();
+
+    let decorated = spots.map((s) => decorate(s, origin, levels));
+    if (args.openNow) decorated = decorated.filter((s) => s.openNow);
+    if (args.tierLevel != null) {
+      decorated = decorated.filter((s) =>
+        s.availableByTier.some((c) => c.level === args.tierLevel && c.available > 0),
+      );
+    }
+    decorated.sort((a, b) => a.distanceMeters - b.distanceMeters);
+    return decorated.slice(0, args.limit ?? 50);
+  },
+});
+
+export const get = query({
+  args: { spotId: v.id("spots"), origin: v.optional(geoArg) },
+  handler: async (ctx, { spotId, origin }) => {
+    const spot = await ctx.db.get(spotId);
+    if (!spot) throw new ConvexError({ code: "SPOT_NOT_FOUND", spotId });
+    const region = await ctx.db.get(spot.serviceRegionId);
+    const levels = await tierLevelMap(ctx, spot.tenantId);
+
+    const reviewDocs = await ctx.db
+      .query("reviews")
+      .withIndex("by_subject", (q) =>
+        q.eq("subjectType", "spot").eq("subjectId", spotId),
+      )
+      .order("desc")
+      .take(10);
+    const reviews = [];
+    for (const r of reviewDocs) {
+      const author = await ctx.db.get(r.userId);
+      reviews.push({
+        _id: r._id,
+        stars: r.stars,
+        text: r.text ?? null,
+        authorName: author?.name ?? "Traveller",
+        createdAt: r.createdAt,
+      });
+    }
+
+    return {
+      ...decorate(spot, origin ?? region?.centerGeo ?? spot.geo, levels),
+      photoUrls: spot.photoUrls ?? [],
+      hours: spot.hours,
+      onlineBookingRequired: spot.onlineBookingRequired,
+      region: region
+        ? { _id: region._id, name: region.name, currency: region.currency, country: region.country }
+        : null,
+      reviews,
+    };
+  },
+});

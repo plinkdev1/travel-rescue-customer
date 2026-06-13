@@ -4,16 +4,21 @@ You are picking up **Rebound**, a 3-repo product ecosystem already underway. Thi
 gets a fresh Claude Code session productive in minutes. Read it, then `CLAUDE.md`,
 `ROADMAP.md`, `CONTEXT.md`, and the screens in `demodocs/` (Bounce parity is the bar).
 
-## Why a new session
+## Why a new session (historical)
 
-A container's network policy is fixed at boot. Convex egress (`*.convex.dev` /
-`*.convex.cloud`) was enabled **after** the previous session started, so only a **freshly
-started session** can reach Convex. That's the only reason for the handoff — the code is
-fine.
+A container's network policy is fixed at boot, so the *original* build session couldn't
+reach Convex. **Egress is now open and the live backend is up** — this note is kept only
+for context. The current dev loop is: `CONVEX_AGENT_MODE=anonymous npx convex dev`
+(persistent, serves `http://127.0.0.1:3210`, regenerates `_generated`).
 
-## Current state (v0.1.x — Phase 0 backend, verified offline)
+## Current state (v0.2.0 — live backend + customer read API)
 
-**Built + verified** (33 unit tests green via `convex-test`, typecheck clean — all offline):
+**Live now:** anonymous Convex deployment up, schema pushed, `seed:run` executed →
+Lisbon + London populated. Customer read API shipped (`tenants`, `regions`, `catalogue`,
+`spots`, `reservations.priceQuote`, `content`, `reviews`). **40 unit tests** green via
+`convex-test`, typecheck clean.
+
+**Foundation (from v0.1.x), verified:**
 - pnpm + Turborepo workspace; publishable-package layout for `@rebound/api`.
 - Full Convex schema (`packages/backend/convex/schema.ts`) — tenancy & white-label theming,
   catalogue (tiers/items/brands), spots & geofenced regions, reservations & payments ledger,
@@ -56,7 +61,7 @@ npx convex run seed:run                               # populates Lisbon + Londo
 
 ## Working agreement (yolo while building)
 
-- Push to the feature branch `claude/laughing-bell-ll6irr` **and** fast-forward `main` + push it.
+- Push to the feature branch (currently `claude/funny-pascal-w7i21n`) **and** fast-forward `main` + push it.
 - Don't ask permission for routine steps; only stop for genuinely irreversible/ambiguous calls.
 - **Every push:** bump semver in root `package.json`, run `pnpm release` (→ versioned ZIP in
   `releases/`, deliver it), capture UI screenshots (Playwright) once UI exists, keep the

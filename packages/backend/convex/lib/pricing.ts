@@ -23,6 +23,9 @@ export type QuoteInput = {
   waiverPriceMinor?: number;
   /** Wallet credit available to apply, in minor units. */
   walletCreditMinor?: number;
+  /** Extra discount in minor units (e.g. a redeemed discount code), added on top
+   *  of the spot-level `discountPct`. The combined discount never exceeds rental. */
+  extraDiscountMinor?: number;
 };
 
 export type Quote = {
@@ -41,7 +44,8 @@ export function computeQuote(input: QuoteInput): Quote {
   const days = billableDays(input.startAt, input.endAt);
 
   const rentalMinor = scaleMinor(input.dailyPriceMinor, days * quantity);
-  const discountMinor = input.discountPct ? applyPct(rentalMinor, input.discountPct) : 0;
+  const pctDiscountMinor = input.discountPct ? applyPct(rentalMinor, input.discountPct) : 0;
+  const discountMinor = clamp(pctDiscountMinor + (input.extraDiscountMinor ?? 0), 0, rentalMinor);
   const waiverMinor = input.waiver ? (input.waiverPriceMinor ?? 0) : 0;
   const depositMinor = scaleMinor(input.depositMinor, quantity);
 

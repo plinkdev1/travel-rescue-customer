@@ -3,6 +3,34 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.2.0] — 2026-06-13
+
+Live backend online + customer-facing read API. This is the first session with
+Convex egress open: the backend now deploys and runs for real.
+
+### Added
+- **Live Convex backend** (anonymous local deployment) brought up via `convex dev`; schema
+  pushed, all indexes created, `seed:run` executed live → Lisbon + London fully populated.
+- **Real codegen**: `convex/_generated/*` is now produced by Convex (the hand-authored shim is
+  retired); `convex dev` owns it going forward.
+- **Customer read API** (indexed, validated, server-side, no secrets projected):
+  - `tenants.getCurrent` / `tenants.getTheme` — white-label branding + config for the runtime ThemeProvider.
+  - `regions.list` / `regions.get` — active regions with live spot counts + price-from.
+  - `catalogue.listTiers` / `catalogue.getTierContents` — tiers + resolved items, brands, sponsorship.
+  - `spots.nearby` / `spots.get` — distance, walk time, per-tier availability, open-now, reviews.
+  - `reservations.priceQuote` (live funnel pricing via `lib/pricing`) + `reservations.listForUser`.
+  - `content.onboarding` / `content.tours` / `content.validateDiscount` — content-driven E2/E3/E5.
+  - `reviews.listForSubject` — star summary + recent reviews.
+- **`lib/tenant.ts`** — tenant resolver (id → slug → default) + client-safe projection.
+
+### Changed
+- `lib/pricing.computeQuote` accepts an additive `extraDiscountMinor` (discount codes) — combined
+  discount is clamped to never exceed rental. Existing behaviour unchanged.
+
+### Verification
+- **40 unit tests** green via `convex-test` (7 new for the customer API); `tsc --noEmit` clean.
+- New queries also exercised against the **live** deployment (`convex run`).
+
 ## [0.1.1] — 2026-06-13
 
 Session-handoff package (no code changes).
