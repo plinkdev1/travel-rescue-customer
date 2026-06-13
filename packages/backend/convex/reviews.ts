@@ -50,6 +50,79 @@ export const listForSubject = query({
   },
 });
 
+/**
+ * The parties a customer can rate for a finished reservation (E12). Spots, the
+ * delivery driver and the servicer are **separate** rateable subjects; each entry
+ * carries the subject's current aggregate and whether this user already rated it,
+ * so the rating screen can show one card per party and disable the done ones.
+ */
+export const rateableForReservation = query({
+  args: { reservationId: v.id("reservations"), userId: v.optional(v.id("users")) },
+  handler: async (ctx, { reservationId, userId }) => {
+    const r = await ctx.db.get(reservationId);
+    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+
+    const existing = await ctx.db
+      .query("reviews")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .collect();
+    const rated = new Set(
+      existing
+        .filter((e) => !userId || e.userId === userId)
+        .map((e) => `${e.subjectType}:${e.subjectId}`),
+    );
+
+    const out: {
+      subjectType: "spot" | "driver" | "servicer";
+      subjectId: string;
+      kind: string;
+      name: string;
+      ratingAvg: number;
+      ratingCount: number;
+      alreadyRated: boolean;
+    }[] = [];
+    const seen = new Set<string>();
+
+    const add = async (
+      subjectType: "spot" | "driver" | "servicer",
+      subjectId: string | undefined | null,
+      kind: string,
+    ) => {
+      if (!subjectId) return;
+      const key = `${subjectType}:${subjectId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      let name = kind;
+      let ratingAvg = 0;
+      let ratingCount = 0;
+      if (subjectType === "spot") {
+        const s = await ctx.db.get(subjectId as unknown as Id<"spots">);
+        if (!s) return;
+        name = s.name;
+        ratingAvg = s.ratingAvg;
+        ratingCount = s.ratingCount;
+      } else {
+        const u = await ctx.db.get(subjectId as unknown as Id<"users">);
+        if (!u) return;
+        name = u.name ?? kind;
+        ratingAvg = u.providerProfile?.ratingAvg ?? 0;
+        ratingCount = u.providerProfile?.ratingCount ?? 0;
+      }
+      out.push({ subjectType, subjectId, kind, name, ratingAvg, ratingCount, alreadyRated: rated.has(key) });
+    };
+
+    await add("spot", r.handlerSpotId ?? r.spotId, "Pickup spot");
+    await add("spot", r.returnSpotId, "Return point");
+    await add("driver", r.deliveryDriverId, "Delivery driver");
+    await add("driver", r.returnDriverId, "Return driver");
+    if (r.serviceJobId) {
+      const job = await ctx.db.get(r.serviceJobId);
+      if (job?.servicerUserId) await add("servicer", job.servicerUserId, "Servicer");
+    }
+    return out;
+  },
+});
+
 /** Create a review and roll it into the subject's aggregate rating (E12). Spots,
  *  drivers and servicers are rated on separate subjectTypes. */
 export const create = mutation({

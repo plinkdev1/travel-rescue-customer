@@ -26,6 +26,7 @@ import type * as lib_reservationStateMachine from "../lib/reservationStateMachin
 import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
 import type * as partner from "../partner.js";
+import type * as payouts from "../payouts.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
 import type * as reviews from "../reviews.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
   partner: typeof partner;
+  payouts: typeof payouts;
   regions: typeof regions;
   reservations: typeof reservations;
   reviews: typeof reviews;

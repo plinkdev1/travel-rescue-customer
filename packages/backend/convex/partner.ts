@@ -11,6 +11,7 @@ import { resolveTenant } from "./lib/tenant";
 import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
+import { settleReservationParties } from "./payouts";
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 const QUEUE_STATES: ReservationStatus[] = ["confirmed", "dispatched", "picked_up", "active"];
@@ -106,6 +107,12 @@ export const advanceStatus = mutation({
     if (r.physicalKitId) {
       const kitState = to === "picked_up" || to === "active" ? "out" : to === "returned" ? "returned_dirty" : undefined;
       if (kitState) await ctx.db.patch(r.physicalKitId, { state: kitState });
+    }
+    // On completion, settle the static parties (handler / returner / storage).
+    // Idempotent — driver legs + servicer jobs already settled themselves (E11).
+    if (to === "completed") {
+      const fresh = await ctx.db.get(r._id);
+      if (fresh) await settleReservationParties(ctx, fresh);
     }
     return { ok: true, status: to };
   },

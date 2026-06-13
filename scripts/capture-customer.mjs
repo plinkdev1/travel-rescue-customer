@@ -106,10 +106,29 @@ async function main() {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.warn("  pageerror:", e.message));
 
-  const shot = async (route, name, { wait = 2600, click } = {}) => {
+  const shot = async (route, name, { wait = 2600, click, scrollY } = {}) => {
     try {
       await page.goto(`${base}${route}`, { waitUntil: "networkidle", timeout: 60000 });
       await page.waitForTimeout(wait);
+      if (scrollY) {
+        await page.evaluate((y) => {
+          // Find the element that actually scrolls (RN Web wraps ScrollView in a
+          // div with overflow); pick the one with the most hidden content.
+          let best = null;
+          let bestDiff = 0;
+          for (const el of Array.from(document.querySelectorAll("*"))) {
+            const diff = el.scrollHeight - el.clientHeight;
+            const oy = getComputedStyle(el).overflowY;
+            if (diff > bestDiff && (oy === "auto" || oy === "scroll")) {
+              best = el;
+              bestDiff = diff;
+            }
+          }
+          (best ?? document.scrollingElement ?? document.body).scrollTop = y;
+          window.scrollTo(0, y);
+        }, scrollY);
+        await page.waitForTimeout(900);
+      }
       if (click) {
         try {
           await page.getByText(click, { exact: false }).first().click({ timeout: 5000 });
@@ -131,6 +150,7 @@ async function main() {
   await shot("/book", "04-book-dates");
   await shot("/book?step=1", "05-book-tier");
   await shot(`/book?step=2&tierId=${tier2}&spotId=${spotId}`, "06-book-review");
+  await shot(`/book?step=2&tierId=${tier2}&spotId=${spotId}&mode=delivery`, "16-book-choose-driver", { scrollY: 520 });
   await shot("/bookings", "07-bookings");
   await shot("/profile", "08-profile");
   await shot("/delivery", "09-delivery");

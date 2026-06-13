@@ -137,6 +137,12 @@ export const createReservation = mutation({
     waiver: v.optional(v.boolean()),
     discountCode: v.optional(v.string()),
     applyCredit: v.optional(v.boolean()),
+    // Customer choice (E12): where to collect (handler), where to return (home
+    // city + intake point) and a preferred delivery driver.
+    handlerSpotId: v.optional(v.id("spots")),
+    returnRegionId: v.optional(v.id("serviceRegions")),
+    returnSpotId: v.optional(v.id("spots")),
+    deliveryDriverId: v.optional(v.id("users")),
   },
   handler: async (ctx, args) => {
     const tier = await ctx.db.get(args.tierId);
@@ -210,6 +216,21 @@ export const createReservation = mutation({
     const qr = `RES-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     const provider = (tenant?.paymentConfig.activeProvider ?? "lemonsqueezy") as "lemonsqueezy" | "stripe" | "paypal";
 
+    // Customer choices (E12): the handover spot is the chosen handler; persist the
+    // home-city return region + intake point and any preferred delivery driver so
+    // the multi-party economy + settlement (payouts.ts) can pay the right parties.
+    const handlerSpotId = args.handlerSpotId ?? (args.fulfillmentMode === "spot_pickup" ? args.spotId : undefined);
+    let handlerUserId: Id<"users"> | undefined;
+    if (handlerSpotId) {
+      const hs = await ctx.db.get(handlerSpotId);
+      handlerUserId = hs?.ownerUserId ?? undefined;
+    }
+    let returnerUserId: Id<"users"> | undefined;
+    if (args.returnSpotId) {
+      const rs = await ctx.db.get(args.returnSpotId);
+      returnerUserId = rs?.ownerUserId ?? undefined;
+    }
+
     // pending_payment → confirmed once the (test) charge succeeds.
     assertTransition("pending_payment", "confirmed");
     const reservationId = await ctx.db.insert("reservations", {
@@ -220,6 +241,12 @@ export const createReservation = mutation({
       fulfillmentMode: args.fulfillmentMode,
       spotId: args.spotId,
       deliveryAddressId: args.deliveryAddressId,
+      handlerSpotId,
+      handlerUserId,
+      returnRegionId: args.returnRegionId,
+      returnSpotId: args.returnSpotId,
+      returnerUserId,
+      deliveryDriverId: args.deliveryDriverId,
       startAt: args.startAt,
       endAt: args.endAt,
       variationSelections: [],

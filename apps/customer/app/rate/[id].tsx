@@ -8,76 +8,211 @@ import { useTheme } from "../../theme/theme";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Button, Card, Heading } from "../../components/ui";
 
+type Party = {
+  subjectType: "spot" | "driver" | "servicer";
+  subjectId: string;
+  kind: string;
+  name: string;
+  ratingAvg: number;
+  ratingCount: number;
+  alreadyRated: boolean;
+};
+
+const ICONS: Record<Party["subjectType"], React.ComponentProps<typeof Ionicons>["name"]> = {
+  spot: "storefront",
+  driver: "bicycle",
+  servicer: "sparkles",
+};
+
+/**
+ * Multi-party rating (E12). A finished trip can involve several independent
+ * parties — the pickup spot, the delivery driver, and the servicer who restored
+ * the kit — and each is rated on its **own** dimension. The rateable list comes
+ * from the backend, which also tells us what the customer has already rated.
+ */
 export default function Rate() {
   const t = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const tracking = useQuery(api.reservations.tracking, { reservationId: id as Id<"reservations"> });
   const me = useQuery(api.users.getDemoCustomer, {});
+  const parties = useQuery(
+    api.reviews.rateableForReservation,
+    me ? { reservationId: id as Id<"reservations">, userId: me._id } : "skip",
+  ) as Party[] | undefined;
   const create = useMutation(api.reviews.create);
-  const [stars, setStars] = useState(5);
-  const [text, setText] = useState("");
+
+  const [drafts, setDrafts] = useState<Record<string, { stars: number; text: string }>>({});
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
 
-  if (tracking === undefined) return <View style={{ flex: 1, backgroundColor: t.colors.surface.lavender }} />;
+  const keyOf = (p: Party) => `${p.subjectType}:${p.subjectId}`;
+  const draftFor = (k: string) => drafts[k] ?? { stars: 5, text: "" };
+  const patch = (k: string, v: Partial<{ stars: number; text: string }>) =>
+    setDrafts((d) => ({ ...d, [k]: { ...draftFor(k), ...v } }));
 
-  const subject =
-    tracking.fulfillmentMode === "delivery" && tracking.moverId
-      ? { type: "driver" as const, subjectId: tracking.moverId as string, label: tracking.moverName ?? "your driver" }
-      : tracking.spotId
-        ? { type: "spot" as const, subjectId: tracking.spotId as string, label: tracking.spotName ?? "the spot" }
-        : { type: "experience" as const, subjectId: id as string, label: "your experience" };
-
-  const submit = async () => {
+  const submitOne = async (p: Party) => {
     if (!me) return;
+    const k = keyOf(p);
+    const d = draftFor(k);
     await create({
       userId: me._id,
-      subjectType: subject.type,
-      subjectId: subject.subjectId,
-      stars,
-      text: text || undefined,
+      subjectType: p.subjectType,
+      subjectId: p.subjectId,
+      stars: d.stars,
+      text: d.text || undefined,
       reservationId: id as Id<"reservations">,
     });
-    setDone(true);
+    setSubmitted((s) => ({ ...s, [k]: true }));
   };
+
+  if (parties === undefined) {
+    return <View style={{ flex: 1, backgroundColor: t.colors.surface.page }} />;
+  }
+
+  const isRated = (p: Party) => p.alreadyRated || submitted[keyOf(p)];
+  const pending = parties.filter((p) => !isRated(p));
+  const allDone = parties.length > 0 && pending.length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
       <PageHeader title="Rate your trip" />
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
-        <Heading level={1}>How was {subject.label}?</Heading>
-        <Body>Your rating helps other travellers and keeps quality high.</Body>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+        <Heading level={1}>How did everyone do?</Heading>
+        <Body>
+          Each partner is rated separately — your pickup spot, your driver and the servicer who restored the kit.
+        </Body>
 
-        <View style={{ flexDirection: "row", gap: 8, justifyContent: "center", paddingVertical: 8 }}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Pressable key={n} onPress={() => setStars(n)} hitSlop={6}>
-              <Ionicons name={n <= stars ? "star" : "star-outline"} size={44} color={t.colors.rating.amber} />
-            </Pressable>
-          ))}
-        </View>
+        {parties.length === 0 ? (
+          <Card style={{ gap: 8, alignItems: "center", paddingVertical: 28 }}>
+            <Ionicons name="happy-outline" size={40} color={t.colors.accent.plum} />
+            <Body style={{ textAlign: "center" }}>Nothing to rate on this trip yet.</Body>
+          </Card>
+        ) : null}
 
-        <Card>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder="Add a comment (optional)"
-            placeholderTextColor={t.colors.text.secondary}
-            multiline
-            style={{ minHeight: 90, color: t.colors.text.ink, textAlignVertical: "top", fontSize: 16 }}
-          />
-        </Card>
+        {parties.map((p) => {
+          const k = keyOf(p);
+          const rated = isRated(p);
+          const d = draftFor(k);
+          return (
+            <Card key={k} style={{ gap: 12 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 999,
+                    backgroundColor: t.colors.surface.lavender,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Ionicons name={ICONS[p.subjectType]} size={22} color={t.colors.accent.plum} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Body size="caption" weight="800" color={t.colors.text.secondary}>
+                    {p.kind.toUpperCase()}
+                  </Body>
+                  <Heading level={3} numberOfLines={1}>
+                    {p.name}
+                  </Heading>
+                </View>
+                {p.ratingCount > 0 ? (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
+                    <Ionicons name="star" size={14} color={t.colors.rating.amber} />
+                    <Body size="bodySm" weight="700" color={t.colors.text.ink}>
+                      {p.ratingAvg.toFixed(1)}
+                    </Body>
+                  </View>
+                ) : null}
+              </View>
 
-        <Button label="Submit rating" icon="checkmark" onPress={submit} disabled={!me} />
+              {rated ? (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                    backgroundColor: t.colors.success.pillBg,
+                    paddingVertical: 10,
+                    paddingHorizontal: 14,
+                    borderRadius: 12,
+                  }}
+                >
+                  <Ionicons name="checkmark-circle" size={20} color={t.colors.success.pillText} />
+                  <Body weight="700" color={t.colors.success.pillText}>
+                    Thanks — rated!
+                  </Body>
+                </View>
+              ) : (
+                <>
+                  <View style={{ flexDirection: "row", gap: 8, justifyContent: "center", paddingVertical: 2 }}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Pressable key={n} onPress={() => patch(k, { stars: n })} hitSlop={6}>
+                        <Ionicons
+                          name={n <= d.stars ? "star" : "star-outline"}
+                          size={36}
+                          color={t.colors.rating.amber}
+                        />
+                      </Pressable>
+                    ))}
+                  </View>
+                  <TextInput
+                    value={d.text}
+                    onChangeText={(v) => patch(k, { text: v })}
+                    placeholder={`Add a note about ${p.name} (optional)`}
+                    placeholderTextColor={t.colors.text.secondary}
+                    multiline
+                    style={{
+                      minHeight: 64,
+                      color: t.colors.text.ink,
+                      textAlignVertical: "top",
+                      fontSize: 15,
+                      backgroundColor: t.colors.surface.muted,
+                      borderRadius: 12,
+                      padding: 12,
+                    }}
+                  />
+                  <Button label="Submit rating" icon="checkmark" onPress={() => submitOne(p)} disabled={!me} />
+                </>
+              )}
+            </Card>
+          );
+        })}
+
+        {allDone ? (
+          <Button label="Done" icon="heart" onPress={() => setDone(true)} style={{ marginTop: 4 }} />
+        ) : null}
       </ScrollView>
 
       {done ? (
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(22,22,26,0.55)", alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(22,22,26,0.55)",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+          }}
+        >
           <Card style={{ width: "100%", maxWidth: 360, alignItems: "center", gap: 12, paddingVertical: 28 }}>
-            <View style={{ width: 72, height: 72, borderRadius: 999, backgroundColor: t.colors.success.pillBg, alignItems: "center", justifyContent: "center" }}>
+            <View
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 999,
+                backgroundColor: t.colors.success.pillBg,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
               <Ionicons name="heart" size={36} color={t.colors.success.pillText} />
             </View>
             <Heading level={2}>Thank you!</Heading>
-            <Body style={{ textAlign: "center" }}>Your {stars}★ rating was submitted.</Body>
+            <Body style={{ textAlign: "center" }}>Your ratings keep every partner in the network accountable.</Body>
             <Button label="Back to bookings" onPress={() => router.replace("/bookings")} style={{ alignSelf: "stretch" }} />
           </Card>
         </View>

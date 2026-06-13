@@ -122,6 +122,54 @@ export const completeLeg = mutation({
   },
 });
 
+/**
+ * Drivers a customer can pick for a delivery (E12). Active delivery-capable
+ * providers, ranked: available first, then by rating. `busy` is derived from any
+ * in-flight delivery leg they're currently assigned to.
+ */
+export const availableForHire = query({
+  args: { ...selector, limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
+      .collect();
+    const drivers = users.filter(
+      (u) =>
+        u.providerProfile?.type === "driver" &&
+        u.providerProfile.status === "active" &&
+        u.providerProfile.capabilities.includes("delivery"),
+    );
+
+    // In-flight delivery legs → which drivers are currently busy.
+    const inflight = (await ctx.db.query("reservations").collect()).filter(
+      (r) =>
+        r.tenantId === t._id &&
+        r.deliveryDriverId &&
+        ["dispatched", "picked_up"].includes(r.status),
+    );
+    const busyIds = new Set(inflight.map((r) => String(r.deliveryDriverId)));
+
+    const out = drivers.map((u) => {
+      const pp = u.providerProfile!;
+      const busy = busyIds.has(String(u._id));
+      return {
+        _id: u._id,
+        name: u.name ?? "Driver",
+        ratingAvg: pp.ratingAvg,
+        ratingCount: pp.ratingCount,
+        vehicle: pp.vehicle ?? null,
+        busy,
+        // Lightweight ETA hint: free drivers ~5–12 min by rating, busy ones longer.
+        etaMinutes: busy ? 18 + Math.round((5 - pp.ratingAvg) * 4) : 6 + Math.round((5 - pp.ratingAvg) * 3),
+      };
+    });
+    out.sort((a, b) => Number(a.busy) - Number(b.busy) || b.ratingAvg - a.ratingAvg);
+    return out.slice(0, args.limit ?? 10).map((d, i) => ({ ...d, rank: i + 1 }));
+  },
+});
+
 export const earnings = query({
   args: { driverId: v.id("users") },
   handler: async (ctx, { driverId }) => {

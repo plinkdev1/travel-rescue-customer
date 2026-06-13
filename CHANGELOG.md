@@ -3,6 +3,26 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.15.0] — 2026-06-13
+
+Customer choice & separate ratings (E12) + automatic payout settlement (E11/Phase 7).
+
+### Added
+- **Customer choice (E12):** `spots.ranked` (composite proximity + rating + availability score, 1-based
+  rank; `purpose: "handover" | "return"`) and `driver.availableForHire` (ranked, ETA-aware, busy-aware).
+  `createReservation` now persists the chosen home-city return region + intake point + preferred driver
+  and resolves the handler/returner party users. Booking funnel gains a **"Where you'll return it"**
+  picker (handler ≠ returner, cross-city) and a **"Choose your driver"** list for delivery.
+- **Separate ratings (E12):** `reviews.rateableForReservation` returns each rateable party (pickup spot /
+  driver / servicer) with its aggregate + `alreadyRated`; the Rate screen now scores each partner on its
+  **own** dimension.
+- **Payout settlement (E11 / Phase 7):** `payouts.ts` — idempotent `settleReservationParties` pays
+  handler / returner / storage out of the rental via the pure fee engine; `payouts.settle` (RBAC
+  `payouts:manage`) and `payouts.listForReservation`. Completion (`partner.advanceStatus → completed`)
+  auto-settles the static parties; driver legs + servicer jobs still settle themselves.
+- 6 new backend tests (ranking, choice persistence, settlement idempotency, rateable parties). 60 green.
+- Screenshots: return-point picker, driver picker, multi-party rating.
+
 ## [0.14.0] — 2026-06-13
 
 Admin Monetization + Audit log (backend).

@@ -96,6 +96,60 @@ export const nearby = query({
   },
 });
 
+/**
+ * Ranked supply for **customer choice** (E12). Same data as `nearby` but ordered
+ * by a composite score (proximity + rating + availability) and stamped with a
+ * 1-based `rank`, so the funnel can present "best handover spot" / "best return
+ * point" lists. `purpose: "return"` ranks intake points in the home city and
+ * ignores per-tier stock (any partner can take a used bag back).
+ */
+export const ranked = query({
+  args: {
+    regionId: v.id("serviceRegions"),
+    origin: v.optional(geoArg),
+    tierLevel: v.optional(v.number()),
+    purpose: v.optional(v.union(v.literal("handover"), v.literal("return"))),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const region = await ctx.db.get(args.regionId);
+    if (!region) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId: args.regionId });
+    const origin = args.origin ?? region.centerGeo;
+    const levels = await tierLevelMap(ctx, region.tenantId);
+    const purpose = args.purpose ?? "handover";
+
+    const spots = await ctx.db
+      .query("spots")
+      .withIndex("by_region_status", (q) =>
+        q.eq("serviceRegionId", args.regionId).eq("status", "active"),
+      )
+      .collect();
+
+    const scored = spots.map((s) => {
+      const d = decorate(s, origin, levels);
+      const hasTierStock =
+        args.tierLevel == null
+          ? d.availableByTier.some((c) => c.available > 0)
+          : d.availableByTier.some((c) => c.level === args.tierLevel && c.available > 0);
+      // Higher score = better. Proximity dominates, rating + availability refine.
+      const proximity = Math.max(0, 1 - d.distanceMeters / 5000);
+      const rating = (d.ratingAvg ?? 0) / 5;
+      const availability = purpose === "return" ? 1 : hasTierStock ? 1 : 0;
+      const score = 0.45 * proximity + 0.35 * rating + 0.2 * availability;
+      return { ...d, hasTierStock, score: Math.round(score * 1000) / 1000 };
+    });
+
+    // For handover, only points that can actually dispense the chosen tier.
+    let pool = scored;
+    if (purpose === "handover" && args.tierLevel != null) {
+      const inStock = scored.filter((s) => s.hasTierStock);
+      pool = inStock.length ? inStock : scored;
+    }
+    pool.sort((a, b) => b.score - a.score || a.distanceMeters - b.distanceMeters);
+    return pool.slice(0, args.limit ?? 20).map((s, i) => ({ ...s, rank: i + 1 }));
+  },
+});
+
 export const get = query({
   args: { spotId: v.id("spots"), origin: v.optional(geoArg) },
   handler: async (ctx, { spotId, origin }) => {

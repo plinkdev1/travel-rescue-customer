@@ -7,6 +7,7 @@ import { api, type Id } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { FunnelTopBar, Stepper } from "../components/AppHeader";
 import { Body, Button, Card, Heading, StickyFooter } from "../components/ui";
+import { ChoiceSection } from "../components/ChoiceSection";
 import { formatMoney } from "../lib/format";
 import { useAppStore } from "../store/appStore";
 
@@ -122,8 +123,13 @@ export default function Book() {
   const t = useTheme();
   const router = useRouter();
   const { draft, setDraft, resetDraft } = useAppStore();
-  const params = useLocalSearchParams<{ step?: string; tierId?: string; spotId?: string }>();
+  const params = useLocalSearchParams<{ step?: string; tierId?: string; spotId?: string; mode?: string }>();
   const tiers = useQuery(api.catalogue.listTiers, {});
+  // Fulfilment comes from the draft, but can be deep-linked (e.g. ?mode=delivery).
+  const fulfillmentMode =
+    params.mode === "delivery" || params.mode === "spot_pickup" || params.mode === "locker"
+      ? (params.mode as typeof draft.fulfillmentMode)
+      : draft.fulfillmentMode;
 
   const [step, setStep] = useState(params.step ? Number(params.step) : 0);
   const [startAt, setStartAt] = useState(() => startOfDay(Date.now() + DAY));
@@ -136,6 +142,10 @@ export default function Book() {
   const [waiver, setWaiver] = useState(draft.waiver ?? false);
   const [code, setCode] = useState("");
   const [reserved, setReserved] = useState(false);
+  // Customer choice (E12): home-city return region + intake point + preferred driver.
+  const [returnRegionId, setReturnRegionId] = useState<string | undefined>(draft.regionId);
+  const [returnSpotId, setReturnSpotId] = useState<string | undefined>(undefined);
+  const [driverId, setDriverId] = useState<string | undefined>(undefined);
 
   const quote = useQuery(
     api.reservations.priceQuote,
@@ -170,10 +180,13 @@ export default function Book() {
         startAt,
         endAt,
         quantity,
-        fulfillmentMode: draft.fulfillmentMode,
+        fulfillmentMode,
         spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
         waiver,
         discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+        returnRegionId: returnRegionId ? (returnRegionId as Id<"serviceRegions">) : undefined,
+        returnSpotId: returnSpotId ? (returnSpotId as Id<"spots">) : undefined,
+        deliveryDriverId: driverId ? (driverId as Id<"users">) : undefined,
       });
     } catch (e) {
       // Surfaced as a no-op in the demo; real error UI lands with auth/payments.
@@ -202,7 +215,7 @@ export default function Book() {
               }}
             />
             <View style={{ flexDirection: "row", gap: 12 }}>
-              <TimeField label={draft.fulfillmentMode === "delivery" ? "Delivery time" : "Pickup time"} value="14:00" />
+              <TimeField label={fulfillmentMode === "delivery" ? "Delivery time" : "Pickup time"} value="14:00" />
               <TimeField label="Return time" value="18:00" />
             </View>
           </View>
@@ -269,6 +282,17 @@ export default function Book() {
               </Pressable>
             </Card>
 
+            <ChoiceSection
+              fulfillmentMode={fulfillmentMode}
+              defaultRegionId={draft.regionId}
+              returnRegionId={returnRegionId}
+              setReturnRegionId={setReturnRegionId}
+              returnSpotId={returnSpotId}
+              setReturnSpotId={setReturnSpotId}
+              driverId={driverId}
+              setDriverId={setDriverId}
+            />
+
             <Card style={{ gap: 10 }}>
               <Body size="bodyLg" color={t.colors.text.ink} weight="700">
                 Discount code
@@ -313,7 +337,7 @@ export default function Book() {
           </View>
         ) : null}
         <Button
-          label={step < 2 ? "Continue" : draft.fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
+          label={step < 2 ? "Continue" : fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
           icon={step < 2 ? "arrow-forward" : "lock-closed"}
           disabled={!canContinue}
           onPress={onContinue}
