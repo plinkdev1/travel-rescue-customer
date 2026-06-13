@@ -8,15 +8,18 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as catalogue from "../catalogue.js";
 import type * as content from "../content.js";
 import type * as healthcheck from "../healthcheck.js";
+import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_geo from "../lib/geo.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_payments from "../lib/payments.js";
 import type * as lib_pricing from "../lib/pricing.js";
 import type * as lib_rbac from "../lib/rbac.js";
 import type * as lib_reservationStateMachine from "../lib/reservationStateMachine.js";
+import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
@@ -33,15 +36,18 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   catalogue: typeof catalogue;
   content: typeof content;
   healthcheck: typeof healthcheck;
+  "lib/adminAuth": typeof lib_adminAuth;
   "lib/geo": typeof lib_geo;
   "lib/money": typeof lib_money;
   "lib/payments": typeof lib_payments;
   "lib/pricing": typeof lib_pricing;
   "lib/rbac": typeof lib_rbac;
   "lib/reservationStateMachine": typeof lib_reservationStateMachine;
+  "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
   regions: typeof regions;
   reservations: typeof reservations;

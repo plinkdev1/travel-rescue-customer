@@ -6,10 +6,11 @@
  */
 import { v } from "convex/values";
 import { query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
 
 function publicUser(u: {
-  _id: string;
+  _id: Id<"users">;
   name?: string;
   email?: string;
   locale: string;

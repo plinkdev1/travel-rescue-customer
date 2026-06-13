@@ -146,6 +146,8 @@ export default defineSchema({
   users: defineTable({
     tenantId: v.id("tenants"),
     roles: v.array(userRole),
+    // Tenant-defined custom role keys (resolved against the `roles` table) — E4.
+    customRoleKeys: v.optional(v.array(v.string())),
     name: v.optional(v.string()),
     email: v.optional(v.string()),
     emailVerified: v.boolean(),
