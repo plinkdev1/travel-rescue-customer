@@ -602,6 +602,58 @@ export const listPayouts = query({
   },
 });
 
+// ---- Monetization (subscriptions / discounts / referrals — LS capabilities) --
+
+export const listMonetization = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.PAYMENTS_CONFIG);
+    const tenant = await ctx.db.get(actor.tenantId);
+    const discounts = await ctx.db.query("discountCodes").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).collect();
+    const referralRows = await ctx.db.query("referrals").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).collect();
+    const subRows = await ctx.db.query("subscriptions").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).collect();
+    const referrals = [];
+    for (const r of referralRows) {
+      const u = await ctx.db.get(r.referrerUserId);
+      referrals.push({ _id: r._id, code: r.code, status: r.status, rewardMinor: r.rewardMinor, currency: r.currency, referrerName: u?.name ?? "—" });
+    }
+    const subscriptions = [];
+    for (const s of subRows) {
+      const u = await ctx.db.get(s.userId);
+      subscriptions.push({ _id: s._id, plan: s.plan, status: s.status, provider: s.provider, userName: u?.name ?? "—", currentPeriodEnd: s.currentPeriodEnd ?? null });
+    }
+    return {
+      provider: tenant?.paymentConfig.activeProvider ?? null,
+      flags: {
+        subscriptions: tenant?.paymentConfig.subscriptionsEnabled ?? false,
+        discountCodes: tenant?.paymentConfig.discountCodesEnabled ?? false,
+        referrals: tenant?.paymentConfig.referralsEnabled ?? false,
+      },
+      discounts: discounts.map((d) => ({ _id: d._id, code: d.code, kind: d.kind, value: d.value, currency: d.currency ?? null, redeemedCount: d.redeemedCount, maxRedemptions: d.maxRedemptions ?? null, active: d.active })),
+      referrals,
+      subscriptions,
+    };
+  },
+});
+
+export const listAuditLogs = query({
+  args: { actorUserId: v.id("users"), limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.AUDIT_READ);
+    const rows = await ctx.db
+      .query("auditLogs")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .order("desc")
+      .take(args.limit ?? 60);
+    const out = [];
+    for (const r of rows) {
+      const u = r.actorUserId ? await ctx.db.get(r.actorUserId) : null;
+      out.push({ _id: r._id, action: r.action, entityType: r.entityType, entityId: r.entityId, actorName: u?.name ?? "system", metadata: r.metadata ?? null, createdAt: r.createdAt });
+    }
+    return out;
+  },
+});
+
 export const listProviders = query({
   args: { actorUserId: v.id("users") },
   handler: async (ctx, args) => {

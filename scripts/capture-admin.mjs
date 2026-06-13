@@ -21,6 +21,8 @@ const routes = [
   ["/white-label", "07-white-label", null],
   ["/markets", "08-markets", null],
   ["/roles", "09-roles", null],
+  ["/monetization", "10-monetization", null],
+  ["/audit", "11-audit", null],
 ];
 
 async function main() {

@@ -736,6 +736,12 @@ export const run = internalMutation({
     // --- Discount code + referral ----------------------------------------
     await ctx.db.insert("discountCodes", { tenantId, code: "REBOUND10", kind: "percent", value: 10, provider: "lemonsqueezy", maxRedemptions: 1000, redeemedCount: 42, active: true });
     await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "credited", provider: "lemonsqueezy", createdAt: t - 3 * DAY });
+    // Extra monetisation data for the Admin "Monetization" tab (LS capabilities).
+    await ctx.db.insert("discountCodes", { tenantId, code: "WELCOME15", kind: "percent", value: 15, provider: "lemonsqueezy", maxRedemptions: 500, redeemedCount: 118, active: true });
+    await ctx.db.insert("discountCodes", { tenantId, code: "SUMMER5", kind: "fixed", value: 500, currency: "EUR", provider: "lemonsqueezy", maxRedemptions: 300, redeemedCount: 64, active: true });
+    await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, refereeUserId: agentId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "pending", provider: "lemonsqueezy", createdAt: t - DAY });
+    await ctx.db.insert("subscriptions", { tenantId, userId: customerId, provider: "lemonsqueezy", plan: "Rebound+ Monthly", status: "active", currentPeriodEnd: t + 20 * DAY, createdAt: t - 10 * DAY });
+    await ctx.db.insert("subscriptions", { tenantId, userId: spotOwnerId, provider: "lemonsqueezy", plan: "Spot Partner Pro", status: "trialing", currentPeriodEnd: t + 5 * DAY, createdAt: t - 2 * DAY });
 
     return {
       tenantId,

@@ -3,6 +3,18 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.14.0] — 2026-06-13
+
+Admin Monetization + Audit log (backend).
+
+### Added
+- `admin.listMonetization` (discount codes + referrals + subscriptions for the tenant) and
+  `admin.listAuditLogs` (attributable, RBAC `AUDIT_READ`). Seed: extra discount codes (WELCOME15,
+  SUMMER5), a pending referral, and two subscriptions. Admin-nav i18n keys.
+
+### Ecosystem
+- **`travel-rescue-admin` v0.4.0** — Monetization + Audit log pages.
+
 ## [0.13.0] — 2026-06-13
 
 i18n now spans **all 5 apps** — admin localized too.
