@@ -34,6 +34,20 @@ importers:
         specifier: ^2.1.9
         version: 2.1.9(@edge-runtime/vm@5.0.0)
 
+  packages/config: {}
+
+  packages/i18n:
+    devDependencies:
+      '@rebound/config':
+        specifier: workspace:*
+        version: link:../config
+
+  packages/ui:
+    devDependencies:
+      '@rebound/config':
+        specifier: workspace:*
+        version: link:../config
+
 packages:
 
   '@edge-runtime/primitives@6.0.0':

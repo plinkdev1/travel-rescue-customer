@@ -1,0 +1,80 @@
+import { convexTest } from "convex-test";
+import { describe, expect, test } from "vitest";
+import schema from "./schema";
+import { internal } from "./_generated/api";
+
+const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+
+describe("demo seed", () => {
+  test("populates Lisbon + London and a clickable funnel end-to-end", async () => {
+    const t = convexTest(schema, modules);
+    const result = await t.mutation(internal.seed.run, {});
+
+    expect(result.counts.tiers).toBe(4);
+    expect(result.counts.users).toBe(5);
+    expect(result.counts.reservations).toBe(4);
+
+    await t.run(async (ctx) => {
+      // One tenant, two active regions.
+      const tenants = await ctx.db.query("tenants").collect();
+      expect(tenants).toHaveLength(1);
+      const regions = await ctx.db.query("serviceRegions").collect();
+      expect(regions.map((r) => r.name).sort()).toEqual(["Lisbon", "London"]);
+
+      // Spots exist in both regions.
+      const spots = await ctx.db.query("spots").collect();
+      expect(spots.length).toBeGreaterThanOrEqual(20);
+      const byRegion = (id: (typeof regions)[number]["_id"]) =>
+        spots.filter((s) => s.serviceRegionId === id).length;
+      expect(byRegion(regions[0]._id)).toBeGreaterThan(0);
+      expect(byRegion(regions[1]._id)).toBeGreaterThan(0);
+
+      // Reservations cover the key lifecycle states.
+      const reservations = await ctx.db.query("reservations").collect();
+      const statuses = reservations.map((r) => r.status).sort();
+      expect(statuses).toEqual(["active", "completed", "confirmed", "returned"]);
+
+      // The active reservation has a live agent location + a chat thread.
+      const active = reservations.find((r) => r.status === "active")!;
+      const locations = await ctx.db
+        .query("agentLocations")
+        .withIndex("by_reservation", (q) => q.eq("reservationId", active._id))
+        .collect();
+      expect(locations).toHaveLength(1);
+      const threads = await ctx.db
+        .query("chatThreads")
+        .withIndex("by_reservation", (q) => q.eq("reservationId", active._id))
+        .collect();
+      expect(threads).toHaveLength(1);
+
+      // Money is stored as integer minor units.
+      for (const r of reservations) {
+        expect(Number.isInteger(r.totalMinor)).toBe(true);
+        expect(Number.isInteger(r.depositMinor)).toBe(true);
+      }
+
+      // Returned/completed reservations have a released deposit.
+      const returned = reservations.find((r) => r.status === "returned")!;
+      const releases = await ctx.db
+        .query("payments")
+        .withIndex("by_reservation", (q) => q.eq("reservationId", returned._id))
+        .collect();
+      expect(releases.some((p) => p.type === "deposit_release")).toBe(true);
+
+      // Sponsored catalogue items are flagged and attached to brands.
+      const sponsored = (await ctx.db.query("kitItems").collect()).filter((k) => k.isSponsored);
+      expect(sponsored.length).toBeGreaterThan(0);
+      expect(sponsored.every((k) => k.brandId !== undefined)).toBe(true);
+    });
+  });
+
+  test("reset clears seeded data", async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.seed.run, {});
+    await t.mutation(internal.seed.reset, {});
+    await t.run(async (ctx) => {
+      expect(await ctx.db.query("spots").collect()).toHaveLength(0);
+      expect(await ctx.db.query("reservations").collect()).toHaveLength(0);
+    });
+  });
+});

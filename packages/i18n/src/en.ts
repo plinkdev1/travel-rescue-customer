@@ -1,0 +1,118 @@
+/**
+ * EN — canonical catalogue. All other locales (PT-PT, PT-BR, ES, FR, …) are
+ * layered on top of this shape. Terminology follows the Bounce→Rebound map
+ * (PRD §18): we "get a rescue kit" rather than "store bags".
+ */
+export const en = {
+  brand: {
+    name: "Rebound",
+    tagline: "Back on your feet in minutes.",
+  },
+  common: {
+    apply: "Apply",
+    cancel: "Cancel",
+    continue: "Continue",
+    gotIt: "Got it",
+    seeAll: "See all",
+    from: "from",
+    perDay: "/day",
+    free: "Free",
+    getHelp: "Get help",
+  },
+  nav: {
+    search: "Search",
+    delivery: "Delivery",
+    bookings: "Bookings",
+    profile: "Profile",
+  },
+  home: {
+    locationPlaceholder: "Where do you need a kit?",
+    spotsInCity: "{count} spots in {city}",
+    travellersChoice: "Traveller's choice",
+    howItWorks: "How Rebound works",
+    deliveryPromoTitle: "Travel light — get a rescue kit delivered",
+    newBadge: "New",
+    open24h: "Open 24h",
+  },
+  booking: {
+    whenTitle: "When do you need it?",
+    today: "Today",
+    otherDays: "Other days",
+    pickDateTime: "Pick a date & time",
+    deliveryTime: "Delivery time",
+    returnTime: "Return time",
+    chooseKit: "Choose your kit",
+    fulfilment: "How do you want it?",
+    pickUpAtSpot: "Pick up at a spot",
+    deliverToAddress: "Deliver to an address",
+    useCurrentLocation: "Use current location",
+    reviewTitle: "Review & confirm",
+    kitProtection: "Kit Protection",
+    applyCredit: "Apply wallet credit",
+    notes: "Notes",
+    reserveSpot: "Reserve this spot",
+    bookDelivery: "Book a delivery",
+  },
+  priceBreakdown: {
+    rental: "Rental ({days} × {perDay})",
+    deposit: "Refundable deposit",
+    waiver: "Kit Protection",
+    discount: "Discount",
+    credit: "Wallet credit",
+    total: "Total due now",
+  },
+  tiers: {
+    1: { name: "Essentials", summary: "Basic shoes · everyday outfit · hygiene kit · carry bag" },
+    2: { name: "Comfort", summary: "Better-brand outfit · footwear · full hygiene kit · bag" },
+    3: { name: "Premium", summary: "Premium apparel · quality footwear · premium care · bag" },
+    4: { name: "Luxury", summary: "Designer apparel · premium footwear · luxury care · bag" },
+  },
+  spotDetail: {
+    bookingRequired: "Online booking required — pay online to access.",
+    openingHours: "Opening hours",
+    reviewsTitle: "What travellers are saying",
+    includesTitle: "Your booking includes",
+    freeCancellation: "Free cancellation",
+    kitProtectionUpTo: "Kit Protection up to {amount}",
+    support: "24/7 support",
+  },
+  auth: {
+    title: "Sign in to see your booking",
+    subtitle: "Create an account or sign in to make and manage your booking.",
+    continueWithGoogle: "Continue with Google",
+    continueWithApple: "Continue with Apple",
+    continueWithFacebook: "Continue with Facebook",
+    continueWithEmail: "Continue with email",
+    marketingOptIn:
+      "I'd like to receive marketing emails from Rebound, including exclusive offers and product updates.",
+  },
+  profile: {
+    signInCardTitle: "Sign in or register",
+    languages: "Languages",
+    referEarn: "Refer & earn",
+    terms: "Terms of service",
+    privacy: "Privacy",
+    appVersion: "App version {version}",
+  },
+  notifications: {
+    optInTitle: "Turn on push notifications",
+    optInSubtitle: "Stay updated on your reservation and get exclusive offers.",
+    turnOn: "Turn on",
+    kitDispatched: "Kit dispatched!",
+    pickUpBefore: "Pick up any time before {time}.",
+  },
+  reservationStatus: {
+    pending_payment: "Pending payment",
+    confirmed: "Confirmed",
+    dispatched: "Dispatched",
+    picked_up: "Picked up",
+    active: "Active",
+    return_initiated: "Return started",
+    returned: "Returned",
+    completed: "Completed",
+    cancelled: "Cancelled",
+    disputed: "Disputed",
+  },
+} as const;
+
+export type Catalogue = typeof en;

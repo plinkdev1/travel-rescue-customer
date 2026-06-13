@@ -1,0 +1,494 @@
+/**
+ * Demo seed (PRD §13). Populates a fully-alive Rebound tenant across two
+ * regions — Lisbon (EUR) and London (GBP) — so every surface is clickable
+ * without manual onboarding.
+ *
+ * Run live (once Convex egress is on): `npx convex run seed:run`
+ * Verified offline by seed.test.ts via convex-test (in-memory backend).
+ *
+ * Brands are deliberately fictional stand-ins (PRD §13.2) — no real trademarks.
+ */
+import { internalMutation } from "./_generated/server";
+import type { Id, TableNames } from "./_generated/dataModel";
+import { encodeGeohash } from "./lib/geo";
+import { computeQuote } from "./lib/pricing";
+import type { ReservationStatus } from "./lib/reservationStateMachine";
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const SEEDED_TABLES: TableNames[] = [
+  "tenants",
+  "users",
+  "addresses",
+  "serviceRegions",
+  "spots",
+  "tiers",
+  "kitItems",
+  "tierItems",
+  "brands",
+  "physicalKits",
+  "reservations",
+  "payments",
+  "reviews",
+  "favorites",
+  "chatThreads",
+  "chatMessages",
+  "agentLocations",
+  "notifications",
+];
+
+const openHours = (open = "08:00", close = "20:00") => ({
+  open24h: false,
+  days: Array.from({ length: 7 }, (_, day) => ({ day, open, close })),
+});
+const OPEN_24H = { open24h: true, days: [] as { day: number; open?: string; close?: string }[] };
+
+type TierDef = {
+  level: number;
+  name: string;
+  summary: string;
+  daily: number;
+  deposit: number;
+  pos: "basic" | "mid" | "premium" | "luxury";
+};
+
+type SpotTpl = {
+  name: string;
+  type: "cafe" | "shop" | "hotel" | "locker" | "operated";
+  dLat: number;
+  dLng: number;
+  badges: Array<"travellers_choice" | "new" | "eco">;
+  discountPct?: number;
+  ratingAvg: number;
+  ratingCount: number;
+  open24h: boolean;
+  priceFromMinor: number;
+};
+
+const LISBON_SPOTS: SpotTpl[] = [
+  { name: "Near Praça do Comércio", type: "cafe", dLat: 0.001, dLng: 0.002, badges: ["travellers_choice"], ratingAvg: 5, ratingCount: 3120, open24h: true, priceFromMinor: 1995 },
+  { name: "Cais do Sodré Café", type: "cafe", dLat: -0.004, dLng: -0.006, badges: [], discountPct: 10, ratingAvg: 4.8, ratingCount: 412, open24h: false, priceFromMinor: 1995 },
+  { name: "Chiado Locker Point", type: "locker", dLat: 0.003, dLng: 0.001, badges: ["new"], ratingAvg: 4.9, ratingCount: 88, open24h: true, priceFromMinor: 2195 },
+  { name: "Alfama Hostel Desk", type: "hotel", dLat: 0.006, dLng: 0.012, badges: [], ratingAvg: 4.7, ratingCount: 256, open24h: false, priceFromMinor: 2295 },
+  { name: "Baixa Pharmacy Point", type: "shop", dLat: 0.002, dLng: -0.001, badges: ["eco"], ratingAvg: 4.6, ratingCount: 134, open24h: false, priceFromMinor: 1995 },
+  { name: "Bairro Alto Shop", type: "shop", dLat: 0.005, dLng: -0.004, badges: ["travellers_choice"], discountPct: 15, ratingAvg: 5, ratingCount: 980, open24h: false, priceFromMinor: 2095 },
+  { name: "Rossio Station Lockers", type: "locker", dLat: 0.008, dLng: -0.003, badges: [], ratingAvg: 4.5, ratingCount: 540, open24h: true, priceFromMinor: 1895 },
+  { name: "Príncipe Real Boutique", type: "shop", dLat: 0.012, dLng: -0.006, badges: ["new"], ratingAvg: 4.9, ratingCount: 61, open24h: false, priceFromMinor: 2495 },
+  { name: "Belém Visitor Point", type: "operated", dLat: -0.006, dLng: -0.06, badges: ["travellers_choice"], ratingAvg: 4.8, ratingCount: 720, open24h: false, priceFromMinor: 1995 },
+  { name: "Marquês Hotel Concierge", type: "hotel", dLat: 0.02, dLng: -0.008, badges: [], ratingAvg: 4.7, ratingCount: 333, open24h: true, priceFromMinor: 2695 },
+  { name: "Intendente Café", type: "cafe", dLat: 0.018, dLng: 0.004, badges: ["eco"], discountPct: 10, ratingAvg: 4.6, ratingCount: 190, open24h: false, priceFromMinor: 1895 },
+  { name: "Time Out Market Kiosk", type: "operated", dLat: -0.003, dLng: -0.008, badges: ["travellers_choice"], ratingAvg: 5, ratingCount: 2100, open24h: false, priceFromMinor: 2095 },
+];
+
+const LONDON_SPOTS: SpotTpl[] = [
+  { name: "Near King's Cross", type: "operated", dLat: 0.026, dLng: 0.005, badges: ["travellers_choice"], ratingAvg: 5, ratingCount: 4010, open24h: true, priceFromMinor: 1495 },
+  { name: "Soho Locker Point", type: "locker", dLat: 0.004, dLng: -0.005, badges: ["new"], ratingAvg: 4.9, ratingCount: 102, open24h: true, priceFromMinor: 1595 },
+  { name: "Covent Garden Café", type: "cafe", dLat: 0.005, dLng: 0.003, badges: [], discountPct: 10, ratingAvg: 4.8, ratingCount: 388, open24h: false, priceFromMinor: 1495 },
+  { name: "Shoreditch Shop", type: "shop", dLat: 0.018, dLng: 0.05, badges: ["eco"], ratingAvg: 4.7, ratingCount: 271, open24h: false, priceFromMinor: 1595 },
+  { name: "Victoria Station Point", type: "locker", dLat: -0.012, dLng: -0.014, badges: [], ratingAvg: 4.5, ratingCount: 610, open24h: true, priceFromMinor: 1395 },
+  { name: "Camden Market Kiosk", type: "operated", dLat: 0.033, dLng: -0.013, badges: ["travellers_choice"], discountPct: 15, ratingAvg: 5, ratingCount: 1500, open24h: false, priceFromMinor: 1495 },
+  { name: "South Bank Hotel Desk", type: "hotel", dLat: -0.006, dLng: 0.005, badges: [], ratingAvg: 4.8, ratingCount: 420, open24h: true, priceFromMinor: 1795 },
+  { name: "Notting Hill Boutique", type: "shop", dLat: 0.008, dLng: -0.06, badges: ["new"], ratingAvg: 4.9, ratingCount: 74, open24h: false, priceFromMinor: 1895 },
+  { name: "Liverpool Street Lockers", type: "locker", dLat: 0.013, dLng: 0.04, badges: [], ratingAvg: 4.6, ratingCount: 530, open24h: true, priceFromMinor: 1395 },
+  { name: "Paddington Concierge", type: "hotel", dLat: 0.008, dLng: -0.045, badges: [], ratingAvg: 4.7, ratingCount: 298, open24h: true, priceFromMinor: 1695 },
+  { name: "Greenwich Visitor Point", type: "operated", dLat: -0.02, dLng: 0.12, badges: ["eco"], ratingAvg: 4.8, ratingCount: 350, open24h: false, priceFromMinor: 1495 },
+  { name: "Brixton Café", type: "cafe", dLat: -0.04, dLng: -0.012, badges: ["travellers_choice"], discountPct: 10, ratingAvg: 5, ratingCount: 870, open24h: false, priceFromMinor: 1450 },
+];
+
+async function clearAll(ctx: {
+  db: {
+    query: (t: TableNames) => { collect: () => Promise<{ _id: Id<TableNames> }[]> };
+    delete: (id: Id<TableNames>) => Promise<void>;
+  };
+}) {
+  for (const table of SEEDED_TABLES) {
+    const docs = await ctx.db.query(table).collect();
+    await Promise.all(docs.map((d) => ctx.db.delete(d._id)));
+  }
+}
+
+export const reset = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    await clearAll(ctx);
+    return { cleared: true };
+  },
+});
+
+export const run = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const t = Date.now();
+    await clearAll(ctx);
+
+    // --- Tenant -----------------------------------------------------------
+    const tenantId = await ctx.db.insert("tenants", {
+      name: "Rebound",
+      slug: "rebound",
+      brandMode: "standalone",
+      theme: { tokens: { "brand/primary": "#4F46E5" }, fontFamily: "Hanken Grotesk" },
+      defaultLocale: "en",
+      supportedLocales: ["en", "pt-PT"],
+      defaultCurrency: "EUR",
+      featureFlags: {
+        delivery: true,
+        kitProtection: true,
+        referrals: true,
+        sponsoredItems: true,
+        liveTracking: true,
+      },
+      fulfillmentModes: ["spot_pickup", "delivery", "locker"],
+      verticalConfig: { catalogueNoun: "rescue kit", tierNoun: "tier" },
+      status: "active",
+    });
+
+    // --- Regions ----------------------------------------------------------
+    const lisbon = { lat: 38.7223, lng: -9.1393 };
+    const london = { lat: 51.5074, lng: -0.1278 };
+    const lisbonId = await ctx.db.insert("serviceRegions", {
+      tenantId,
+      name: "Lisbon",
+      country: "PT",
+      currency: "EUR",
+      centerGeo: lisbon,
+      bounds: { ne: { lat: 38.8, lng: -9.05 }, sw: { lat: 38.68, lng: -9.23 } },
+      locales: ["en", "pt-PT"],
+      active: true,
+    });
+    const londonId = await ctx.db.insert("serviceRegions", {
+      tenantId,
+      name: "London",
+      country: "GB",
+      currency: "GBP",
+      centerGeo: london,
+      bounds: { ne: { lat: 51.6, lng: -0.05 }, sw: { lat: 51.45, lng: -0.25 } },
+      locales: ["en"],
+      active: true,
+    });
+
+    // --- Tiers ------------------------------------------------------------
+    const tierDefs: TierDef[] = [
+      { level: 1, name: "Essentials", summary: "Basic shoes · everyday outfit · hygiene kit · carry bag", daily: 1995, deposit: 5000, pos: "basic" },
+      { level: 2, name: "Comfort", summary: "Better-brand outfit · footwear · full hygiene kit · bag", daily: 2995, deposit: 8000, pos: "mid" },
+      { level: 3, name: "Premium", summary: "Premium apparel · quality footwear · premium care · bag", daily: 4995, deposit: 15000, pos: "premium" },
+      { level: 4, name: "Luxury", summary: "Designer apparel · premium footwear · luxury care · bag", daily: 9995, deposit: 30000, pos: "luxury" },
+    ];
+    const tierIds: Id<"tiers">[] = [];
+    for (const d of tierDefs) {
+      tierIds.push(
+        await ctx.db.insert("tiers", {
+          tenantId,
+          level: d.level,
+          name: d.name,
+          summary: d.summary,
+          heroPhotoUrl: `https://picsum.photos/seed/rebound-tier${d.level}/600/400`,
+          dailyPriceMinor: d.daily,
+          depositMinor: d.deposit,
+          includedCategories: ["bag", "clothing", "footwear", "hygiene"],
+          brandPositioning: d.pos,
+          active: true,
+          sortOrder: d.level,
+        }),
+      );
+    }
+
+    // --- Demo users -------------------------------------------------------
+    const mkUser = (
+      roles: Array<"customer" | "admin" | "merchant" | "spot_owner" | "agent">,
+      name: string,
+      email: string,
+      referralCode: string,
+      walletCreditMinor = 0,
+    ) =>
+      ctx.db.insert("users", {
+        tenantId,
+        roles,
+        name,
+        email,
+        emailVerified: true,
+        phone: "+351000000000",
+        phoneVerified: true,
+        authProviders: ["password"],
+        locale: "en",
+        marketingOptIn: false,
+        referralCode,
+        walletCreditMinor,
+        pushTokens: [],
+        isDemo: true,
+        createdAt: t,
+      });
+
+    const customerId = await mkUser(["customer"], "Demo Traveller", "demo.customer@rebound.app", "REBOUND-CUSTOMER", 500);
+    const adminId = await mkUser(["admin"], "Demo Admin", "demo.admin@rebound.app", "REBOUND-ADMIN");
+    const merchantId = await mkUser(["merchant"], "Demo Merchant", "demo.merchant@rebound.app", "REBOUND-MERCHANT");
+    const spotOwnerId = await mkUser(["spot_owner"], "Demo Spot Owner", "demo.spot@rebound.app", "REBOUND-SPOT");
+    const agentId = await mkUser(["agent"], "Demo Agent", "demo.agent@rebound.app", "REBOUND-AGENT");
+
+    const addressId = await ctx.db.insert("addresses", {
+      userId: customerId,
+      label: "Hotel",
+      formatted: "Rua Augusta 100, 1100-053 Lisboa",
+      geo: { lat: lisbon.lat + 0.002, lng: lisbon.lng + 0.001 },
+      isDefault: true,
+    });
+
+    // --- Brands (fictional stand-ins) -------------------------------------
+    const nua = await ctx.db.insert("brands", { tenantId, name: "Núa Basics", partnershipType: "free_supply_for_marketing", tierLevelsAllowed: [1, 2], status: "active", analyticsOptIn: true });
+    const vesta = await ctx.db.insert("brands", { tenantId, name: "Vesta", ownerUserId: merchantId, partnershipType: "paid_placement", tierLevelsAllowed: [2, 3], status: "active", analyticsOptIn: true });
+    const lumen = await ctx.db.insert("brands", { tenantId, name: "Lumen Care", partnershipType: "free_supply_for_marketing", tierLevelsAllowed: [1, 2, 3], status: "active", analyticsOptIn: true });
+    const atelier = await ctx.db.insert("brands", { tenantId, name: "Atelier Verre", partnershipType: "consignment", tierLevelsAllowed: [4], status: "active", analyticsOptIn: false });
+    const stride = await ctx.db.insert("brands", { tenantId, name: "Stride&", partnershipType: "paid_placement", tierLevelsAllowed: [2, 3, 4], status: "active", analyticsOptIn: true });
+
+    // --- Kit items + tier composition ------------------------------------
+    const sizeVar = [{ type: "size", options: ["S", "M", "L", "XL", "XXL"] }];
+    const shoeVar = [{ type: "size", options: ["38", "39", "40", "41", "42", "43", "44", "45"] }];
+    const mkItem = (
+      category: "bag" | "clothing" | "footwear" | "hygiene" | "accessory" | "consumable",
+      name: string,
+      replacementCostMinor: number,
+      opts: {
+        brandId?: Id<"brands">;
+        isSponsored?: boolean;
+        isConsumable?: boolean;
+        variations?: { type: string; options: string[] }[];
+      } = {},
+    ) =>
+      ctx.db.insert("kitItems", {
+        tenantId,
+        category,
+        name,
+        description: `${name} — demo catalogue item.`,
+        photoUrl: `https://picsum.photos/seed/${encodeURIComponent(name)}/300/300`,
+        brandId: opts.brandId,
+        isSponsored: opts.isSponsored ?? false,
+        isConsumable: opts.isConsumable ?? false,
+        variations: opts.variations ?? [],
+        replacementCostMinor,
+        active: true,
+      });
+
+    const bag = await mkItem("bag", "Rescue Carry Bag", 3000, { brandId: nua });
+    const everydayOutfit = await mkItem("clothing", "Everyday Outfit", 4000, { brandId: nua, variations: sizeVar });
+    const comfortOutfit = await mkItem("clothing", "Comfort Outfit", 7000, { brandId: vesta, isSponsored: true, variations: sizeVar });
+    const premiumOutfit = await mkItem("clothing", "Premium Outfit", 14000, { brandId: vesta, isSponsored: true, variations: sizeVar });
+    const designerOutfit = await mkItem("clothing", "Designer Outfit", 40000, { brandId: atelier, variations: sizeVar });
+    const basicShoes = await mkItem("footwear", "Basic Shoes", 3500, { brandId: nua, variations: shoeVar });
+    const comfortSneakers = await mkItem("footwear", "Comfort Sneakers", 8000, { brandId: stride, isSponsored: true, variations: shoeVar });
+    const premiumBoots = await mkItem("footwear", "Premium Boots", 18000, { brandId: stride, variations: shoeVar });
+    const hygieneKit = await mkItem("hygiene", "Hygiene Kit", 1500, { brandId: lumen, isSponsored: true });
+    const premiumCareKit = await mkItem("hygiene", "Premium Care Kit", 4000, { brandId: lumen });
+    const toiletries = await mkItem("consumable", "Toiletries Pack", 800, { brandId: lumen, isConsumable: true });
+
+    const tierComposition: Array<[Id<"kitItems">, number, string[]]>[] = [
+      [[bag, 1, []], [everydayOutfit, 1, ["size"]], [basicShoes, 1, ["size"]], [hygieneKit, 1, []], [toiletries, 1, []]],
+      [[bag, 1, []], [comfortOutfit, 1, ["size"]], [comfortSneakers, 1, ["size"]], [hygieneKit, 1, []], [toiletries, 1, []]],
+      [[bag, 1, []], [premiumOutfit, 1, ["size"]], [premiumBoots, 1, ["size"]], [premiumCareKit, 1, []], [toiletries, 1, []]],
+      [[bag, 1, []], [designerOutfit, 1, ["size"]], [premiumBoots, 1, ["size"]], [premiumCareKit, 1, []], [toiletries, 1, []]],
+    ];
+    for (let i = 0; i < tierIds.length; i++) {
+      for (const [kitItemId, quantity, requiredVariationTypes] of tierComposition[i]) {
+        await ctx.db.insert("tierItems", { tierId: tierIds[i], kitItemId, quantity, requiredVariationTypes });
+      }
+    }
+
+    // --- Spots ------------------------------------------------------------
+    const mkSpots = async (
+      regionId: Id<"serviceRegions">,
+      center: { lat: number; lng: number },
+      templates: SpotTpl[],
+    ) => {
+      const ids: Id<"spots">[] = [];
+      for (let i = 0; i < templates.length; i++) {
+        const s = templates[i];
+        const geo = { lat: center.lat + s.dLat, lng: center.lng + s.dLng };
+        ids.push(
+          await ctx.db.insert("spots", {
+            tenantId,
+            serviceRegionId: regionId,
+            ownerUserId: i % 3 === 0 ? spotOwnerId : undefined,
+            name: s.name,
+            type: s.type,
+            description: `${s.name} — a Rebound rescue-kit pickup & return point.`,
+            photos: [],
+            photoUrls: [`https://picsum.photos/seed/${encodeURIComponent(s.name)}/600/400`],
+            geo,
+            geohash: encodeGeohash(geo.lat, geo.lng),
+            addressFormatted: `${s.name}, ${regionId === lisbonId ? "Lisbon" : "London"}`,
+            hours: s.open24h ? OPEN_24H : openHours(),
+            status: "active",
+            onlineBookingRequired: true,
+            capacity: tierIds.map((tierId, k) => ({ tierId, available: 2 + ((i + k) % 4) })),
+            ratingAvg: s.ratingAvg,
+            ratingCount: s.ratingCount,
+            badges: s.badges,
+            discountPct: s.discountPct,
+            priceFromMinor: s.priceFromMinor,
+          }),
+        );
+      }
+      return ids;
+    };
+
+    const lisbonSpots = await mkSpots(lisbonId, lisbon, LISBON_SPOTS);
+    const londonSpots = await mkSpots(londonId, london, LONDON_SPOTS);
+
+    // --- Physical kit inventory ------------------------------------------
+    const kitByTierLisbon: Record<number, Id<"physicalKits">[]> = {};
+    const mkKits = async (regionCode: string, spotIds: Id<"spots">[], store: Record<number, Id<"physicalKits">[]>) => {
+      for (let ti = 0; ti < tierIds.length; ti++) {
+        store[ti] = [];
+        for (let n = 1; n <= 3; n++) {
+          store[ti].push(
+            await ctx.db.insert("physicalKits", {
+              tenantId,
+              tierId: tierIds[ti],
+              spotId: spotIds[(ti + n) % spotIds.length],
+              qrCode: `RBND-${regionCode}-T${ti + 1}-${String(n).padStart(3, "0")}`,
+              state: "available",
+            }),
+          );
+        }
+      }
+    };
+    await mkKits("LIS", lisbonSpots, kitByTierLisbon);
+    const kitByTierLondon: Record<number, Id<"physicalKits">[]> = {};
+    await mkKits("LDN", londonSpots, kitByTierLondon);
+
+    // --- Reservations across states --------------------------------------
+    const buildTimeline = (statuses: ReservationStatus[], baseAt: number) =>
+      statuses.map((status, idx) => ({ status, at: baseAt + idx * 3600_000 }));
+
+    const mkReservation = async (opts: {
+      tierIdx: number;
+      regionId: Id<"serviceRegions">;
+      mode: "spot_pickup" | "delivery" | "locker";
+      status: ReservationStatus;
+      startAt: number;
+      endAt: number;
+      currency: string;
+      spotId?: Id<"spots">;
+      deliveryAddressId?: Id<"addresses">;
+      agentId?: Id<"users">;
+      kitId?: Id<"physicalKits">;
+      qr: string;
+      discountPct?: number;
+      waiver?: boolean;
+      timeline: ReservationStatus[];
+    }) => {
+      const tier = tierDefs[opts.tierIdx];
+      const q = computeQuote({
+        dailyPriceMinor: tier.daily,
+        depositMinor: tier.deposit,
+        startAt: opts.startAt,
+        endAt: opts.endAt,
+        quantity: 1,
+        discountPct: opts.discountPct,
+        waiver: opts.waiver,
+        waiverPriceMinor: 1000,
+      });
+      const resId = await ctx.db.insert("reservations", {
+        tenantId,
+        userId: customerId,
+        tierId: tierIds[opts.tierIdx],
+        serviceRegionId: opts.regionId,
+        fulfillmentMode: opts.mode,
+        spotId: opts.spotId,
+        deliveryAddressId: opts.deliveryAddressId,
+        startAt: opts.startAt,
+        endAt: opts.endAt,
+        deliveryTime: "14:00",
+        returnTime: "18:00",
+        variationSelections: [],
+        quantity: 1,
+        rentalMinor: q.rentalMinor,
+        depositMinor: q.depositMinor,
+        waiverMinor: q.waiverMinor,
+        discountMinor: q.discountMinor,
+        creditAppliedMinor: q.creditAppliedMinor,
+        totalMinor: q.totalMinor,
+        currency: opts.currency,
+        status: opts.status,
+        physicalKitId: opts.kitId,
+        qrCode: opts.qr,
+        paymentIntentId: "pi_demo_" + opts.qr,
+        agentId: opts.agentId,
+        timeline: buildTimeline(opts.timeline, opts.startAt - DAY),
+        createdAt: opts.startAt - DAY,
+      });
+
+      // Rental + deposit ledger entries.
+      await ctx.db.insert("payments", { reservationId: resId, type: "rental", provider: "stripe", amountMinor: q.totalMinor, currency: opts.currency, providerRef: "ch_demo_" + opts.qr, status: "succeeded", createdAt: opts.startAt - DAY });
+      const depositStatus = opts.status === "returned" || opts.status === "completed" ? "released" : "pending";
+      await ctx.db.insert("payments", { reservationId: resId, type: depositStatus === "released" ? "deposit_release" : "deposit_hold", provider: "stripe", amountMinor: q.depositMinor, currency: opts.currency, providerRef: "pi_hold_" + opts.qr, status: depositStatus, createdAt: opts.startAt - DAY });
+
+      if (opts.kitId) {
+        const kitState = opts.status === "active" || opts.status === "picked_up" ? "out" : opts.status === "confirmed" ? "reserved" : "returned_dirty";
+        await ctx.db.patch(opts.kitId, { state: kitState, assignedReservationId: resId });
+      }
+      return resId;
+    };
+
+    // 1) Confirmed spot pickup, Lisbon, Tier 2, upcoming.
+    await mkReservation({
+      tierIdx: 1, regionId: lisbonId, mode: "spot_pickup", status: "confirmed",
+      startAt: t + DAY, endAt: t + 3 * DAY, currency: "EUR",
+      spotId: lisbonSpots[0], kitId: kitByTierLisbon[1][0], qr: "RES-LIS-CONF",
+      discountPct: 10, timeline: ["pending_payment", "confirmed"],
+    });
+
+    // 2) Active delivery, Lisbon, Tier 3, in progress (live agent + chat).
+    const activeRes = await mkReservation({
+      tierIdx: 2, regionId: lisbonId, mode: "delivery", status: "active",
+      startAt: t - DAY, endAt: t + 2 * DAY, currency: "EUR",
+      deliveryAddressId: addressId, agentId, kitId: kitByTierLisbon[2][0], qr: "RES-LIS-ACTV",
+      waiver: true, timeline: ["pending_payment", "confirmed", "dispatched", "picked_up", "active"],
+    });
+
+    // 3) Returned, London, Tier 1, recent (deposit released).
+    await mkReservation({
+      tierIdx: 0, regionId: londonId, mode: "spot_pickup", status: "returned",
+      startAt: t - 5 * DAY, endAt: t - 2 * DAY, currency: "GBP",
+      spotId: londonSpots[0], kitId: kitByTierLondon[0][0], qr: "RES-LDN-RTN",
+      timeline: ["pending_payment", "confirmed", "active", "return_initiated", "returned"],
+    });
+
+    // 4) Completed with review, Lisbon, Tier 2.
+    const completedRes = await mkReservation({
+      tierIdx: 1, regionId: lisbonId, mode: "spot_pickup", status: "completed",
+      startAt: t - 10 * DAY, endAt: t - 7 * DAY, currency: "EUR",
+      spotId: lisbonSpots[5], kitId: kitByTierLisbon[1][1], qr: "RES-LIS-DONE",
+      timeline: ["pending_payment", "confirmed", "active", "return_initiated", "returned", "completed"],
+    });
+
+    // --- Reviews ----------------------------------------------------------
+    await ctx.db.insert("reviews", { tenantId, reservationId: completedRes, userId: customerId, subjectType: "experience", subjectId: completedRes, stars: 5, text: "Saved my trip after my bag was stolen. Kit was ready in minutes.", photos: [], createdAt: t - 6 * DAY });
+    await ctx.db.insert("reviews", { tenantId, reservationId: completedRes, userId: customerId, subjectType: "spot", subjectId: lisbonSpots[5], stars: 5, text: "Friendly staff, super quick handover.", photos: [], createdAt: t - 6 * DAY });
+    await ctx.db.insert("reviews", { tenantId, userId: customerId, subjectType: "spot", subjectId: lisbonSpots[0], stars: 5, text: "Perfect location right by the square.", photos: [], createdAt: t - 20 * DAY });
+
+    // --- Favourite, live tracking, chat, notifications --------------------
+    await ctx.db.insert("favorites", { userId: customerId, subjectType: "spot", subjectId: lisbonSpots[0] });
+
+    await ctx.db.insert("agentLocations", { agentId, reservationId: activeRes, geo: { lat: lisbon.lat + 0.001, lng: lisbon.lng + 0.0005 }, heading: 95, updatedAt: t });
+
+    const threadId = await ctx.db.insert("chatThreads", { tenantId, reservationId: activeRes, participantUserIds: [customerId, agentId], lastMessageAt: t, status: "open" });
+    await ctx.db.insert("chatMessages", { threadId, senderUserId: agentId, body: "On my way with your Comfort kit — 2 minutes out.", attachments: [], readBy: [agentId], createdAt: t - 120_000 });
+    await ctx.db.insert("chatMessages", { threadId, senderUserId: customerId, body: "Thank you! I'm in the lobby.", attachments: [], readBy: [customerId], createdAt: t - 60_000 });
+
+    await ctx.db.insert("notifications", { userId: customerId, type: "reservation_confirmed", title: "Reservation confirmed", body: "Your Comfort kit is reserved at Near Praça do Comércio.", data: {}, channels: ["push", "inapp"], createdAt: t - DAY });
+    await ctx.db.insert("notifications", { userId: customerId, type: "kit_dispatched", title: "Kit dispatched!", body: "Your agent is on the way. Track them live.", data: {}, channels: ["push", "inapp"], createdAt: t - 600_000 });
+
+    return {
+      tenantId,
+      regions: { lisbon: lisbonId, london: londonId },
+      counts: {
+        tiers: tierIds.length,
+        spots: lisbonSpots.length + londonSpots.length,
+        spotsLisbon: lisbonSpots.length,
+        spotsLondon: londonSpots.length,
+        users: 5,
+        reservations: 4,
+        physicalKits: 24,
+      },
+    };
+  },
+});
