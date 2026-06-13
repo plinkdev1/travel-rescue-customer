@@ -10,5 +10,10 @@ dist/
 .DS_Store
 web-build/
 
+# Local Convex dev backend (runtime DB + binary) — never commit or ship.
+.convex/
+*.sqlite3
+*.sqlite
+
 # Versioned release ZIPs are delivered to the reviewer, not committed.
 /releases/

@@ -3,6 +3,16 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.16.1] — 2026-06-13
+
+Lean, downloadable release archive.
+
+### Fixed
+- `make-release.sh` no longer sweeps the **local Convex dev DB/binary** (`.convex/`, `*.sqlite3`, ~23 MB)
+  into the ZIP, and excludes `demodocs/` (Bounce reference imagery — also per the no-Bounce-IP rule) and
+  `docs/screenshots/`. The delivered customer ZIP drops **38 MB → ~0.3 MB** so it downloads reliably; the
+  full repo (incl. screenshots) still lives on GitHub. Added `.convex/` + `*.sqlite3` to `.gitignore`.
+
 ## [0.16.0] — 2026-06-13
 
 Payment-provider adapter groundfloor (E5) — deposit lifecycle through the active provider.
