@@ -1,72 +1,98 @@
 # ROADMAP — Rebound
 
-Approved plan. Customer app is built **fully** (Phases 0–3 + customer polish)
-before the satellite repos (admin, partner) are touched. Each phase ends in a
-working, demoable state; a phase doesn't start until the previous one's
-acceptance passes.
+Approved plan for the three-repo ecosystem. Customer app is built **fully**
+(Phases 0–3 + customer polish) before the satellites (admin, partner). Each
+phase ends in a working, demoable state.
 
-**Status legend:** ✅ done · 🔄 in progress · ⏳ pending · 🔒 blocked on Convex egress
+**Status:** ✅ done · 🔄 in progress · ⏳ pending · 🔒 blocked on Convex egress
+**Repos:** 🟣 customer · 🟠 partner · 🔵 admin · 🌐 all
 
 ---
 
-## Phase 0 — Foundation & backend  *(this repo)*
+## Cross-cutting epics (new — fold into every relevant phase)
 
-- ✅ **Workspace scaffold** — pnpm + Turborepo, `apps/*` + `packages/*`, `.npmrc` (hoisted for Expo).
-  *Done when:* `pnpm install` resolves and the backend package builds.
-- ✅ **Offline Convex toolchain** — hand-authored `_generated` shim + `convex-test` + Vitest.
-  *Done when:* `typecheck` and `test` pass with no network. *(17 tests green.)*
-- ✅ **Full domain schema (§6)** — all tables, indexes, money-minor/geo/geohash conventions.
-  *Done when:* schema typechecks and an in-memory `convex-test` smoke test reads/writes it.
-- ✅ **Reservation state machine (§6.3)** — pure module + `assertTransition` + timeline contract.
-  *Done when:* unit tests drive every valid transition and reject illegal ones. *(done)*
-- ✅ **Pricing engine (§12)** — pure `computeQuote` (rental × days × qty, discount, waiver, credit, deposit).
-  *Done when:* unit tests cover discount rounding, credit clamping, multi-qty, same-day. *(done)*
-- ⏳ **Shared scaffolding packages** — `@rebound/ui` design tokens (§5), `@rebound/i18n` EN catalogue, `@rebound/config`.
-  *Done when:* tokens + EN strings import cleanly into a throwaway screen.
-- 🔒 **Convex Auth** (Google/Apple/Facebook/email) + tenant/theming wiring.
-  *Done when:* a throwaway screen signs in and reads the current user. *(needs egress + provider keys)*
-- 🔒 **Seed script (§13)** — Lisbon (EUR) + London (GBP), ~15–25 spots/region, Tiers 1–4 with fictional brands, demo users, reservations across states, physical kits.
-  *Done when:* one command seeds both regions; `convex-test` asserts the seeded counts. *(seed authorable now; live run needs egress)*
-- 🔒 **Live deploy** — `convex dev` deploys the schema to a real deployment.
-  *Done when:* schema deploys and the dashboard shows the tables. *(needs egress)*
+These are platform-wide capabilities; each lists the repos it touches and its
+acceptance.
 
-## Phase 1 — Customer: browse & funnel (no payment)
+- **E1 · Complete white-label theming** 🌐 — colours, type, **button shape**, radii, **logo / icon / splash / favicon** all driven by `tenants.theme` (overrides `@rebound/ui` token defaults) at runtime. A client forks and rebrands fast with zero code edits.
+  *Done when:* flipping a tenant's theme reskins all three apps (chrome, buttons, splash, favicon) live.
+- **E2 · Onboarding** 🌐 — content-driven onboarding carousel per app (`onboardingSlides`), shown on first launch, replayable from settings.
+  *Done when:* each app shows branded onboarding seeded from the backend.
+- **E3 · Guided tours** 🌐 — driver.js (web) / RN equivalent (mobile) replayable tours from a dedicated **"Guided tours"** page; content authored in Admin (`tours`); users can replay any number of times; we can add tours anytime.
+  *Done when:* a user replays ≥2 seeded tours on demand; Admin can create a new tour that appears in-app.
+- **E4 · Full RBAC** 🔵 (engine 🌐) — permission catalogue + role resolution (`lib/rbac.ts`, done ✅); Admin UI to manage custom roles; **every** admin mutation guarded by `requirePermission` server-side.
+  *Done when:* a scoped role (e.g. merchant) is provably denied admin-only actions, UI + server.
+- **E5 · Payments — Merchant of Record** 🌐 — **Lemon Squeezy** is the principal processor + MoR (tax, fraud, subscriptions, discount codes, affiliates/referrals). **Stripe** & **PayPal** are optional. **Exactly one active provider per tenant** (mutual exclusion, `assertSinglePaymentProvider`, done ✅) to avoid duplicate payouts. Provider adapters behind one interface.
+  *Done when:* a tenant switches provider in Admin (radio), checkout + deposit + refund route through the active provider only; LS subscriptions/discounts/referrals work.
+- **E6 · Integrations / API-keys tab** 🔵 — Admin tab where B2B clients enter **all** third-party keys (payments, maps, email, push, AI agents) into `integrations`; secrets encrypted, read server-side only; no keys in code.
+  *Done when:* setting a key in Admin makes the corresponding feature live without a redeploy.
+- **E7 · Maps / Waze choice** 🟣🟠 — user setting to pick **Google Maps** or **Waze** for directions; deep-links accordingly.
+  *Done when:* toggling the setting changes the directions deep-link target on device.
+- **E8 · Geofenced countries & regions** 🔵 — Admin adds countries (toggle on/off, `countries`) and cities/regions with **polygonal geofences** (`serviceRegions.geofence`) on demand.
+  *Done when:* Admin enables a new country + draws a region polygon; the customer app surfaces it.
+- **E9 · Release & presentation workflow** 🌐 — every push is versioned (semver); a **versioned ZIP** is produced + delivered; **UI screenshots** captured once UI exists; **showcase-grade READMEs** kept current across all three repos.
+  *Done when:* each tagged version has a ZIP + screenshots + an updated README.
 
-- ⏳ Design tokens → **signature components** (§5.4): top bar, search/date pills, spot card, segmented progress, range calendar, steppers, tier card, sticky CTA, bottom sheets, auth sheet.
-  *Done when:* a component gallery renders all primitives at Bounce parity.
-- ⏳ Splash, **Home** (map + draggable bottom sheet + dynamic sections), location search, **Spot detail**, How-it-works modal.
-  *Done when:* a guest browses Lisbon/London on the map and opens spot detail.
-- ⏳ **Booking funnel** → live **price quote** (no charge): when → date/time range → tier → fulfilment → review.
-  *Done when:* a guest reaches a priced review screen matching the Bounce feel.
+---
 
-## Phase 2 — Customer: auth, payment, confirmation, notifications
+## Phase 0 — Foundation & backend 🟣
 
-- ⏳ Auth-sheet gate; Stripe test (rental + deposit **hold**) + Kit Protection + wallet credit; confirmation + QR; push opt-in + Expo push + Resend email; one-tap demo login.
-  *Done when:* a test booking charges rental, authorises a deposit hold (visible in Stripe test), lands in Bookings with a QR.
-- ⏳ **Bookings** (upcoming/active/past + favourites) and **Profile** (languages, refer & earn, legal, version).
-  *Done when:* the customer half of the §13.3 demo loop works end-to-end on the demo deployment.
+- ✅ Workspace (pnpm + Turbo, publishable-package layout) + offline Convex toolchain (`convex-test`).
+- ✅ Full domain schema (§6 + epics): tenancy/theming, catalogue, reservations, payments, **integrations, countries, roles, tours, onboardingSlides, subscriptions, discountCodes, referrals**, geofence.
+- ✅ Pure tested engines: reservation state machine, pricing, money, geo, **payments provider model (E5)**, **RBAC (E4)**.
+- ✅ Shared packages `@rebound/ui` (tokens), `@rebound/i18n` (EN), `@rebound/config`.
+- ✅ Seed (Lisbon EUR + London GBP): tenant w/ LS MoR + theme + enabled countries, 4 tiers, 5 brands, catalogue, ~24 spots, 5 users, 4 reservations across states, kits, reviews, tours, onboarding, integrations, discount, referral, geofences.
+- 🔒 Convex Auth (Google/Apple/Facebook/email) + tenant theming wiring — **next on egress**.
+- 🔒 Live deploy + seed run; throwaway auth screen — **next on egress**.
 
-## Phase 3 — Customer: real-time (tracking, chat, return)
+## Phase 1 — Customer: browse & funnel 🟣 *(no payment)*
 
-- ⏳ Live agent tracking map + ETA; in-app chat (Convex subscriptions); handover/return QR + state transitions; deposit **release**; review flow.
-  *Done when:* an active reservation shows a moving agent + working chat, and can be returned + reviewed without refresh.
+- ⏳ `ThemeProvider` from tenant config (E1); splash/onboarding (E2); design-system components (§5.4).
+- ⏳ Backend read API: `regions.list`, `tiers.list`+contents, `spots.nearby` (distance/walk/availability), `reservations.priceQuote`.
+- ⏳ Home (map + bottom sheet + dynamic sections), location search, Spot detail, How-it-works modal.
+- ⏳ Booking funnel → live price quote. **Guided-tours page (E3)** + Maps/Waze setting scaffold (E7).
+  *Done when:* a guest browses Lisbon/London → priced review at Bounce parity; onboarding + a tour are replayable.
 
-## Phase C-Polish — Customer "done" milestone *(pause for review before satellites)*
+## Phase 2 — Customer: auth, payments, confirmation, notifications 🟣
 
-- ⏳ PT locale (+1–2 more), empty/error/offline states, **demo reset** + "Demo mode" banner, **web export** shareable URL, README + demo script.
-  *Done when:* a fresh reviewer runs the full customer loop from a shared link.
+- ⏳ Convex Auth gate (Google/Apple/FB/email) + one-tap demo login.
+- ⏳ **Payments via active provider (E5)** — Lemon Squeezy checkout (MoR) by default; deposit hold/release; Kit Protection; wallet credit; **discount codes + referrals (E5)**. Confirmation + QR.
+- ⏳ Push opt-in + Expo push + Resend email; Bookings; Profile (languages, refer & earn, **Maps/Waze choice E7**).
+  *Done when:* the customer half of the §13.3 loop works on the live demo via the active provider.
 
-## Phase 4 — Admin + Merchant web *(admin repo)*
+## Phase 3 — Customer: real-time 🟣
 
-- ⏳ Publish + consume `@rebound/api`; role gating; KPI overview; reservations table + detail (refund / capture-release deposit / override / dispute); CRUD spots/tiers/catalogue/brands/regions; content/flags/theming; reviews; payouts; audit; merchant sponsored-item analytics.
-  *Done when:* the admin half of §13.3 works (watch a reservation update live, release a deposit, see merchant analytics).
+- ⏳ Live agent tracking + ETA; in-app chat; handover/return QR + state transitions; deposit release; reviews.
+  *Done when:* an active reservation shows a moving agent + chat, returnable + reviewable, no refresh.
 
-## Phase 5 — Partner (storage/agent) app *(partner repo)*
+## Phase C-Polish — Customer "done" milestone 🟣 *(pause for review)*
 
-- ⏳ Queue; accept/decline; scan QR handover/return + condition inspection; delivery mode + live location broadcast + chat; inventory/servicing; earnings.
+- ⏳ PT locale (+1–2), empty/error/offline states, demo reset + "Demo mode" banner, **web export shareable URL**, showcase README + screenshots (E9).
+
+## Phase 4 — Admin + Merchant web 🔵
+
+- ⏳ Publish + consume `@rebound/api`; **full RBAC UI + enforcement (E4)**.
+- ⏳ Overview KPIs; reservations table+detail (refund / deposit capture-release / override / dispute).
+- ⏳ CRUD: spots, tiers, catalogue, brands; **countries + geofenced regions (E8)**.
+- ⏳ **Integrations / API-keys tab (E6)**; **payments provider selector + MoR config (E5)**; **theming / white-label editor (E1)**; **tours authoring (E3)**; onboarding content (E2).
+- ⏳ Reviews moderation, payouts, audit logs; **merchant portal** (catalogue contribution + sponsored analytics).
+  *Done when:* the admin half of §13.3 works; provider switch + a key change + a theme change all take effect live.
+
+## Phase 5 — Partner (storage/agent) app 🟠
+
+- ⏳ Onboarding (E2) + tours (E3) + theme (E1); queue; accept/decline; scan QR handover/return + inspection.
+- ⏳ Delivery mode + live location broadcast + chat; **Maps/Waze navigation (E7)**; inventory/servicing; earnings.
   *Done when:* an agent fulfils a delivery the customer app tracks live, and processes a return that releases the deposit.
 
-## Phase 6 — Cross-surface hardening
+## Phase 6 — Cross-surface hardening 🌐
 
-- ⏳ Full §13.3 loop across all three apps; more locales; white-label theme + a feature flag demonstrably reskinning the customer app; perf/a11y; Sentry wired-but-quiet; final demo script + shareable links.
-  *Done when:* all §15 acceptance criteria pass.
+- ⏳ Full §13.3 loop across all three apps; more locales; **white-label tenant demo (E1)** + a feature flag reskinning live; perf/a11y; Sentry quiet; final demo script + shareable links + final READMEs/screenshots (E9).
+  *Done when:* all §15 acceptance criteria pass for all surfaces.
+
+---
+
+## Release & presentation workflow (E9)
+
+- **Versioning:** semver in each repo's root `package.json`; tag `vX.Y.Z`; `CHANGELOG.md` per repo.
+- **On each push to a branch/main:** bump version, run `scripts/make-release.sh` → `releases/<repo>-vX.Y.Z.zip` (delivered to the reviewer), capture UI screenshots once UI exists, refresh the README.
+- **READMEs:** showcase-grade and cohesive across all three repos (overview, ecosystem, features, screenshots, architecture, getting-started, scripts) — house style for the B2B product line.

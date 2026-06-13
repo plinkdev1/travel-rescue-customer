@@ -69,6 +69,19 @@ const userRole = v.union(
   v.literal("agent"),
 );
 
+// Exactly one is active per tenant (mutual exclusion). Lemon Squeezy = MoR.
+const paymentProvider = v.union(
+  v.literal("lemonsqueezy"),
+  v.literal("stripe"),
+  v.literal("paypal"),
+);
+
+const appSurface = v.union(
+  v.literal("customer"),
+  v.literal("partner"),
+  v.literal("admin"),
+);
+
 export default defineSchema({
   // -------------------------------------------------------------------------
   // Tenancy, identity & addresses
@@ -79,11 +92,32 @@ export default defineSchema({
     name: v.string(),
     slug: v.string(),
     brandMode: v.union(v.literal("standalone"), v.literal("whitelabel")),
+    // Complete white-label theming — colour tokens, type, button shape, and brand
+    // assets (logo/icon/splash/favicon). Consumed by all three apps so a client
+    // can fork + rebrand fast without touching code.
     theme: v.optional(
       v.object({
         tokens: v.optional(v.record(v.string(), v.string())),
-        fontFamily: v.optional(v.string()),
-        logoStorageId: v.optional(v.id("_storage")),
+        typography: v.optional(
+          v.object({
+            fontFamily: v.optional(v.string()),
+            headingFontFamily: v.optional(v.string()),
+          }),
+        ),
+        buttonStyle: v.optional(
+          v.union(v.literal("pill"), v.literal("rounded"), v.literal("square")),
+        ),
+        logos: v.optional(
+          v.object({
+            wordmarkUrl: v.optional(v.string()),
+            iconUrl: v.optional(v.string()),
+            splashLogoUrl: v.optional(v.string()),
+            faviconUrl: v.optional(v.string()),
+            wordmarkStorageId: v.optional(v.id("_storage")),
+            iconStorageId: v.optional(v.id("_storage")),
+            splashLogoStorageId: v.optional(v.id("_storage")),
+          }),
+        ),
       }),
     ),
     defaultLocale: v.string(),
@@ -93,6 +127,18 @@ export default defineSchema({
     fulfillmentModes: v.array(fulfillmentMode),
     // Free-form, forward-compatible description of catalogue semantics per vertical.
     verticalConfig: v.optional(v.record(v.string(), v.any())),
+    // Exactly one active payment processor (mutual exclusion); LS = Merchant of Record.
+    // See lib/payments.ts — validated by assertSinglePaymentProvider.
+    paymentConfig: v.object({
+      activeProvider: paymentProvider,
+      merchantOfRecord: v.boolean(),
+      subscriptionsEnabled: v.boolean(),
+      discountCodesEnabled: v.boolean(),
+      referralsEnabled: v.boolean(),
+      fraudPreventionEnabled: v.boolean(),
+    }),
+    // ISO country codes this tenant operates in (Admin toggles on/off by demand).
+    enabledCountries: v.array(v.string()),
     status: v.union(v.literal("active"), v.literal("paused")),
   }).index("by_slug", ["slug"]),
 
@@ -138,14 +184,17 @@ export default defineSchema({
   // Supply: regions & spots
   // -------------------------------------------------------------------------
 
-  /** Operational cities/zones (Lisbon, London…). */
+  /** Operational cities/zones (Lisbon, London…). Admin-creatable on demand. */
   serviceRegions: defineTable({
     tenantId: v.id("tenants"),
     name: v.string(),
-    country: v.string(),
+    cityName: v.optional(v.string()),
+    country: v.string(), // ISO 3166-1 alpha-2
     currency: v.string(),
     centerGeo: geo,
     bounds: v.object({ ne: geo, sw: geo }),
+    // Optional polygonal geofence (ordered ring of points) for precise coverage.
+    geofence: v.optional(v.array(geo)),
     locales: v.array(v.string()),
     active: v.boolean(),
   })
@@ -377,7 +426,12 @@ export default defineSchema({
       v.literal("payout"),
       v.literal("credit"),
     ),
-    provider: v.union(v.literal("stripe"), v.literal("paypal"), v.literal("wallet")),
+    provider: v.union(
+      v.literal("lemonsqueezy"),
+      v.literal("stripe"),
+      v.literal("paypal"),
+      v.literal("wallet"),
+    ),
     amountMinor: v.number(),
     currency: v.string(),
     providerRef: v.optional(v.string()),
@@ -527,6 +581,148 @@ export default defineSchema({
     .index("by_tenant", ["tenantId"])
     .index("by_actor", ["actorUserId"])
     .index("by_entity", ["entityType", "entityId"]),
+
+  // -------------------------------------------------------------------------
+  // White-label config: integrations (API keys), countries, RBAC, content
+  // -------------------------------------------------------------------------
+
+  /**
+   * Tenant-scoped third-party credentials/config — the Admin "Integrations" tab
+   * backing store, so B2B clients fill in their own keys without touching code.
+   * Covers payments (lemonsqueezy/stripe/paypal), maps, email, push, AI agents…
+   * Secrets are stored encrypted (`secretCiphertext`) and only read server-side.
+   */
+  integrations: defineTable({
+    tenantId: v.id("tenants"),
+    service: v.string(),
+    label: v.string(),
+    enabled: v.boolean(),
+    mode: v.union(v.literal("test"), v.literal("live")),
+    publicKey: v.optional(v.string()),
+    secretCiphertext: v.optional(v.string()),
+    config: v.optional(v.record(v.string(), v.string())),
+    updatedByUserId: v.optional(v.id("users")),
+    updatedAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_service", ["tenantId", "service"]),
+
+  /** Countries available to a tenant; Admin toggles `enabled` on demand. */
+  countries: defineTable({
+    tenantId: v.id("tenants"),
+    code: v.string(), // ISO 3166-1 alpha-2
+    name: v.string(),
+    currency: v.string(),
+    defaultLocale: v.string(),
+    enabled: v.boolean(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_code", ["tenantId", "code"]),
+
+  /** Custom RBAC roles (system roles live in lib/rbac.ts; these extend them per tenant). */
+  roles: defineTable({
+    tenantId: v.id("tenants"),
+    key: v.string(),
+    name: v.string(),
+    description: v.optional(v.string()),
+    permissions: v.array(v.string()),
+    isSystem: v.boolean(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_key", ["tenantId", "key"]),
+
+  /**
+   * Guided tours (driver.js-style). Content-driven so Admin can author/edit
+   * tours per app, and users can replay them any number of times from a
+   * dedicated "Guided tours" page.
+   */
+  tours: defineTable({
+    tenantId: v.id("tenants"),
+    app: appSurface,
+    key: v.string(),
+    title: v.string(),
+    description: v.optional(v.string()),
+    repeatable: v.boolean(),
+    active: v.boolean(),
+    sortOrder: v.number(),
+    steps: v.array(
+      v.object({
+        target: v.string(),
+        title: v.string(),
+        body: v.string(),
+        placement: v.optional(v.string()),
+        order: v.number(),
+        route: v.optional(v.string()),
+      }),
+    ),
+  })
+    .index("by_tenant_app", ["tenantId", "app"])
+    .index("by_tenant_key", ["tenantId", "key"]),
+
+  /** Onboarding carousel slides, per app — content-driven + brandable. */
+  onboardingSlides: defineTable({
+    tenantId: v.id("tenants"),
+    app: appSurface,
+    order: v.number(),
+    title: v.string(),
+    body: v.string(),
+    imageUrl: v.optional(v.string()),
+    imageStorageId: v.optional(v.id("_storage")),
+    ctaLabel: v.optional(v.string()),
+    active: v.boolean(),
+  }).index("by_tenant_app", ["tenantId", "app"]),
+
+  // -------------------------------------------------------------------------
+  // Monetisation: subscriptions, discount codes, referrals
+  // -------------------------------------------------------------------------
+
+  subscriptions: defineTable({
+    tenantId: v.id("tenants"),
+    userId: v.id("users"),
+    provider: paymentProvider,
+    providerSubscriptionId: v.optional(v.string()),
+    plan: v.string(),
+    status: v.union(
+      v.literal("active"),
+      v.literal("trialing"),
+      v.literal("past_due"),
+      v.literal("cancelled"),
+    ),
+    currentPeriodEnd: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_user", ["userId"]),
+
+  discountCodes: defineTable({
+    tenantId: v.id("tenants"),
+    code: v.string(),
+    kind: v.union(v.literal("percent"), v.literal("fixed")),
+    value: v.number(), // percent (0–100) or minor units
+    currency: v.optional(v.string()),
+    provider: v.optional(paymentProvider),
+    maxRedemptions: v.optional(v.number()),
+    redeemedCount: v.number(),
+    expiresAt: v.optional(v.number()),
+    active: v.boolean(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_code", ["tenantId", "code"]),
+
+  referrals: defineTable({
+    tenantId: v.id("tenants"),
+    referrerUserId: v.id("users"),
+    refereeUserId: v.optional(v.id("users")),
+    code: v.string(),
+    rewardMinor: v.number(),
+    currency: v.string(),
+    status: v.union(v.literal("pending"), v.literal("credited"), v.literal("expired")),
+    provider: v.optional(paymentProvider),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_referrer", ["referrerUserId"])
+    .index("by_code", ["code"]),
 
   // -------------------------------------------------------------------------
   // Ops

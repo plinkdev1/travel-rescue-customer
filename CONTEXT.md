@@ -63,9 +63,20 @@ concretely and gate variability behind config, rather than over-abstracting.
 - **Multi-repo, customer-owned backend** (chosen over the PRD's original monorepo): three separate GitHub repos; the **customer repo is canonical** — it owns/deploys Convex and **publishes `@rebound/api`**; admin/partner are satellites that consume it. Trade-off: satellites have a deploy-order dependency on the customer repo and bump the package on schema changes — which is the point of letting the user app "rule".
 - **2 mobile + 1 web** (not 4 apps): spot/agent work is operational → Partner app; brand/merchant work is back-office → a role inside Admin web.
 - **Convex local/anonymous dev** for the PoC — no cloud account needed; wired so a real `CONVEX_DEPLOY_KEY` drops in later. *Constraint:* this environment's egress must allowlist `*.convex.dev`/`*.convex.cloud` to run the live backend (see CLAUDE.md). Offline, we verify with `convex-test`.
-- **Money** always integer minor units + currency. **Real-time** via Convex subscriptions (tracking + chat). **Stripe-first**, PayPal as stretch.
+- **Money** always integer minor units + currency. **Real-time** via Convex subscriptions (tracking + chat).
+- **Payments = Merchant of Record.** **Lemon Squeezy is the principal processor + MoR** (handles tax, fraud, subscriptions, discount codes, affiliates/referrals). **Stripe** and **PayPal** are optional alternatives. Hard rule: **exactly one active payment provider per tenant** (mutual exclusion) to avoid duplicate payouts — selecting one in Admin replaces the other. Adapters sit behind a single interface (`lib/payments.ts`).
 - **Fictional brand stand-ins only** in the public PoC (e.g. Núa Basics, Vesta, Lumen Care); no Bounce IP — mirror feel, not assets.
 - **Postgres stays out** unless a specific client driver requires it (see `demodocs/ENTERPRISE-SQL-OPTIONS.md`); Convex-only is the default.
+
+## Expanded platform capabilities (required across the ecosystem)
+
+- **Complete white-label** — every app is rebrandable via `tenants.theme` (colours, type, button shape, logo/icon/splash/favicon) at runtime; fork + reskin with zero code edits. `@rebound/ui` holds the defaults.
+- **Onboarding + guided tours** — content-driven onboarding per app, and a replayable **guided-tours** system (driver.js / RN equivalent) with a dedicated page; tours are authored in Admin and can be added anytime.
+- **Full professional RBAC** — permission catalogue + system roles + tenant-defined custom roles; enforced server-side on every privileged action.
+- **Admin-managed integrations** — all third-party keys (payments, maps, email, push, AI agents) are entered by B2B clients in an Admin tab (`integrations`, encrypted), never in code.
+- **Geofenced markets** — Admin adds countries (on/off toggles) and cities/regions with polygonal geofences on demand.
+- **Maps vs Waze** — user-selectable directions provider.
+- **Cohesive B2B presentation** — versioned ZIP releases, UI screenshots, and showcase-grade READMEs kept consistent across all three repos (this is a reusable product line, so quality must be uniform).
 
 ## Design language (Bounce parity)
 

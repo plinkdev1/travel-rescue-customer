@@ -12,6 +12,7 @@ import { internalMutation } from "./_generated/server";
 import type { Id, TableNames } from "./_generated/dataModel";
 import { encodeGeohash } from "./lib/geo";
 import { computeQuote } from "./lib/pricing";
+import { normalizePaymentConfig } from "./lib/payments";
 import type { ReservationStatus } from "./lib/reservationStateMachine";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,6 +36,14 @@ const SEEDED_TABLES: TableNames[] = [
   "chatMessages",
   "agentLocations",
   "notifications",
+  "integrations",
+  "countries",
+  "roles",
+  "tours",
+  "onboardingSlides",
+  "subscriptions",
+  "discountCodes",
+  "referrals",
 ];
 
 const openHours = (open = "08:00", close = "20:00") => ({
@@ -126,7 +135,17 @@ export const run = internalMutation({
       name: "Rebound",
       slug: "rebound",
       brandMode: "standalone",
-      theme: { tokens: { "brand/primary": "#4F46E5" }, fontFamily: "Hanken Grotesk" },
+      theme: {
+        tokens: { "brand/primary": "#4F46E5", "brand/cta": "#5B52F0", "accent/plum": "#5C1A46" },
+        typography: { fontFamily: "Hanken Grotesk", headingFontFamily: "Hanken Grotesk" },
+        buttonStyle: "pill",
+        logos: {
+          wordmarkUrl: "https://picsum.photos/seed/rebound-wordmark/240/64",
+          iconUrl: "https://picsum.photos/seed/rebound-icon/128/128",
+          splashLogoUrl: "https://picsum.photos/seed/rebound-splash/256/256",
+          faviconUrl: "https://picsum.photos/seed/rebound-favicon/64/64",
+        },
+      },
       defaultLocale: "en",
       supportedLocales: ["en", "pt-PT"],
       defaultCurrency: "EUR",
@@ -136,9 +155,12 @@ export const run = internalMutation({
         referrals: true,
         sponsoredItems: true,
         liveTracking: true,
+        guidedTours: true,
       },
       fulfillmentModes: ["spot_pickup", "delivery", "locker"],
       verticalConfig: { catalogueNoun: "rescue kit", tierNoun: "tier" },
+      paymentConfig: normalizePaymentConfig("lemonsqueezy"),
+      enabledCountries: ["PT", "GB"],
       status: "active",
     });
 
@@ -148,20 +170,34 @@ export const run = internalMutation({
     const lisbonId = await ctx.db.insert("serviceRegions", {
       tenantId,
       name: "Lisbon",
+      cityName: "Lisbon",
       country: "PT",
       currency: "EUR",
       centerGeo: lisbon,
       bounds: { ne: { lat: 38.8, lng: -9.05 }, sw: { lat: 38.68, lng: -9.23 } },
+      geofence: [
+        { lat: 38.8, lng: -9.23 },
+        { lat: 38.8, lng: -9.05 },
+        { lat: 38.68, lng: -9.05 },
+        { lat: 38.68, lng: -9.23 },
+      ],
       locales: ["en", "pt-PT"],
       active: true,
     });
     const londonId = await ctx.db.insert("serviceRegions", {
       tenantId,
       name: "London",
+      cityName: "London",
       country: "GB",
       currency: "GBP",
       centerGeo: london,
       bounds: { ne: { lat: 51.6, lng: -0.05 }, sw: { lat: 51.45, lng: -0.25 } },
+      geofence: [
+        { lat: 51.6, lng: -0.25 },
+        { lat: 51.6, lng: -0.05 },
+        { lat: 51.45, lng: -0.05 },
+        { lat: 51.45, lng: -0.25 },
+      ],
       locales: ["en"],
       active: true,
     });
@@ -477,6 +513,58 @@ export const run = internalMutation({
     await ctx.db.insert("notifications", { userId: customerId, type: "reservation_confirmed", title: "Reservation confirmed", body: "Your Comfort kit is reserved at Near Praça do Comércio.", data: {}, channels: ["push", "inapp"], createdAt: t - DAY });
     await ctx.db.insert("notifications", { userId: customerId, type: "kit_dispatched", title: "Kit dispatched!", body: "Your agent is on the way. Track them live.", data: {}, channels: ["push", "inapp"], createdAt: t - 600_000 });
 
+    // --- Countries (Admin-toggleable on demand) --------------------------
+    await ctx.db.insert("countries", { tenantId, code: "PT", name: "Portugal", currency: "EUR", defaultLocale: "pt-PT", enabled: true });
+    await ctx.db.insert("countries", { tenantId, code: "GB", name: "United Kingdom", currency: "GBP", defaultLocale: "en", enabled: true });
+    await ctx.db.insert("countries", { tenantId, code: "ES", name: "Spain", currency: "EUR", defaultLocale: "es", enabled: false });
+    await ctx.db.insert("countries", { tenantId, code: "FR", name: "France", currency: "EUR", defaultLocale: "fr", enabled: false });
+
+    // --- Integrations (Admin "API keys" tab — placeholders, no real secrets) -
+    const mkIntegration = (service: string, label: string, enabled: boolean) =>
+      ctx.db.insert("integrations", { tenantId, service, label, enabled, mode: "test", updatedAt: t });
+    await mkIntegration("lemonsqueezy", "Lemon Squeezy (Merchant of Record)", true);
+    await mkIntegration("stripe", "Stripe", false);
+    await mkIntegration("paypal", "PayPal", false);
+    await mkIntegration("google_maps", "Google Maps & Places", true);
+    await mkIntegration("resend", "Resend (email)", true);
+    await mkIntegration("expo_push", "Expo Push Notifications", true);
+    await mkIntegration("openai", "AI Assistant (LLM)", false);
+
+    // --- Custom RBAC role example ----------------------------------------
+    await ctx.db.insert("roles", { tenantId, key: "regional_manager", name: "Regional Manager", description: "Manages spots and regions for a market.", permissions: ["spots:manage", "regions:manage", "analytics:read_own"], isSystem: false });
+
+    // --- Onboarding slides (customer) ------------------------------------
+    const onboarding = [
+      { title: "Lost your bags? Get back on your feet.", body: "Rent a ready-packed rescue kit from a spot near you — in minutes." },
+      { title: "Pick your tier", body: "From Essentials to Luxury: clothes, footwear, hygiene and a bag to carry it all." },
+      { title: "Pick up or get it delivered", body: "Grab it from a nearby spot, or track your agent live to your door." },
+    ];
+    for (let i = 0; i < onboarding.length; i++) {
+      await ctx.db.insert("onboardingSlides", { tenantId, app: "customer", order: i, title: onboarding[i].title, body: onboarding[i].body, imageUrl: `https://picsum.photos/seed/onboard${i}/800/600`, ctaLabel: i === onboarding.length - 1 ? "Get started" : undefined, active: true });
+    }
+
+    // --- Guided tours (replayable, driver.js-style) ----------------------
+    await ctx.db.insert("tours", {
+      tenantId, app: "customer", key: "getting_started", title: "Getting started", description: "A quick tour of Rebound.", repeatable: true, active: true, sortOrder: 0,
+      steps: [
+        { target: "home-search", title: "Find a spot", body: "Search a city or use your location to find nearby rescue-kit spots.", placement: "bottom", order: 0, route: "/home" },
+        { target: "home-map", title: "Explore the map", body: "Tap a marker to preview a spot, its rating and price.", placement: "top", order: 1, route: "/home" },
+        { target: "tier-cards", title: "Choose your kit", body: "Pick the tier that matches your need and budget.", placement: "top", order: 2, route: "/book" },
+      ],
+    });
+    await ctx.db.insert("tours", {
+      tenantId, app: "customer", key: "booking_walkthrough", title: "How booking works", description: "From dates to confirmation.", repeatable: true, active: true, sortOrder: 1,
+      steps: [
+        { target: "date-range", title: "Pick your dates", body: "Choose when you need the kit and when you'll return it.", placement: "bottom", order: 0, route: "/book" },
+        { target: "fulfilment", title: "Pickup or delivery", body: "Collect from a spot or have it delivered to you.", placement: "top", order: 1, route: "/book" },
+        { target: "reserve-cta", title: "Reserve", body: "Review the price breakdown and confirm. That's it!", placement: "top", order: 2, route: "/book" },
+      ],
+    });
+
+    // --- Discount code + referral ----------------------------------------
+    await ctx.db.insert("discountCodes", { tenantId, code: "REBOUND10", kind: "percent", value: 10, provider: "lemonsqueezy", maxRedemptions: 1000, redeemedCount: 42, active: true });
+    await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "credited", provider: "lemonsqueezy", createdAt: t - 3 * DAY });
+
     return {
       tenantId,
       regions: { lisbon: lisbonId, london: londonId },
@@ -488,6 +576,11 @@ export const run = internalMutation({
         users: 5,
         reservations: 4,
         physicalKits: 24,
+        countries: 4,
+        integrations: 7,
+        tours: 2,
+        onboardingSlides: onboarding.length,
+        discountCodes: 1,
       },
     };
   },

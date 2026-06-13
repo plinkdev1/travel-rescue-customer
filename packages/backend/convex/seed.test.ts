@@ -65,6 +65,32 @@ describe("demo seed", () => {
       const sponsored = (await ctx.db.query("kitItems").collect()).filter((k) => k.isSponsored);
       expect(sponsored.length).toBeGreaterThan(0);
       expect(sponsored.every((k) => k.brandId !== undefined)).toBe(true);
+
+      // Payments: Lemon Squeezy is the active Merchant of Record (single provider).
+      expect(tenants[0].paymentConfig.activeProvider).toBe("lemonsqueezy");
+      expect(tenants[0].paymentConfig.merchantOfRecord).toBe(true);
+      expect(tenants[0].enabledCountries).toContain("PT");
+
+      // White-label theming carries brand assets.
+      expect(tenants[0].theme?.logos?.faviconUrl).toBeTruthy();
+      expect(tenants[0].theme?.buttonStyle).toBe("pill");
+
+      // Countries are seeded with on/off toggles.
+      const countries = await ctx.db.query("countries").collect();
+      expect(countries.find((c) => c.code === "PT")?.enabled).toBe(true);
+      expect(countries.find((c) => c.code === "ES")?.enabled).toBe(false);
+
+      // Integrations key-store includes the active payment provider, enabled.
+      const integrations = await ctx.db.query("integrations").collect();
+      expect(integrations.find((i) => i.service === "lemonsqueezy")?.enabled).toBe(true);
+      expect(integrations.find((i) => i.service === "stripe")?.enabled).toBe(false);
+
+      // Guided tours + onboarding are content-driven and replayable.
+      const tours = await ctx.db.query("tours").collect();
+      expect(tours.length).toBeGreaterThanOrEqual(2);
+      expect(tours.every((tour) => tour.repeatable)).toBe(true);
+      const slides = await ctx.db.query("onboardingSlides").collect();
+      expect(slides.length).toBeGreaterThanOrEqual(3);
     });
   });
 
