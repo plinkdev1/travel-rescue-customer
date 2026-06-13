@@ -154,4 +154,33 @@ describe("customer read API", () => {
     }
     expect(found).toBe(true);
   });
+
+  test("createReservation books an order + records the (test) charge and deposit hold", async () => {
+    const { t, res } = await seeded();
+    const lisbon = res.regions.lisbon as Id<"serviceRegions">;
+    const tiers = await t.query(api.catalogue.listTiers, {});
+    const spots = await t.query(api.spots.nearby, { regionId: lisbon });
+    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    const start = Date.UTC(2026, 5, 20);
+
+    const out = await t.mutation(api.reservations.createReservation, {
+      userId: customer._id,
+      tierId: tiers[1]._id,
+      startAt: start,
+      endAt: start + 2 * DAY,
+      quantity: 1,
+      fulfillmentMode: "spot_pickup",
+      spotId: spots[0]._id,
+      discountCode: "REBOUND10",
+    });
+    expect(out.reservationId).toBeTruthy();
+    expect(out.testMode).toBe(true);
+
+    const list = await t.query(api.reservations.listForUser, { userId: customer._id });
+    expect(list.some((r) => r._id === out.reservationId && r.status === "confirmed")).toBe(true);
+
+    const detail = await t.query(api.admin.getReservation, { reservationId: out.reservationId });
+    expect(detail.payments.some((p) => p.type === "rental" && p.status === "succeeded")).toBe(true);
+    expect(detail.payments.some((p) => p.type === "deposit_hold")).toBe(true);
+  });
 });

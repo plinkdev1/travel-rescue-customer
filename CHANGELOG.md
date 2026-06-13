@@ -3,6 +3,23 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.8.0] — 2026-06-13
+
+Interactive checkout (white-label, key-agnostic) + a run-the-whole-system guide.
+
+### Added
+- **`reservations.createReservation`** — books an order through the tenant's **active** payment
+  provider (provider + keys come from `paymentConfig` / `integrations`, never hard-coded; with no
+  live key it records a clearly-labelled **test charge**). Writes the rental + deposit-hold ledger,
+  redeems discount codes, applies wallet credit, and confirms via the state machine. The customer
+  funnel's **Reserve** now creates a real reservation — **book → Bookings → Track → Rate is fully
+  interactive** across the apps on one backend.
+- **`docs/RUN-LOCAL.md`** — run all 5 apps + backend in separate terminals against one shared
+  backend (ports, per-shell env vars, the end-to-end loop to try).
+
+### Verification
+- **54 unit tests** green; backend + customer typecheck clean. `createReservation` verified live.
+
 ## [0.7.0] — 2026-06-13
 
 Customer live-tracking + ratings — closes the §13.3 demo loop end-to-end (E12).

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api, type Id } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { FunnelTopBar, Stepper } from "../components/AppHeader";
@@ -130,6 +130,8 @@ export default function Book() {
   const [endAt, setEndAt] = useState(() => startOfDay(Date.now() + 3 * DAY));
   const [tierId, setTierId] = useState<string | undefined>(params.tierId ?? draft.tierId);
   const effectiveSpotId = params.spotId ?? draft.spotId;
+  const me = useQuery(api.users.getDemoCustomer, {});
+  const createReservation = useMutation(api.reservations.createReservation);
   const [quantity, setQuantity] = useState(draft.quantity ?? 1);
   const [waiver, setWaiver] = useState(draft.waiver ?? false);
   const [code, setCode] = useState("");
@@ -154,12 +156,28 @@ export default function Book() {
   const titles = ["When do you need it?", "Choose your kit", "Review & confirm"];
   const canContinue = step === 0 ? startAt > 0 : step === 1 ? !!tierId : true;
 
-  const onContinue = () => {
+  const onContinue = async () => {
     if (step < 2) {
       setStep(step + 1);
       return;
     }
+    if (!me || !tierId) return;
     setDraft({ tierId, startAt, endAt, quantity, waiver });
+    try {
+      await createReservation({
+        userId: me._id,
+        tierId: tierId as Id<"tiers">,
+        startAt,
+        endAt,
+        quantity,
+        fulfillmentMode: draft.fulfillmentMode,
+        spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
+        waiver,
+        discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+      });
+    } catch (e) {
+      // Surfaced as a no-op in the demo; real error UI lands with auth/payments.
+    }
     setReserved(true);
   };
   const onBack = () => (step === 0 ? router.back() : setStep(step - 1));

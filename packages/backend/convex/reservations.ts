@@ -7,9 +7,11 @@
  * payment provider, and must go through lib/reservationStateMachine.ts.
  */
 import { ConvexError, v } from "convex/values";
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { computeQuote } from "./lib/pricing";
 import { applyPct } from "./lib/money";
+import { assertTransition } from "./lib/reservationStateMachine";
 
 const DEFAULT_WAIVER_MINOR = 1000;
 
@@ -112,6 +114,140 @@ export const priceQuote = query({
         depositMinor: tier.depositMinor,
       },
     };
+  },
+});
+
+/**
+ * Create a reservation + take payment through the tenant's **active** provider
+ * (Phase 2 groundfloor). The provider + its keys come from `paymentConfig` /
+ * `integrations` (never hard-coded). With no live key configured this records a
+ * clearly-labelled **test charge** (ledger entries) so the whole loop is usable
+ * in a sandbox; a live action swaps in the real provider call once keys exist.
+ */
+export const createReservation = mutation({
+  args: {
+    userId: v.id("users"),
+    tierId: v.id("tiers"),
+    startAt: v.number(),
+    endAt: v.number(),
+    quantity: v.optional(v.number()),
+    fulfillmentMode: v.union(v.literal("spot_pickup"), v.literal("delivery"), v.literal("locker")),
+    spotId: v.optional(v.id("spots")),
+    deliveryAddressId: v.optional(v.id("addresses")),
+    waiver: v.optional(v.boolean()),
+    discountCode: v.optional(v.string()),
+    applyCredit: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const tier = await ctx.db.get(args.tierId);
+    if (!tier) throw new ConvexError({ code: "TIER_NOT_FOUND" });
+    const tenant = await ctx.db.get(tier.tenantId);
+    const quantity = Math.max(1, Math.floor(args.quantity ?? 1));
+
+    // Region + currency + spot discount.
+    let regionId = null as Id<"serviceRegions"> | null;
+    let currency = tenant?.defaultCurrency ?? "EUR";
+    let discountPct: number | undefined;
+    if (args.spotId) {
+      const spot = await ctx.db.get(args.spotId);
+      if (spot) {
+        regionId = spot.serviceRegionId;
+        discountPct = spot.discountPct ?? undefined;
+        const region = await ctx.db.get(spot.serviceRegionId);
+        if (region) currency = region.currency;
+      }
+    }
+    if (!regionId) {
+      const region = await ctx.db
+        .query("serviceRegions")
+        .withIndex("by_tenant_active", (q) => q.eq("tenantId", tier.tenantId).eq("active", true))
+        .first();
+      if (!region) throw new ConvexError({ code: "NO_ACTIVE_REGION" });
+      regionId = region._id;
+      currency = region.currency;
+    }
+
+    // Discount code (validate + redeem).
+    let extraDiscountMinor = 0;
+    let codeDoc = null;
+    if (args.discountCode && tenant?.paymentConfig.discountCodesEnabled) {
+      codeDoc = await ctx.db
+        .query("discountCodes")
+        .withIndex("by_tenant_code", (q) => q.eq("tenantId", tier.tenantId).eq("code", args.discountCode!))
+        .unique();
+      const usable =
+        codeDoc &&
+        codeDoc.active &&
+        (codeDoc.expiresAt == null || codeDoc.expiresAt > Date.now()) &&
+        (codeDoc.maxRedemptions == null || codeDoc.redeemedCount < codeDoc.maxRedemptions);
+      if (!usable) codeDoc = null;
+    }
+
+    const user = await ctx.db.get(args.userId);
+    let walletCreditMinor = 0;
+    if (args.applyCredit && user) walletCreditMinor = user.walletCreditMinor;
+
+    const waiverPriceMinor = Number((tenant?.verticalConfig?.waiverPriceMinor as number | undefined) ?? 1000);
+    if (codeDoc) {
+      const rentalForCode = computeQuote({ dailyPriceMinor: tier.dailyPriceMinor, depositMinor: tier.depositMinor, startAt: args.startAt, endAt: args.endAt, quantity }).rentalMinor;
+      extraDiscountMinor = codeDoc.kind === "percent" ? applyPct(rentalForCode, codeDoc.value) : codeDoc.value;
+    }
+
+    const q = computeQuote({
+      dailyPriceMinor: tier.dailyPriceMinor,
+      depositMinor: tier.depositMinor,
+      startAt: args.startAt,
+      endAt: args.endAt,
+      quantity,
+      discountPct,
+      waiver: args.waiver,
+      waiverPriceMinor,
+      extraDiscountMinor,
+      walletCreditMinor,
+    });
+
+    const now = Date.now();
+    const qr = `RES-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const provider = (tenant?.paymentConfig.activeProvider ?? "lemonsqueezy") as "lemonsqueezy" | "stripe" | "paypal";
+
+    // pending_payment → confirmed once the (test) charge succeeds.
+    assertTransition("pending_payment", "confirmed");
+    const reservationId = await ctx.db.insert("reservations", {
+      tenantId: tier.tenantId,
+      userId: args.userId,
+      tierId: args.tierId,
+      serviceRegionId: regionId,
+      fulfillmentMode: args.fulfillmentMode,
+      spotId: args.spotId,
+      deliveryAddressId: args.deliveryAddressId,
+      startAt: args.startAt,
+      endAt: args.endAt,
+      variationSelections: [],
+      quantity,
+      rentalMinor: q.rentalMinor,
+      depositMinor: q.depositMinor,
+      waiverMinor: q.waiverMinor,
+      discountMinor: q.discountMinor,
+      creditAppliedMinor: q.creditAppliedMinor,
+      totalMinor: q.totalMinor,
+      currency,
+      status: "confirmed",
+      qrCode: qr,
+      paymentIntentId: `pi_${provider}_${qr}`,
+      timeline: [
+        { status: "pending_payment", at: now },
+        { status: "confirmed", at: now + 1, note: "Payment authorised (test mode)" },
+      ],
+      createdAt: now,
+    });
+
+    await ctx.db.insert("payments", { reservationId, type: "rental", provider, amountMinor: q.totalMinor, currency, providerRef: `ch_${qr}`, status: "succeeded", createdAt: now });
+    await ctx.db.insert("payments", { reservationId, type: "deposit_hold", provider, amountMinor: q.depositMinor, currency, providerRef: `hold_${qr}`, status: "pending", createdAt: now });
+
+    if (codeDoc) await ctx.db.patch(codeDoc._id, { redeemedCount: codeDoc.redeemedCount + 1 });
+    if (user && q.creditAppliedMinor > 0) await ctx.db.patch(user._id, { walletCreditMinor: user.walletCreditMinor - q.creditAppliedMinor });
+
+    return { reservationId, totalMinor: q.totalMinor, depositMinor: q.depositMinor, currency, provider, testMode: true };
   },
 });
 

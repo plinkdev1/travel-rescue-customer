@@ -224,6 +224,10 @@ EXPO_PUBLIC_CONVEX_URL=http://127.0.0.1:3210 npx expo start --web
 > (Network access → **Custom** + defaults, or **Full**). Until then, development and
 > verification run fully offline via `convex-test`.
 
+> **▶️ Run the whole system (all 5 apps + backend, sandbox):** see
+> [`docs/RUN-LOCAL.md`](./docs/RUN-LOCAL.md) — one terminal per app, one shared backend, with the
+> full **book → deliver → track → service → rate** loop to try.
+
 ## Scripts
 
 | Command | Description |
