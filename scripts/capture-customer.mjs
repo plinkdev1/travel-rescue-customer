@@ -160,6 +160,7 @@ async function main() {
   if (activeRes) await shot(`/track/${activeRes}`, "13-track", { wait: 6000 });
   if (doneRes) await shot(`/rate/${doneRes}`, "14-rate");
   await shot("/signin", "15-signin");
+  await shot("/notifications", "20-notifications");
 
   await browser.close();
   server.close();

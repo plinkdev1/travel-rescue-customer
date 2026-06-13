@@ -9,6 +9,9 @@ import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQuery } from "convex/react";
+import { api } from "../lib/api";
+import { useMe } from "../lib/session";
 import { useTheme, useBrand } from "../theme/theme";
 import { IconButton } from "./ui";
 
@@ -26,6 +29,8 @@ export function AppHeader({ active }: { active: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { brandName } = useBrand();
+  const me = useMe();
+  const unread = useQuery(api.notifications.unreadCount, me ? { userId: me._id } : "skip") ?? 0;
 
   return (
     <View
@@ -66,7 +71,31 @@ export function AppHeader({ active }: { active: string }) {
         </Text>
       </Pressable>
 
-      <View style={{ flexDirection: "row", gap: 6 }}>
+      <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+        <Pressable
+          onPress={() => router.push("/notifications")}
+          style={{ width: 42, height: 42, borderRadius: 999, alignItems: "center", justifyContent: "center" }}
+        >
+          <Ionicons name="notifications-outline" size={22} color="#FFFFFF" />
+          {unread > 0 ? (
+            <View
+              style={{
+                position: "absolute",
+                top: 6,
+                right: 6,
+                minWidth: 18,
+                height: 18,
+                paddingHorizontal: 4,
+                borderRadius: 999,
+                backgroundColor: "#FF4D4F",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800" }}>{unread > 9 ? "9+" : unread}</Text>
+            </View>
+          ) : null}
+        </Pressable>
         {NAV.map((n) => {
           const isActive = n.key === active;
           return (

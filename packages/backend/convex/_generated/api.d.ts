@@ -26,6 +26,7 @@ import type * as lib_rbac from "../lib/rbac.js";
 import type * as lib_reservationStateMachine from "../lib/reservationStateMachine.js";
 import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
+import type * as notifications from "../notifications.js";
 import type * as partner from "../partner.js";
 import type * as payments from "../payments.js";
 import type * as payouts from "../payouts.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "lib/reservationStateMachine": typeof lib_reservationStateMachine;
   "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
+  notifications: typeof notifications;
   partner: typeof partner;
   payments: typeof payments;
   payouts: typeof payouts;

@@ -56,6 +56,16 @@ describe("auth (E: Convex Auth groundfloor)", () => {
     expect(me?.sessionMethod).toBe("demo");
   });
 
+  test("staff sign-in resolves an existing privileged user; unknown email is rejected", async () => {
+    const t = await seeded();
+    const out = await t.mutation(api.auth.signInStaff, { email: "demo.admin@rebound.app" });
+    expect(out.user.roles).toContain("admin");
+    const me = await t.query(api.auth.currentUser, { token: out.token });
+    expect(me?.roles).toContain("admin");
+    // No self-signup for staff.
+    await expect(t.mutation(api.auth.signInStaff, { email: "stranger@nowhere.com" })).rejects.toThrow();
+  });
+
   test("signOut invalidates the session; bad token resolves to null", async () => {
     const t = await seeded();
     const out = await t.mutation(api.auth.signInDemo, {});

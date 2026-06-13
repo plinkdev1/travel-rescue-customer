@@ -3,6 +3,16 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.19.0] — 2026-06-13
+
+In-app notifications centre (Phase 2).
+
+### Added
+- `notifications.listForUser` / `unreadCount` / `markRead` / `markAllRead`. Customer app gains a
+  **Notifications** inbox (type icons, unread state, time-ago, per-channel indicators) and a **header bell
+  with an unread badge**. Push (Expo) + email (Resend) delivery activate when those keys are set in
+  Admin → Integrations; the in-app channel always works. +2 tests (**76 green**).
+
 ## [0.18.0] — 2026-06-13
 
 Convex Auth groundfloor — real sessions (keyless email + one-tap demo; OAuth when keyed).

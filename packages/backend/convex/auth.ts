@@ -131,6 +131,22 @@ export const signInWithEmail = mutation({
   },
 });
 
+/** Staff sign-in (Admin console) — finds an EXISTING user by email (staff are
+ *  provisioned, not self-signup) and issues a session. */
+export const signInStaff = mutation({
+  args: { email: v.string(), ...selector },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const email = args.email.trim().toLowerCase();
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
+      .unique();
+    if (!user) throw new ConvexError({ code: "NO_STAFF_ACCOUNT", email });
+    return issueSession(ctx, user, "email");
+  },
+});
+
 /** One-tap demo sign-in — resolves the seeded demo user for a role, issues a session. */
 export const signInDemo = mutation({
   args: { role: v.optional(v.string()), ...selector },
