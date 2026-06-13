@@ -24,7 +24,9 @@ type AppState = {
   setOnboardingComplete: (v: boolean) => void;
   signedIn: boolean;
   userEmail: string | null;
-  signIn: (email?: string) => void;
+  // Real auth session token (auth.currentUser resolves identity from it).
+  sessionToken: string | null;
+  signIn: (email?: string, token?: string) => void;
   signOut: () => void;
   mapsProvider: MapsProvider;
   setMapsProvider: (p: MapsProvider) => void;
@@ -57,8 +59,9 @@ export const useAppStore = create<AppState>()(
       setOnboardingComplete: (v) => set({ onboardingComplete: v }),
       signedIn: false,
       userEmail: null,
-      signIn: (email) => set({ signedIn: true, userEmail: email ?? null }),
-      signOut: () => set({ signedIn: false, userEmail: null }),
+      sessionToken: null,
+      signIn: (email, token) => set({ signedIn: true, userEmail: email ?? null, sessionToken: token ?? null }),
+      signOut: () => set({ signedIn: false, userEmail: null, sessionToken: null }),
       mapsProvider: "google",
       setMapsProvider: (p) => set({ mapsProvider: p }),
       locale: "en",
@@ -78,6 +81,7 @@ export const useAppStore = create<AppState>()(
         onboardingComplete: s.onboardingComplete,
         signedIn: s.signedIn,
         userEmail: s.userEmail,
+        sessionToken: s.sessionToken,
         mapsProvider: s.mapsProvider,
         locale: s.locale,
       }),

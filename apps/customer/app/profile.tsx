@@ -2,10 +2,11 @@ import React from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
-import { useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
+import { useMe } from "../lib/session";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
@@ -34,11 +35,23 @@ export default function Profile() {
   const t = useTheme();
   const { t: tr } = useT();
   const router = useRouter();
-  const demo = useQuery(api.users.getDemoCustomer, {});
+  const demo = useMe();
   const mapsProvider = useAppStore((s) => s.mapsProvider);
   const signedIn = useAppStore((s) => s.signedIn);
   const userEmail = useAppStore((s) => s.userEmail);
+  const sessionToken = useAppStore((s) => s.sessionToken);
   const signOut = useAppStore((s) => s.signOut);
+  const serverSignOut = useMutation(api.auth.signOut);
+  const doSignOut = async () => {
+    if (sessionToken) {
+      try {
+        await serverSignOut({ token: sessionToken });
+      } catch {
+        // ignore — clear locally regardless
+      }
+    }
+    signOut();
+  };
   const initials = (demo?.name ?? "T")
     .split(" ")
     .map((w) => w[0])
@@ -81,7 +94,7 @@ export default function Profile() {
               <Body size="bodySm">{tr("signedIn")}</Body>
               <Body weight="700" color={t.colors.text.ink}>{userEmail ?? "Demo traveller"}</Body>
             </View>
-            <Pressable onPress={signOut}>
+            <Pressable onPress={doSignOut}>
               <Body weight="700" color={t.colors.brand.cta}>{tr("signOut")}</Body>
             </Pressable>
           </Card>
@@ -138,7 +151,7 @@ export default function Profile() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center", marginTop: 16 }}>
-          Rebound · App version 0.3.0
+          Rebound · App version 0.18.0
         </Body>
       </ScrollView>
     </View>

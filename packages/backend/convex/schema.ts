@@ -825,6 +825,23 @@ export default defineSchema({
   // Ops
   // -------------------------------------------------------------------------
 
+  /**
+   * Auth sessions (Phase 0/2 groundfloor). A sign-in (email passwordless, one-tap
+   * demo, or OAuth once keys exist) issues a bearer `token` mapped to a user; the
+   * apps store it and resolve the current user via `auth.currentUser`. This is the
+   * upgrade path from demo-mode actors to full Convex Auth — same client UX.
+   */
+  sessions: defineTable({
+    tenantId: v.id("tenants"),
+    userId: v.id("users"),
+    token: v.string(),
+    method: v.string(), // "email" | "demo" | "google" | "apple" | "facebook"
+    createdAt: v.number(),
+    expiresAt: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_user", ["userId"]),
+
   /** Liveness probe + a target for the smoke test. */
   healthcheck: defineTable({
     ok: v.boolean(),

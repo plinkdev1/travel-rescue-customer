@@ -1,20 +1,63 @@
 /**
  * Auth surface (Phase 0/2 groundfloor, white-label). The apps render the sign-in
- * screen from this: one-tap demo + email always work with no keys; the OAuth
- * buttons (Google/Apple/Facebook) are **active only when the tenant has
+ * screen from `providers`: one-tap demo + email always work with no keys; the
+ * OAuth buttons (Google/Apple/Facebook) are **active only when the tenant has
  * configured that provider's keys in Admin → Integrations** (`auth_<provider>`).
  * No secrets are returned — only whether each provider is ready.
  *
- * Real session issuance (Convex Auth: Password + OAuth + a one-tap demo
- * provider) drops in here once keys exist; the client UX below is already shaped
- * for it.
+ * Sign-in issues a real bearer **session** (`sessions` table) mapped to a user;
+ * the apps store the token and resolve identity via `currentUser`. This is the
+ * upgrade path from demo-mode actors to full Convex Auth (Password + OAuth + a
+ * one-tap demo provider) — the same client UX, real sessions underneath. OAuth
+ * sign-in lands here once keys exist; email + demo work today, keyless.
  */
-import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
 
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
+
+function publicUser(u: Doc<"users">) {
+  return {
+    _id: u._id,
+    name: u.name ?? "Traveller",
+    email: u.email ?? null,
+    locale: u.locale,
+    walletCreditMinor: u.walletCreditMinor,
+    referralCode: u.referralCode,
+    roles: u.roles,
+    isDemo: u.isDemo ?? false,
+    providerProfile: u.providerProfile ?? null,
+  };
+}
+
+function newToken(): string {
+  const rnd = () => Math.random().toString(36).slice(2);
+  return `sess_${Date.now().toString(36)}_${rnd()}${rnd()}`;
+}
+
+async function issueSession(
+  ctx: { db: any },
+  user: Doc<"users">,
+  method: string,
+): Promise<{ token: string; user: ReturnType<typeof publicUser> }> {
+  const now = Date.now();
+  const token = newToken();
+  await ctx.db.insert("sessions", {
+    tenantId: user.tenantId,
+    userId: user._id,
+    token,
+    method,
+    createdAt: now,
+    expiresAt: now + SESSION_TTL_MS,
+  });
+  return { token, user: publicUser(user) };
+}
+
 export const providers = query({
-  args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
+  args: { ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
     const integrations = await ctx.db
@@ -35,5 +78,86 @@ export const providers = query({
         { id: "facebook", label: "Facebook", configured: isReady("auth_facebook") },
       ],
     };
+  },
+});
+
+/** The user behind a session token, or null if missing/expired (apps' "me"). */
+export const currentUser = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_token", (q) => q.eq("token", token))
+      .unique();
+    if (!session || session.expiresAt < Date.now()) return null;
+    const user = await ctx.db.get(session.userId);
+    if (!user) return null;
+    return { ...publicUser(user), sessionMethod: session.method };
+  },
+});
+
+/** Passwordless email sign-in — finds or creates a customer, issues a session. */
+export const signInWithEmail = mutation({
+  args: { email: v.string(), name: v.optional(v.string()), ...selector },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const email = args.email.trim().toLowerCase();
+    if (!email.includes("@")) throw new ConvexError({ code: "INVALID_EMAIL" });
+
+    let user = await ctx.db
+      .query("users")
+      .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
+      .unique();
+
+    if (!user) {
+      const id = await ctx.db.insert("users", {
+        tenantId: t._id,
+        roles: ["customer"],
+        name: args.name ?? email.split("@")[0],
+        email,
+        emailVerified: false,
+        phoneVerified: false,
+        authProviders: ["email"],
+        locale: t.defaultLocale,
+        marketingOptIn: false,
+        referralCode: `R-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+        walletCreditMinor: 0,
+        pushTokens: [],
+        createdAt: Date.now(),
+      });
+      user = (await ctx.db.get(id))!;
+    }
+    return issueSession(ctx, user, "email");
+  },
+});
+
+/** One-tap demo sign-in — resolves the seeded demo user for a role, issues a session. */
+export const signInDemo = mutation({
+  args: { role: v.optional(v.string()), ...selector },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const role = args.role ?? "customer";
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
+      .collect();
+    const user =
+      users.find((u) => u.isDemo && u.roles.includes(role as any)) ??
+      users.find((u) => u.roles.includes(role as any));
+    if (!user) throw new ConvexError({ code: "NO_DEMO_USER", role });
+    return issueSession(ctx, user, "demo");
+  },
+});
+
+/** Invalidate a session (sign out). */
+export const signOut = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_token", (q) => q.eq("token", token))
+      .unique();
+    if (session) await ctx.db.delete(session._id);
+    return { ok: true };
   },
 });

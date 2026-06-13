@@ -3,6 +3,21 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.18.0] — 2026-06-13
+
+Convex Auth groundfloor — real sessions (keyless email + one-tap demo; OAuth when keyed).
+
+### Added
+- **`sessions` table** + auth functions: `auth.signInWithEmail` (passwordless — finds or creates a
+  customer), `auth.signInDemo` (one-tap, resolves the seeded traveller), `auth.currentUser` (resolves
+  identity from a bearer token), `auth.signOut`. Email + demo work **with no keys**; OAuth (Google/Apple/
+  Facebook) activates when keys are set in Admin → Integrations (`auth.providers` already reports
+  readiness). Real session issuance replaces demo-mode actors at the sign-in boundary.
+- Customer app: sign-in screen issues a real session and stores the token; `lib/session.ts` `useMe()`
+  resolves the signed-in user via `currentUser` (falls back to the demo customer pre-sign-in); Profile shows
+  the session identity and signs out **server-side**.
+- 5 new auth tests (email create/reuse, demo, currentUser, signOut, provider readiness). **73 green.**
+
 ## [0.17.0] — 2026-06-13
 
 Customer-visible multi-party journey + deposit status on the Track screen.

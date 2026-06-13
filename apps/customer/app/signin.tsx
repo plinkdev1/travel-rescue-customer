@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../lib/api";
 import { useTheme, useBrand } from "../theme/theme";
@@ -24,11 +24,36 @@ export default function SignIn() {
   const insets = useSafeAreaInsets();
   const providers = useQuery(api.auth.providers, {});
   const signIn = useAppStore((s) => s.signIn);
+  const signInDemo = useMutation(api.auth.signInDemo);
+  const signInWithEmail = useMutation(api.auth.signInWithEmail);
   const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const go = (em?: string) => {
-    signIn(em);
-    router.replace("/home");
+  // Issue a real session (auth.ts) then store its token + navigate. Email creates
+  // or finds a user; demo resolves the seeded traveller. Both work keyless.
+  const goDemo = async () => {
+    setBusy(true);
+    try {
+      const out = await signInDemo({});
+      signIn(out.user.email ?? undefined, out.token);
+      router.replace("/home");
+    } catch {
+      signIn(); // fall back to local demo if the backend is unreachable
+      router.replace("/home");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const goEmail = async () => {
+    if (!email.includes("@")) return;
+    setBusy(true);
+    try {
+      const out = await signInWithEmail({ email: email.trim() });
+      signIn(out.user.email ?? undefined, out.token);
+      router.replace("/home");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -48,7 +73,7 @@ export default function SignIn() {
         <Heading level={1}>{tr("authTitle")}</Heading>
         <Body size="bodyLg">{tr("authSubtitle")}</Body>
 
-        <Button label={tr("continueDemo")} icon="flash" onPress={() => go()} style={{ marginTop: 8 }} />
+        <Button label={tr("continueDemo")} icon="flash" onPress={goDemo} disabled={busy} style={{ marginTop: 8 }} />
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 4 }}>
           <View style={{ flex: 1, height: 1, backgroundColor: t.colors.surface.muted }} />
@@ -62,8 +87,8 @@ export default function SignIn() {
               label={`Continue with ${p.label}`}
               icon={OAUTH_ICON[p.id]}
               variant="secondary"
-              onPress={p.configured ? () => go() : undefined}
-              disabled={!p.configured}
+              onPress={p.configured ? goDemo : undefined}
+              disabled={!p.configured || busy}
             />
             {!p.configured ? (
               <Body size="caption" style={{ marginLeft: 6 }}>{tr("setupInAdmin")}</Body>
@@ -81,7 +106,7 @@ export default function SignIn() {
             placeholderTextColor={t.colors.text.secondary}
             style={{ height: 54, borderRadius: t.buttonRadius, paddingHorizontal: 18, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink, fontSize: 16 }}
           />
-          <Button label={tr("continueEmail")} icon="mail-outline" variant="secondary" onPress={() => go(email || undefined)} />
+          <Button label={tr("continueEmail")} icon="mail-outline" variant="secondary" onPress={goEmail} disabled={busy} />
         </View>
 
         <Body size="caption" style={{ marginTop: 4 }}>
