@@ -132,6 +132,49 @@ export const broadcastLocation = mutation({
   },
 });
 
+const capability = v.union(
+  v.literal("handover"),
+  v.literal("intake"),
+  v.literal("delivery"),
+  v.literal("pickup"),
+  v.literal("storage"),
+);
+
+/** The signed-in provider's profile (type + capabilities + rating + status) — E10. */
+export const myProfile = query({
+  args: { agentId: v.id("users") },
+  handler: async (ctx, { agentId }) => {
+    const u = await ctx.db.get(agentId);
+    return { name: u?.name ?? "Provider", providerProfile: u?.providerProfile ?? null };
+  },
+});
+
+/** Provider chooses fixed-spot vs flexible-agent + which capabilities (fees they earn). */
+export const updateProfile = mutation({
+  args: {
+    actorAgentId: v.id("users"),
+    type: v.optional(v.union(v.literal("spot"), v.literal("agent"))),
+    capabilities: v.array(capability),
+  },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorAgentId, PERMISSIONS.ORDERS_FULFIL);
+    const pp = actor.providerProfile;
+    await ctx.db.patch(actor._id, {
+      providerProfile: {
+        type: args.type ?? pp?.type ?? "agent",
+        capabilities: args.capabilities,
+        serviceTypes: pp?.serviceTypes,
+        vehicle: pp?.vehicle,
+        payoutAccountId: pp?.payoutAccountId,
+        ratingAvg: pp?.ratingAvg ?? 5,
+        ratingCount: pp?.ratingCount ?? 0,
+        status: pp?.status ?? "active",
+      },
+    });
+    return { ok: true };
+  },
+});
+
 export const earnings = query({
   args: { agentId: v.id("users") },
   handler: async (ctx, { agentId }) => {

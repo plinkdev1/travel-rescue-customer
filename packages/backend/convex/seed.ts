@@ -288,6 +288,13 @@ export const run = internalMutation({
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-SERVICER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "servicer", capabilities: [], serviceTypes: ["laundry", "repair", "recycle"], ratingAvg: 4.8, ratingCount: 96, status: "active" },
     });
+    // Partner provider profiles: a flexible agent + a fixed spot owner (E10).
+    await ctx.db.patch(agentId, {
+      providerProfile: { type: "agent", capabilities: ["handover", "intake", "delivery", "storage"], vehicle: "scooter", ratingAvg: 4.8, ratingCount: 341, status: "active" },
+    });
+    await ctx.db.patch(spotOwnerId, {
+      providerProfile: { type: "spot", capabilities: ["handover", "intake", "storage"], ratingAvg: 4.9, ratingCount: 1280, status: "active" },
+    });
 
     const addressId = await ctx.db.insert("addresses", {
       userId: customerId,

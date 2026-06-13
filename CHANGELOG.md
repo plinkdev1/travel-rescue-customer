@@ -3,6 +3,21 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.9.0] — 2026-06-13
+
+Partner provider-types backend (E10).
+
+### Added
+- **`partner.myProfile` / `partner.updateProfile`** — a provider chooses **fixed spot vs flexible
+  agent** and toggles **capabilities** (handover / intake / delivery / pickup / storage); each
+  capability gates the fees they can earn. Seed: provider profiles on the demo agent + spot owner.
+
+### Ecosystem
+- **`travel-rescue-partner` v0.2.0** — Profile & settings screen for provider type + capabilities.
+
+### Verification
+- **54 unit tests** green; typecheck clean.
+
 ## [0.8.0] — 2026-06-13
 
 Interactive checkout (white-label, key-agnostic) + a run-the-whole-system guide.
