@@ -21,13 +21,12 @@ of truth for spec + design parity is `demodocs/` (PRD + Bounce reference screens
 ## Stack
 
 - **Backend/DB:** Convex (schema, queries/mutations/actions, real-time subs, scheduling, file storage, Convex Auth).
-- **Mobile:** React Native + Expo + Expo Router (web export enabled for the shareable demo).
+- **Mobile:** React Native + Expo + Expo Router (web export for the shareable demo).
 - **Web (admin repo):** Next.js App Router + Tailwind + shadcn/ui.
-- **Payments:** Stripe (+Connect) primary, PayPal alt — test mode for the PoC.
-- **Maps:** Google Maps + Places. **Notifications:** Expo Push + Resend + in-app centre.
+- **Payments:** **Lemon Squeezy = principal + Merchant of Record**; Stripe & PayPal optional. Test mode for the PoC.
+- **Maps:** Google Maps + Places (+ Waze deep-link option). **Notifications:** Expo Push + Resend + in-app centre.
 - **i18n:** i18next, EN canonical. **Local UI state:** Zustand (Convex is server-state source of truth).
-- Monorepo tooling **inside this repo only**: pnpm workspaces + Turborepo. The three
-  GitHub repos stay separate — this is not a single monorepo.
+- Monorepo tooling **inside this repo only**: pnpm + Turborepo. The three GitHub repos stay separate.
 
 ## Layout
 
@@ -53,38 +52,48 @@ pnpm --filter @rebound/backend seed        # convex run seed:run  (requires a ru
 
 ### Convex egress (important)
 
-This cloud environment's network policy is **Trusted** by default, which does
-**not** allow `*.convex.dev` / `*.convex.cloud`, so `convex dev`/`codegen` cannot
-run here yet. To unblock a live backend, edit the environment's **Network access**
-→ **Custom** (keep defaults) and add `*.convex.dev` and `*.convex.cloud` (later
-also `api.stripe.com`, `js.stripe.com`, `api.resend.com`, `*.expo.dev`), or set **Full**.
+The cloud environment's network policy must allow `*.convex.dev` + `*.convex.cloud`
+(Network access → **Custom**, keep defaults; or **Full**). A policy change applies
+on the **next session reload**, not the running container. Later phases also need
+`api.stripe.com`, `js.stripe.com`, `api.lemonsqueezy.com`, `api.resend.com`, `*.expo.dev`.
 
 While egress is blocked we develop offline:
 - `convex/_generated/*` is a **hand-authored shim** mirroring Convex's output so the
   code typechecks and runs under `convex-test`. **Do not put logic in `_generated/`.**
-  `npx convex dev` overwrites it verbatim once egress is allowed. When you add a new
-  Convex function module while the shim is in use, add it to `_generated/api.d.ts`.
-- Verification is real via `convex-test` (in-memory backend) — always keep `test` + `typecheck` green.
+  `npx convex dev` overwrites it once egress is allowed. Add each new Convex function
+  module to `_generated/api.d.ts` while the shim is in use.
+- Verification is real via `convex-test`; always keep `test` + `typecheck` green.
 
 ## Conventions
 
 - **Money:** integer **minor units** in `*Minor` fields + explicit `currency`. Never floats. Use `convex/lib/money.ts`.
-- **Geo:** `{ lat, lng }` + a `geohash` string for nearby queries.
+- **Geo:** `{ lat, lng }` + `geohash`; regions may carry a polygonal `geofence`. Use `convex/lib/geo.ts`.
 - **Time:** epoch ms (`number`).
-- **Convex:** add an index for every `withIndex` lookup; validate args with `v`; check roles server-side (least privilege).
-- **Reservation status:** `convex/lib/reservationStateMachine.ts` is the *single source of truth* for transitions. Every status change must `assertTransition(from, to)` and append a `timeline` entry.
+- **Convex:** index every `withIndex` lookup; validate args with `v`; check permissions server-side.
+- **Reservation status:** `convex/lib/reservationStateMachine.ts` is the *single source of truth* for transitions. Every status change must `assertTransition` + append a `timeline` entry.
 - **Pricing:** all quotes go through `convex/lib/pricing.ts` (pure, tested).
-- **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No Bounce logo/photography/trademarked copy — mirror interaction/layout/feel only.
-- **Secrets:** test keys only, never in client code; document in `.env.example`.
+- **Payments:** `convex/lib/payments.ts` — **exactly one active provider per tenant** (`assertSinglePaymentProvider`); Lemon Squeezy is MoR. Provider selection is a radio in Admin, never additive. Adapters sit behind one interface.
+- **RBAC:** `convex/lib/rbac.ts` — system roles + `can`/`requirePermission`. Guard every privileged mutation server-side; tenants may add custom roles (`roles` table).
+- **Integrations / keys:** all third-party keys live in the `integrations` table (Admin tab), encrypted, read server-side only. **Never hard-code keys**; document placeholders in `.env.example`.
+- **White-label:** `tenants.theme` (colours/type/buttonStyle/logos) overrides `@rebound/ui` token defaults at runtime — apps read theme from the backend, never hard-code brand.
+- **Maps/Waze:** user setting → directions deep-link target.
+- **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No Bounce logo/photography/trademarked copy — mirror feel only.
 
-## Git workflow
+## Git workflow (current: yolo while building)
 
-- Develop on the assigned feature branch (currently `claude/laughing-bell-ll6irr`); task branches use `feature/*` or `fix/*`.
-- **Never commit directly to `main`.** Open a PR per phase; **the human reviews the diff and merges.**
-- Small, descriptive checkpoint commits.
+- Develop on the assigned feature branch (`claude/laughing-bell-ll6irr`); push there, **and** fast-forward `main` and push it too (the reviewer authorised direct-to-main during the build).
+- Small, descriptive checkpoint commits; **every push bumps the version** (semver) and produces a delivered ZIP (`scripts/make-release.sh`).
+- Commit message footer: the session link.
+
+## Release & presentation (E9)
+
+- Version lives in root `package.json`; keep `CHANGELOG.md` current; tag `vX.Y.Z`.
+- `pnpm release` → `releases/rebound-customer-vX.Y.Z.zip` (delivered to reviewer, git-ignored).
+- Capture UI screenshots once UI exists; keep the showcase README current and cohesive across all three repos.
 
 ## Must not change without explicit approval
 
 - The domain schema's money/status semantics and the **reservation state machine transitions**.
 - The **multi-repo + customer-owns-Convex** topology and the `@rebound/api` contract boundary.
-- No-Bounce-IP rule; test-keys-only / no-secrets-in-client rule.
+- The **single-active-payment-provider** rule (no dual providers → no duplicate payouts).
+- No-Bounce-IP rule; keys-in-`integrations`-not-code / test-keys-only rule.

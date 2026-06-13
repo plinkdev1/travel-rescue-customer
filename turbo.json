@@ -10,6 +10,7 @@
       "outputs": ["dist/**", ".next/**", "web-build/**"]
     },
     "lint": {},
+    "test": {},
     "typecheck": {
       "dependsOn": ["^build"]
     }

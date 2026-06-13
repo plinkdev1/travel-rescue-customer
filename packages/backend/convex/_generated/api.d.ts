@@ -6,9 +6,11 @@
  */
 import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
 import type * as healthcheck from "../healthcheck.js";
+import type * as seed from "../seed.js";
 
 declare const fullApi: ApiFromModules<{
   healthcheck: typeof healthcheck;
+  seed: typeof seed;
 }>;
 export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
 export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;

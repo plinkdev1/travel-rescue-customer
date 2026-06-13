@@ -8,3 +8,7 @@ dist/
 !.env.example
 *.log
 .DS_Store
+web-build/
+
+# Versioned release ZIPs are delivered to the reviewer, not committed.
+/releases/
