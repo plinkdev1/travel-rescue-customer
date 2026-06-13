@@ -123,6 +123,8 @@ const appSurface = v.union(
   v.literal("customer"),
   v.literal("partner"),
   v.literal("admin"),
+  v.literal("servicer"),
+  v.literal("driver"),
 );
 
 export default defineSchema({
@@ -631,6 +633,7 @@ export default defineSchema({
     physicalKitId: v.id("physicalKits"),
     servicePartnerId: v.optional(v.id("servicePartners")),
     servicerUserId: v.optional(v.id("users")), // servicer provider (E10)
+    reservationId: v.optional(v.id("reservations")), // origin order (for fee basis)
     type: v.union(
       v.literal("laundry"),
       v.literal("repair"),

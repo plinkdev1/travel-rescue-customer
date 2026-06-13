@@ -44,8 +44,18 @@ export const send = mutation({
   handler: async (ctx, args) => {
     const reservation = await ctx.db.get(args.reservationId);
     if (!reservation) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
-    const allowed = args.actorUserId === reservation.userId || args.actorUserId === reservation.agentId;
-    if (!allowed) throw new ConvexError({ code: "FORBIDDEN", reason: "not a chat participant" });
+    // Any party to the order may chat (customer, agent, handler, returner, drivers).
+    const participants = [
+      reservation.userId,
+      reservation.agentId,
+      reservation.handlerUserId,
+      reservation.returnerUserId,
+      reservation.deliveryDriverId,
+      reservation.returnDriverId,
+    ].filter(Boolean);
+    if (!participants.includes(args.actorUserId)) {
+      throw new ConvexError({ code: "FORBIDDEN", reason: "not a chat participant" });
+    }
 
     let thread = await threadFor(ctx, args.reservationId);
     if (!thread) {

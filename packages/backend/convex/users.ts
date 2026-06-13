@@ -19,6 +19,7 @@ function publicUser(u: {
   marketingOptIn: boolean;
   roles: string[];
   isDemo?: boolean;
+  providerProfile?: unknown;
 }) {
   return {
     _id: u._id,
@@ -30,6 +31,7 @@ function publicUser(u: {
     marketingOptIn: u.marketingOptIn,
     roles: u.roles,
     isDemo: u.isDemo ?? false,
+    providerProfile: u.providerProfile ?? null,
   };
 }
 
@@ -62,3 +64,20 @@ export const getDemoAgent = query({
     return demo ? publicUser(demo) : null;
   },
 });
+
+const demoByRole = (role: string) =>
+  query({
+    args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
+    handler: async (ctx, args) => {
+      const t = await resolveTenant(ctx, args);
+      const users = await ctx.db
+        .query("users")
+        .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
+        .collect();
+      const demo = users.find((u) => u.isDemo && u.roles.includes(role as any)) ?? users.find((u) => u.roles.includes(role as any));
+      return demo ? publicUser(demo) : null;
+    },
+  });
+
+export const getDemoDriver = demoByRole("driver");
+export const getDemoServicer = demoByRole("servicer");

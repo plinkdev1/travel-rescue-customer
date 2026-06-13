@@ -12,6 +12,8 @@ const appValidator = v.union(
   v.literal("customer"),
   v.literal("partner"),
   v.literal("admin"),
+  v.literal("servicer"),
+  v.literal("driver"),
 );
 
 const selector = {

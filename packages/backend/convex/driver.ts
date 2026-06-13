@@ -1,0 +1,138 @@
+/**
+ * Driver (ride-hailing-style deliverer) API — Phase 11. Drivers see available
+ * delivery / return-pickup legs, accept one, advance the reservation through the
+ * state machine, broadcast live location, and earn per leg. RBAC-guarded
+ * (DELIVERY_FULFIL). Location broadcast + chat reuse partner/chat modules.
+ */
+import { ConvexError, v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { resolveTenant } from "./lib/tenant";
+import { requireActor } from "./lib/adminAuth";
+import { PERMISSIONS } from "./lib/rbac";
+import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
+import { computePayouts, applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
+
+const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
+const LEG_STATES: ReservationStatus[] = ["confirmed", "dispatched", "picked_up", "active", "return_initiated"];
+
+function legType(status: string): "delivery" | "pickup" {
+  return status === "active" || status === "return_initiated" ? "pickup" : "delivery";
+}
+
+async function legView(ctx: any, r: any, driverId?: Id<"users">) {
+  const tier = await ctx.db.get(r.tierId);
+  const customer = await ctx.db.get(r.userId);
+  const address = r.deliveryAddressId ? await ctx.db.get(r.deliveryAddressId) : null;
+  const region = await ctx.db.get(r.serviceRegionId);
+  const lt = legType(r.status);
+  const tenant = await ctx.db.get(r.tenantId);
+  const cfg = tenant?.feeConfig ?? DEFAULT_FEE_CONFIG;
+  return {
+    _id: r._id,
+    status: r.status,
+    legType: lt,
+    tierName: tier?.name ?? "Rescue kit",
+    customerName: customer?.name ?? "Traveller",
+    addressFormatted: address?.formatted ?? region?.name ?? null,
+    destination: address?.geo ?? region?.centerGeo ?? null,
+    currency: r.currency,
+    earningsMinor: applyRule(lt === "delivery" ? cfg.deliveryFee : cfg.pickupFee, r.rentalMinor),
+    assignedToMe: driverId ? (lt === "delivery" ? r.deliveryDriverId : r.returnDriverId) === driverId : false,
+  };
+}
+
+export const legQueue = query({
+  args: { driverId: v.optional(v.id("users")), ...selector },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const rows = (await ctx.db.query("reservations").collect()).filter(
+      (r) => r.tenantId === t._id && r.fulfillmentMode === "delivery" && LEG_STATES.includes(r.status as ReservationStatus),
+    );
+    rows.sort((a, b) => a.startAt - b.startAt);
+    return Promise.all(rows.map((r) => legView(ctx, r, args.driverId)));
+  },
+});
+
+export const getLeg = query({
+  args: { reservationId: v.id("reservations") },
+  handler: async (ctx, { reservationId }) => {
+    const r = await ctx.db.get(reservationId);
+    if (!r) throw new ConvexError({ code: "LEG_NOT_FOUND" });
+    const view = await legView(ctx, r);
+    const loc = await ctx.db
+      .query("agentLocations")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .unique();
+    return { ...view, agentLocation: loc ? { geo: loc.geo, heading: loc.heading ?? null } : null, qrCode: r.qrCode ?? null };
+  },
+});
+
+export const acceptLeg = mutation({
+  args: { actorDriverId: v.id("users"), reservationId: v.id("reservations") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorDriverId, PERMISSIONS.DELIVERY_FULFIL);
+    const r = await ctx.db.get(args.reservationId);
+    if (!r) throw new ConvexError({ code: "LEG_NOT_FOUND" });
+    const lt = legType(r.status);
+    const patch: Record<string, unknown> = lt === "delivery" ? { deliveryDriverId: actor._id } : { returnDriverId: actor._id };
+    if (lt === "delivery" && r.status === "confirmed") {
+      patch.status = assertTransition(r.status as ReservationStatus, "dispatched");
+      patch.timeline = [...r.timeline, { status: "dispatched", at: Date.now(), byUserId: actor._id, note: "Driver accepted delivery" }];
+    }
+    await ctx.db.patch(r._id, patch);
+    return { ok: true, legType: lt };
+  },
+});
+
+export const completeLeg = mutation({
+  args: { actorDriverId: v.id("users"), reservationId: v.id("reservations") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorDriverId, PERMISSIONS.DELIVERY_FULFIL);
+    const r = await ctx.db.get(args.reservationId);
+    if (!r) throw new ConvexError({ code: "LEG_NOT_FOUND" });
+    const lt = legType(r.status);
+    const to = lt === "delivery" ? "active" : "return_initiated";
+    const next = assertTransition(r.status as ReservationStatus, to);
+    await ctx.db.patch(r._id, {
+      status: next,
+      timeline: [...r.timeline, { status: next, at: Date.now(), byUserId: actor._id, note: lt === "delivery" ? "Delivered to customer" : "Return collected" }],
+    });
+    const tenant = await ctx.db.get(r.tenantId);
+    const bd = computePayouts({
+      rentalMinor: r.rentalMinor,
+      currency: r.currency,
+      config: tenant?.feeConfig,
+      parties: lt === "delivery" ? { delivery: true } : { pickup: true },
+    });
+    const line = bd.lines[0];
+    if (line) {
+      await ctx.db.insert("payouts", {
+        tenantId: r.tenantId,
+        reservationId: r._id,
+        payeeUserId: actor._id,
+        payeeRole: line.role,
+        amountMinor: line.amountMinor,
+        currency: r.currency,
+        status: "paid",
+        createdAt: Date.now(),
+      });
+    }
+    return { ok: true, status: next, legType: lt };
+  },
+});
+
+export const earnings = query({
+  args: { driverId: v.id("users") },
+  handler: async (ctx, { driverId }) => {
+    const rows = await ctx.db.query("payouts").withIndex("by_payee", (q) => q.eq("payeeUserId", driverId)).collect();
+    const byCurrency: Record<string, number> = {};
+    let legs = 0;
+    for (const p of rows) {
+      if (p.payeeRole !== "delivery" && p.payeeRole !== "pickup") continue;
+      byCurrency[p.currency] = (byCurrency[p.currency] ?? 0) + p.amountMinor;
+      legs += 1;
+    }
+    return { legsPaid: legs, byCurrency: Object.entries(byCurrency).map(([currency, amountMinor]) => ({ currency, amountMinor })) };
+  },
+});

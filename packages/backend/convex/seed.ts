@@ -493,11 +493,11 @@ export const run = internalMutation({
       return resId;
     };
 
-    // 1) Confirmed spot pickup, Lisbon, Tier 2, upcoming.
+    // 1) Confirmed delivery, Lisbon, Tier 2, upcoming — an open leg for a driver.
     await mkReservation({
-      tierIdx: 1, regionId: lisbonId, mode: "spot_pickup", status: "confirmed",
+      tierIdx: 1, regionId: lisbonId, mode: "delivery", status: "confirmed",
       startAt: t + DAY, endAt: t + 3 * DAY, currency: "EUR",
-      spotId: lisbonSpots[0], kitId: kitByTierLisbon[1][0], qr: "RES-LIS-CONF",
+      deliveryAddressId: addressId, kitId: kitByTierLisbon[1][0], qr: "RES-LIS-CONF",
       discountPct: 10, timeline: ["pending_payment", "confirmed"],
     });
 
@@ -510,7 +510,7 @@ export const run = internalMutation({
     });
 
     // 3) Returned, London, Tier 1, recent (deposit released).
-    await mkReservation({
+    const returnedRes = await mkReservation({
       tierIdx: 0, regionId: londonId, mode: "spot_pickup", status: "returned",
       startAt: t - 5 * DAY, endAt: t - 2 * DAY, currency: "GBP",
       spotId: londonSpots[0], kitId: kitByTierLondon[0][0], qr: "RES-LDN-RTN",
@@ -588,6 +588,16 @@ export const run = internalMutation({
 
     // Driver + servicer reviews (rated separately from spots/agents — E12).
     await ctx.db.insert("reviews", { tenantId, reservationId: activeRes, userId: customerId, subjectType: "driver", subjectId: driverId, stars: 5, text: "Super fast delivery, lovely agent.", photos: [], createdAt: t - 300_000 });
+
+    // A returned kit awaiting servicing — powers the Servicer app queue.
+    await ctx.db.insert("serviceJobs", {
+      physicalKitId: kitByTierLondon[0][0],
+      reservationId: returnedRes,
+      type: "laundry",
+      status: "requested",
+      costMinor: 1200,
+      createdAt: t - 2 * DAY,
+    });
 
     // --- Reviews ----------------------------------------------------------
     await ctx.db.insert("reviews", { tenantId, reservationId: completedRes, userId: customerId, subjectType: "experience", subjectId: completedRes, stars: 5, text: "Saved my trip after my bag was stolen. Kit was ready in minutes.", photos: [], createdAt: t - 6 * DAY });
@@ -673,6 +683,43 @@ export const run = internalMutation({
         { target: "queue", title: "Your queue", body: "New and active jobs appear here, nearest first.", placement: "bottom", order: 0, route: "/queue" },
         { target: "accept", title: "Accept a job", body: "Open a job to see the customer, kit and destination, then accept.", placement: "top", order: 1, route: "/queue" },
         { target: "handover", title: "Hand over & return", body: "Scan the QR to mark pickup, then complete the return to release the deposit.", placement: "top", order: 2, route: "/queue" },
+      ],
+    });
+
+    // --- Servicer + Driver app onboarding + tours -------------------------
+    const mkOnboarding = async (app: "servicer" | "driver", slides: { title: string; body: string }[]) => {
+      for (let i = 0; i < slides.length; i++) {
+        await ctx.db.insert("onboardingSlides", {
+          tenantId, app, order: i, title: slides[i].title, body: slides[i].body,
+          imageUrl: `https://picsum.photos/seed/${app}-onboard${i}/800/600`,
+          ctaLabel: i === slides.length - 1 ? "Start" : undefined, active: true,
+        });
+      }
+    };
+    await mkOnboarding("servicer", [
+      { title: "Welcome to servicing", body: "Inspect returned kits and keep quality high for the next traveller." },
+      { title: "Pass, recycle or return", body: "Launder & re-bag good kits; recycle worn ones or send them back to brands." },
+      { title: "Earn per job", body: "Every completed service job pays your servicer fee automatically." },
+    ]);
+    await mkOnboarding("driver", [
+      { title: "Drive & earn", body: "Collect sealed rescue kits and deliver them to travellers in minutes." },
+      { title: "Navigate your way", body: "Open Google Maps or Waze and broadcast your live location en route." },
+      { title: "Per-leg payouts", body: "Get paid for every delivery and pickup leg you complete." },
+    ]);
+    await ctx.db.insert("tours", {
+      tenantId, app: "servicer", key: "servicer_basics", title: "Servicing basics", description: "From inspection to payout.", repeatable: true, active: true, sortOrder: 0,
+      steps: [
+        { target: "queue", title: "Your queue", body: "Returned kits awaiting servicing appear here.", order: 0, route: "/queue" },
+        { target: "inspect", title: "Inspect", body: "Open a job, check quality and choose an outcome.", order: 1, route: "/queue" },
+        { target: "complete", title: "Complete", body: "Completing the job pays your servicer fee.", order: 2, route: "/queue" },
+      ],
+    });
+    await ctx.db.insert("tours", {
+      tenantId, app: "driver", key: "driver_basics", title: "Driver basics", description: "Accept, deliver, earn.", repeatable: true, active: true, sortOrder: 0,
+      steps: [
+        { target: "queue", title: "Available legs", body: "Delivery and pickup legs near you, nearest first.", order: 0, route: "/queue" },
+        { target: "navigate", title: "Navigate", body: "Open Maps or Waze and broadcast your live location.", order: 1, route: "/queue" },
+        { target: "complete", title: "Complete the leg", body: "Mark delivered/collected to get paid.", order: 2, route: "/queue" },
       ],
     });
 
