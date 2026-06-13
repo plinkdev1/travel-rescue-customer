@@ -32,6 +32,12 @@ acceptance.
   *Done when:* Admin enables a new country + draws a region polygon; the customer app surfaces it.
 - **E9 · Release & presentation workflow** 🌐 — every push is versioned (semver); a **versioned ZIP** is produced + delivered; **UI screenshots** captured once UI exists; **showcase-grade READMEs** kept current across all three repos.
   *Done when:* each tagged version has a ZIP + screenshots + an updated README.
+- **E10 · Provider taxonomy & multi-party fulfilment** 🌐 — provider types (**spot / agent / driver / servicer**) with capabilities chosen at signup; the **handler ≠ returner** model (collect in city A, return in city B); driver delivery/pickup legs; servicer **quality gate** (laundered→circulation / recycle / dispose / return-to-brand). See `docs/ECOSYSTEM-FLOWS.md`.
+  *Done when:* a kit is handed over by one party, returned to another in a different region, serviced with an outcome, and every party is recorded. **(backend ✅; provider apps in progress)**
+- **E11 · Fee / payout engine + Admin config** 🌐 — pure `lib/fees.ts` splits the rental across handler/returner/delivery/pickup/storage/servicer/platform/brand; every rate is tenant-editable in **Admin → Fees & payouts** (bps or flat); a `payouts` ledger records who earns what.
+  *Done when:* changing a rate in Admin changes the computed payouts; the ledger shows per-role payouts. **✅**
+- **E12 · Ratings & provider choice** 🟣 — the customer **chooses** collect/return/delivery point (ranked by distance/rating/availability); spots, **drivers** and **servicers** are rated on **separate** dimensions.
+  *Done when:* a customer picks a handover spot + a delivery driver, and rates the driver independently of the spot. **(schema ✅; customer UI pending)**
 
 ---
 
@@ -91,6 +97,36 @@ acceptance.
   *Done when:* all §15 acceptance criteria pass for all surfaces.
 
 ---
+
+## Phase 7 — Multi-party economy (E10/E11) 🌐 — backend ✅
+
+- ✅ Schema: provider profiles, reservation parties (handler/returner/return-region/drivers), `payouts`, service-job outcomes, driver/servicer roles + reviews.
+- ✅ `lib/fees.ts` payout engine (tested) + seed economics (handler Lisbon → returner London → serviced; payouts).
+- ✅ Admin **Fees & payouts** (editable rates + ledger) + **Providers** directory.
+- ⏳ Auto-generate payouts on reservation completion + settlement statuses; servicer/driver assignment flows.
+
+## Phase 8 — Customer choice & ratings (E12) 🟣
+
+- ⏳ Customer chooses handover spot / return point / delivery driver (ranked lists); separate rating flows for spot vs driver vs servicer; "where to return (home city)" picker in the funnel.
+
+## Phase 9 — Partner provider-types 🟠
+
+- ⏳ Signup chooses **spot vs agent** + capabilities (handover/intake/storage/delivery); per-capability earnings; storage/inventory + intake (returner) flow + QR return → triggers servicing.
+
+## Phase 10 — Servicer app 🟢 *(new repo: `travel-rescue-servicer`)*
+
+- ⏳ Maintenance queue, inspect returned kits, set outcome (launder/recycle/dispose/return-to-brand) + quality pass, servicing earnings. Onboarding + tours + theme. Delivered as a ZIP + repo template.
+
+## Phase 11 — Driver app 🔴 *(new repo: `travel-rescue-driver`)*
+
+- ⏳ Ride-hailing-style: available delivery/pickup legs, accept, navigate (Maps/Waze), live broadcast, proof-of-handover, per-leg earnings. Onboarding + tours + theme. Delivered as a ZIP + repo template.
+
+## Carried over (earlier phases, still pending)
+
+- ⏳ Convex **Auth** (Google/Apple/Facebook/email + one-tap demo) replacing demo-mode actors.
+- ⏳ Real **Lemon Squeezy checkout** (deposit hold/capture/release) replacing the demo reserve.
+- ⏳ Customer **live-tracking screen** (consumes the driver/agent broadcasts + chat) to complete the §13.3 loop visually.
+- ⏳ PT i18n switching; partner tours page; native (react-native-maps) builds.
 
 ## Release & presentation workflow (E9)
 

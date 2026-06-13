@@ -16,9 +16,11 @@ const routes = [
   ["/reservations", "02-reservations", "tbody tr"],
   ["/integrations", "03-integrations", null],
   ["/payments", "04-payments", null],
-  ["/white-label", "05-white-label", null],
-  ["/markets", "06-markets", null],
-  ["/roles", "07-roles", null],
+  ["/fees", "05-fees", null],
+  ["/providers", "06-providers", null],
+  ["/white-label", "07-white-label", null],
+  ["/markets", "08-markets", null],
+  ["/roles", "09-roles", null],
 ];
 
 async function main() {

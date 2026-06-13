@@ -67,7 +67,50 @@ const userRole = v.union(
   v.literal("merchant"),
   v.literal("spot_owner"),
   v.literal("agent"),
+  v.literal("driver"), // ride-hailing-style delivery/pickup of kits (E10)
+  v.literal("servicer"), // laundry / repair / recycle of returned kits (E10)
 );
+
+// Configurable fee rule: basis points of rental, or a fixed minor-unit amount.
+const feeRule = v.object({
+  kind: v.union(v.literal("bps"), v.literal("fixed")),
+  value: v.number(),
+});
+
+// Tenant-editable multi-party payout schedule (Admin "Fees & payouts" tab — E11).
+const feeConfig = v.object({
+  platformCommissionBps: v.number(),
+  handlerFee: feeRule, // dispenses the sealed bag
+  returnerFee: feeRule, // takes in the used bag (different city/partner)
+  deliveryFee: feeRule, // driver delivers to customer
+  pickupFee: feeRule, // driver collects the return
+  storageFeePerDay: feeRule, // partner holding inventory
+  servicerFee: feeRule, // per completed service job
+  brandShareBps: v.number(), // sponsored-item revenue share
+});
+
+// Provider taxonomy (partner / driver / servicer signup — E10). One record per
+// provider; capabilities gate which fees they can earn.
+const providerProfile = v.object({
+  type: v.union(v.literal("spot"), v.literal("agent"), v.literal("driver"), v.literal("servicer")),
+  capabilities: v.array(
+    v.union(
+      v.literal("handover"),
+      v.literal("intake"),
+      v.literal("delivery"),
+      v.literal("pickup"),
+      v.literal("storage"),
+    ),
+  ),
+  serviceTypes: v.optional(
+    v.array(v.union(v.literal("laundry"), v.literal("repair"), v.literal("replace"), v.literal("recycle"))),
+  ),
+  vehicle: v.optional(v.string()),
+  payoutAccountId: v.optional(v.string()),
+  ratingAvg: v.number(),
+  ratingCount: v.number(),
+  status: v.union(v.literal("active"), v.literal("pending"), v.literal("paused")),
+});
 
 // Exactly one is active per tenant (mutual exclusion). Lemon Squeezy = MoR.
 const paymentProvider = v.union(
@@ -139,6 +182,8 @@ export default defineSchema({
     }),
     // ISO country codes this tenant operates in (Admin toggles on/off by demand).
     enabledCountries: v.array(v.string()),
+    // Multi-party payout schedule (E11). Optional for back-compat; engine defaults apply.
+    feeConfig: v.optional(feeConfig),
     status: v.union(v.literal("active"), v.literal("paused")),
   }).index("by_slug", ["slug"]),
 
@@ -148,6 +193,8 @@ export default defineSchema({
     roles: v.array(userRole),
     // Tenant-defined custom role keys (resolved against the `roles` table) — E4.
     customRoleKeys: v.optional(v.array(v.string())),
+    // Provider details when this user is a spot/agent/driver/servicer (E10).
+    providerProfile: v.optional(providerProfile),
     name: v.optional(v.string()),
     email: v.optional(v.string()),
     emailVerified: v.boolean(),
@@ -397,6 +444,16 @@ export default defineSchema({
     paymentIntentId: v.optional(v.string()),
     depositHoldId: v.optional(v.string()),
     agentId: v.optional(v.id("users")),
+    // Multi-party fulfilment (E10): the handler (dispenses the sealed bag) is
+    // typically NOT the returner (takes the used bag back, often another city).
+    returnRegionId: v.optional(v.id("serviceRegions")),
+    handlerUserId: v.optional(v.id("users")),
+    handlerSpotId: v.optional(v.id("spots")),
+    returnerUserId: v.optional(v.id("users")),
+    returnSpotId: v.optional(v.id("spots")),
+    deliveryDriverId: v.optional(v.id("users")),
+    returnDriverId: v.optional(v.id("users")),
+    serviceJobId: v.optional(v.id("serviceJobs")),
     timeline: v.array(
       v.object({
         status: reservationStatusValidator,
@@ -450,6 +507,21 @@ export default defineSchema({
     .index("by_provider_ref", ["providerRef"])
     .index("by_type", ["type"]),
 
+  /** Provider payouts ledger — who earns what per reservation (E11). */
+  payouts: defineTable({
+    tenantId: v.id("tenants"),
+    reservationId: v.id("reservations"),
+    payeeUserId: v.optional(v.id("users")),
+    payeeRole: v.string(), // handler | returner | delivery | pickup | storage | servicer | brand
+    amountMinor: v.number(),
+    currency: v.string(),
+    status: v.union(v.literal("pending"), v.literal("paid"), v.literal("failed")),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_reservation", ["reservationId"])
+    .index("by_payee", ["payeeUserId"]),
+
   // -------------------------------------------------------------------------
   // Social: reviews & favourites
   // -------------------------------------------------------------------------
@@ -462,6 +534,8 @@ export default defineSchema({
       v.literal("spot"),
       v.literal("agent"),
       v.literal("experience"),
+      v.literal("driver"), // deliverers rated separately from spots/agents (E12)
+      v.literal("servicer"),
     ),
     subjectId: v.string(),
     stars: v.number(), // 1..5
@@ -555,19 +629,37 @@ export default defineSchema({
 
   serviceJobs: defineTable({
     physicalKitId: v.id("physicalKits"),
-    servicePartnerId: v.id("servicePartners"),
-    type: v.union(v.literal("laundry"), v.literal("repair"), v.literal("replace")),
+    servicePartnerId: v.optional(v.id("servicePartners")),
+    servicerUserId: v.optional(v.id("users")), // servicer provider (E10)
+    type: v.union(
+      v.literal("laundry"),
+      v.literal("repair"),
+      v.literal("replace"),
+      v.literal("recycle"),
+    ),
     status: v.union(
       v.literal("requested"),
       v.literal("in_progress"),
       v.literal("completed"),
     ),
+    // Quality gate (E10): does the returned kit pass inspection, and what happens to it.
+    qualityPassed: v.optional(v.boolean()),
+    outcome: v.optional(
+      v.union(
+        v.literal("laundered_returned"), // cleaned → back into circulation
+        v.literal("recycled"),
+        v.literal("disposed"),
+        v.literal("returned_to_brand"),
+      ),
+    ),
+    inspectionNotes: v.optional(v.string()),
     costMinor: v.number(),
     createdAt: v.number(),
     completedAt: v.optional(v.number()),
   })
     .index("by_kit", ["physicalKitId"])
     .index("by_partner", ["servicePartnerId"])
+    .index("by_servicer", ["servicerUserId"])
     .index("by_status", ["status"]),
 
   /** Admin actions, money events, status overrides. */

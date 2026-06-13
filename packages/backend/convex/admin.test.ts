@@ -102,4 +102,27 @@ describe("admin API + RBAC", () => {
     expect(detail.payments.some((p) => p.type === "refund")).toBe(true);
     expect(detail.payments.some((p) => p.type === "deposit_release")).toBe(true);
   });
+
+  test("fee config is editable; payouts + providers reflect the multi-party model", async () => {
+    const { t, admin, customer } = await setup();
+    await expect(t.query(api.admin.getFeeConfig, { actorUserId: customer._id })).rejects.toThrow();
+
+    const fc = await t.query(api.admin.getFeeConfig, { actorUserId: admin._id });
+    expect(fc.config.handlerFee.value).toBeGreaterThan(0);
+    await t.mutation(api.admin.setFeeConfig, {
+      actorUserId: admin._id,
+      config: { ...fc.config, handlerFee: { kind: "bps", value: 1800 } },
+    });
+    const fc2 = await t.query(api.admin.getFeeConfig, { actorUserId: admin._id });
+    expect(fc2.config.handlerFee.value).toBe(1800);
+
+    const payouts = await t.query(api.admin.listPayouts, { actorUserId: admin._id });
+    expect(payouts.payouts.length).toBeGreaterThan(0);
+    expect(payouts.totalsByRole.some((x: any) => x.role === "handler")).toBe(true);
+    expect(payouts.totalsByRole.some((x: any) => x.role === "servicer")).toBe(true);
+
+    const providers = await t.query(api.admin.listProviders, { actorUserId: admin._id });
+    expect(providers.some((p: any) => p.type === "driver")).toBe(true);
+    expect(providers.some((p: any) => p.type === "servicer")).toBe(true);
+  });
 });

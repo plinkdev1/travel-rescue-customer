@@ -11,7 +11,7 @@ describe("demo seed", () => {
     const result = await t.mutation(internal.seed.run, {});
 
     expect(result.counts.tiers).toBe(4);
-    expect(result.counts.users).toBe(5);
+    expect(result.counts.users).toBe(7);
     expect(result.counts.reservations).toBe(4);
 
     await t.run(async (ctx) => {

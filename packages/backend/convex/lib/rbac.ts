@@ -24,6 +24,9 @@ export const PERMISSIONS = {
   INTEGRATIONS_MANAGE: "integrations:manage",
   PAYMENTS_CONFIG: "payments:config",
   PAYOUTS_MANAGE: "payouts:manage",
+  FEES_CONFIG: "fees:config",
+  DELIVERY_FULFIL: "delivery:fulfil",
+  SERVICING_MANAGE: "servicing:manage",
   REVIEWS_MODERATE: "reviews:moderate",
   CONTENT_MANAGE: "content:manage",
   TOURS_MANAGE: "tours:manage",
@@ -38,7 +41,7 @@ export const PERMISSIONS = {
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const WILDCARD = "*";
-export type Role = "admin" | "merchant" | "spot_owner" | "agent" | "customer";
+export type Role = "admin" | "merchant" | "spot_owner" | "agent" | "driver" | "servicer" | "customer";
 
 export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof WILDCARD)[]> = {
   admin: [WILDCARD],
@@ -56,6 +59,20 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof
     PERMISSIONS.TRACKING_BROADCAST,
     PERMISSIONS.CHAT_PARTICIPATE,
     PERMISSIONS.INVENTORY_MANAGE,
+  ],
+  // Ride-hailing-style deliverer: delivery + return-pickup legs, live tracking, chat.
+  driver: [
+    PERMISSIONS.DELIVERY_FULFIL,
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.RESERVATIONS_READ,
+    PERMISSIONS.TRACKING_BROADCAST,
+    PERMISSIONS.CHAT_PARTICIPATE,
+  ],
+  // Maintenance provider: inspect / launder / repair / recycle returned kits.
+  servicer: [
+    PERMISSIONS.SERVICING_MANAGE,
+    PERMISSIONS.INVENTORY_MANAGE,
+    PERMISSIONS.RESERVATIONS_READ,
   ],
   customer: [],
 };

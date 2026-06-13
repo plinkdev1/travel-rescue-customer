@@ -3,6 +3,33 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.5.0] — 2026-06-13
+
+Multi-party economy — the real-world flows: **handler ≠ returner**, ride-hailing **drivers**,
+**servicers** with a quality gate, and a configurable **fee/payout** model (epics E10/E11/E12).
+
+### Added
+- **`lib/fees.ts`** — pure, tested payout engine: splits rental across handler / returner /
+  delivery / pickup / storage / servicer, with platform commission + brand share; bps or flat
+  rules; over-allocation guard. 6 new tests.
+- **Schema** (additive): `tenants.feeConfig`; `users.providerProfile` (spot/agent/driver/servicer
+  + capabilities) and `driver`/`servicer` roles; reservation parties (`handlerUserId/SpotId`,
+  `returnerUserId/SpotId`, `returnRegionId`, `deliveryDriverId`, `returnDriverId`, `serviceJobId`);
+  **`payouts`** ledger; `serviceJobs` quality outcome (`laundered_returned`/`recycled`/`disposed`/
+  `returned_to_brand`) + `servicerUserId`; `reviews` driver/servicer subjects.
+- **RBAC** — `driver` + `servicer` system roles; `fees:config`, `delivery:fulfil`, `servicing:manage`.
+- **Admin API** — `getFeeConfig`/`setFeeConfig`, `listPayouts`, `listProviders`.
+- **Seed** — fee schedule, demo driver + servicer, a completed Lisbon→London journey (handler ≠
+  returner) with a service job + split payouts; driver on the active delivery.
+- **`docs/ECOSYSTEM-FLOWS.md`** — critical spec of personas, kit lifecycle, servicing quality gate,
+  money flow, ratings, and the 5-app topology. ROADMAP epics E10–E12 + phases 7–11.
+
+### Verification
+- **51 unit tests** green; `tsc --noEmit` clean. Re-seeded live; Admin **Fees & payouts** + **Providers** verified against it.
+
+### Ecosystem
+- `travel-rescue-admin` **v0.2.0** (Fees & payouts + Providers). Servicer + Driver apps are next (new repos).
+
 ## [0.4.0] — 2026-06-13
 
 Canonical backend grows the platform APIs that power the **Admin** and **Partner** satellites —

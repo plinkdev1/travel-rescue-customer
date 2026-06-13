@@ -13,6 +13,7 @@ import type { Id, TableNames } from "./_generated/dataModel";
 import { encodeGeohash } from "./lib/geo";
 import { computeQuote } from "./lib/pricing";
 import { normalizePaymentConfig } from "./lib/payments";
+import { computePayouts, type FeeConfig } from "./lib/fees";
 import type { ReservationStatus } from "./lib/reservationStateMachine";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -44,6 +45,8 @@ const SEEDED_TABLES: TableNames[] = [
   "subscriptions",
   "discountCodes",
   "referrals",
+  "payouts",
+  "serviceJobs",
 ];
 
 const openHours = (open = "08:00", close = "20:00") => ({
@@ -130,6 +133,18 @@ export const run = internalMutation({
     const t = Date.now();
     await clearAll(ctx);
 
+    // Multi-party payout schedule (E11) — editable in Admin "Fees & payouts".
+    const tenantFeeConfig: FeeConfig = {
+      platformCommissionBps: 2000, // 20%
+      handlerFee: { kind: "bps", value: 1500 }, // 15% to whoever dispenses the sealed bag
+      returnerFee: { kind: "bps", value: 1000 }, // 10% to whoever takes the used bag back
+      deliveryFee: { kind: "fixed", value: 400 }, // per driver delivery leg
+      pickupFee: { kind: "fixed", value: 400 }, // per driver return-pickup leg
+      storageFeePerDay: { kind: "fixed", value: 100 },
+      servicerFee: { kind: "bps", value: 1200 }, // 12% per service job
+      brandShareBps: 500, // 5% sponsored-item share
+    };
+
     // --- Tenant -----------------------------------------------------------
     const tenantId = await ctx.db.insert("tenants", {
       name: "Rebound",
@@ -161,6 +176,7 @@ export const run = internalMutation({
       verticalConfig: { catalogueNoun: "rescue kit", tierNoun: "tier" },
       paymentConfig: normalizePaymentConfig("lemonsqueezy"),
       enabledCountries: ["PT", "GB"],
+      feeConfig: tenantFeeConfig,
       status: "active",
     });
 
@@ -259,6 +275,19 @@ export const run = internalMutation({
     const merchantId = await mkUser(["merchant"], "Demo Merchant", "demo.merchant@rebound.app", "REBOUND-MERCHANT");
     const spotOwnerId = await mkUser(["spot_owner"], "Demo Spot Owner", "demo.spot@rebound.app", "REBOUND-SPOT");
     const agentId = await mkUser(["agent"], "Demo Agent", "demo.agent@rebound.app", "REBOUND-AGENT");
+    // Driver (ride-hailing-style deliverer) + servicer (maintenance) providers — E10.
+    const driverId = await ctx.db.insert("users", {
+      tenantId, roles: ["driver"], name: "Demo Driver", email: "demo.driver@rebound.app",
+      emailVerified: true, phone: "+351000000001", phoneVerified: true, authProviders: ["password"],
+      locale: "en", marketingOptIn: false, referralCode: "REBOUND-DRIVER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
+      providerProfile: { type: "driver", capabilities: ["delivery", "pickup"], vehicle: "e-bike", ratingAvg: 4.9, ratingCount: 212, status: "active" },
+    });
+    const servicerId = await ctx.db.insert("users", {
+      tenantId, roles: ["servicer"], name: "Lumina Laundry & Repair", email: "demo.servicer@rebound.app",
+      emailVerified: true, phone: "+351000000002", phoneVerified: true, authProviders: ["password"],
+      locale: "en", marketingOptIn: false, referralCode: "REBOUND-SERVICER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
+      providerProfile: { type: "servicer", capabilities: [], serviceTypes: ["laundry", "repair", "recycle"], ratingAvg: 4.8, ratingCount: 96, status: "active" },
+    });
 
     const addressId = await ctx.db.insert("addresses", {
       userId: customerId,
@@ -496,6 +525,70 @@ export const run = internalMutation({
       timeline: ["pending_payment", "confirmed", "active", "return_initiated", "returned", "completed"],
     });
 
+    // --- Multi-party economics (E10/E11): the completed journey was collected in
+    // Lisbon (handler) and returned in London (returner, different city), then the
+    // kit was serviced; payouts are split across the parties + platform.
+    const doneServiceJob = await ctx.db.insert("serviceJobs", {
+      physicalKitId: kitByTierLisbon[1][1],
+      servicerUserId: servicerId,
+      type: "laundry",
+      status: "completed",
+      qualityPassed: true,
+      outcome: "laundered_returned",
+      inspectionNotes: "Minor wear; laundered, inspected and re-bagged into circulation.",
+      costMinor: 1500,
+      createdAt: t - 6 * DAY,
+      completedAt: t - 5 * DAY,
+    });
+    await ctx.db.patch(completedRes, {
+      handlerUserId: spotOwnerId,
+      handlerSpotId: lisbonSpots[5],
+      returnRegionId: londonId,
+      returnSpotId: londonSpots[0],
+      returnerUserId: agentId,
+      serviceJobId: doneServiceJob,
+    });
+    await ctx.db.patch(kitByTierLisbon[1][1], { state: "available", lastServicedAt: t - 5 * DAY });
+
+    const insertPayouts = async (
+      reservationId: Id<"reservations">,
+      rentalMinor: number,
+      currency: string,
+      parties: Parameters<typeof computePayouts>[0]["parties"],
+      payee: (role: string) => Id<"users"> | undefined,
+      status: "pending" | "paid",
+      at: number,
+    ) => {
+      const breakdown = computePayouts({ rentalMinor, currency, config: tenantFeeConfig, parties });
+      for (const line of breakdown.lines) {
+        await ctx.db.insert("payouts", {
+          tenantId, reservationId, payeeUserId: payee(line.role), payeeRole: line.role,
+          amountMinor: line.amountMinor, currency, status, createdAt: at,
+        });
+      }
+    };
+
+    const doneRes = (await ctx.db.get(completedRes))!;
+    await insertPayouts(
+      completedRes, doneRes.rentalMinor, doneRes.currency,
+      { handler: true, returner: true, servicer: true, storageDays: 3 },
+      (r) => (r === "handler" ? spotOwnerId : r === "returner" ? agentId : r === "servicer" ? servicerId : undefined),
+      "paid", t - 5 * DAY,
+    );
+
+    // Active delivery: driver assigned, delivery + handler payouts pending.
+    await ctx.db.patch(activeRes, { deliveryDriverId: driverId, handlerUserId: spotOwnerId });
+    const activeResDoc = (await ctx.db.get(activeRes))!;
+    await insertPayouts(
+      activeRes, activeResDoc.rentalMinor, activeResDoc.currency,
+      { handler: true, delivery: true },
+      (r) => (r === "delivery" ? driverId : spotOwnerId),
+      "pending", t,
+    );
+
+    // Driver + servicer reviews (rated separately from spots/agents — E12).
+    await ctx.db.insert("reviews", { tenantId, reservationId: activeRes, userId: customerId, subjectType: "driver", subjectId: driverId, stars: 5, text: "Super fast delivery, lovely agent.", photos: [], createdAt: t - 300_000 });
+
     // --- Reviews ----------------------------------------------------------
     await ctx.db.insert("reviews", { tenantId, reservationId: completedRes, userId: customerId, subjectType: "experience", subjectId: completedRes, stars: 5, text: "Saved my trip after my bag was stolen. Kit was ready in minutes.", photos: [], createdAt: t - 6 * DAY });
     await ctx.db.insert("reviews", { tenantId, reservationId: completedRes, userId: customerId, subjectType: "spot", subjectId: lisbonSpots[5], stars: 5, text: "Friendly staff, super quick handover.", photos: [], createdAt: t - 6 * DAY });
@@ -595,9 +688,11 @@ export const run = internalMutation({
         spots: lisbonSpots.length + londonSpots.length,
         spotsLisbon: lisbonSpots.length,
         spotsLondon: londonSpots.length,
-        users: 5,
+        users: 7,
+        providers: 2,
         reservations: 4,
         physicalKits: 24,
+        serviceJobs: 1,
         countries: 4,
         integrations: 7,
         tours: 2,

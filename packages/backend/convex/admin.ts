@@ -20,10 +20,22 @@ import {
 } from "./lib/payments";
 import { encryptSecret, maskSecret } from "./lib/secret";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
+import { DEFAULT_FEE_CONFIG } from "./lib/fees";
 
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 const providerArg = v.union(v.literal("lemonsqueezy"), v.literal("stripe"), v.literal("paypal"));
+const feeRuleArg = v.object({ kind: v.union(v.literal("bps"), v.literal("fixed")), value: v.number() });
+const feeConfigArg = v.object({
+  platformCommissionBps: v.number(),
+  handlerFee: feeRuleArg,
+  returnerFee: feeRuleArg,
+  deliveryFee: feeRuleArg,
+  pickupFee: feeRuleArg,
+  storageFeePerDay: feeRuleArg,
+  servicerFee: feeRuleArg,
+  brandShareBps: v.number(),
+});
 
 async function audit(
   ctx: MutationCtx,
@@ -538,5 +550,77 @@ export const saveRole = mutation({
     }
     await audit(ctx, actor.tenantId, actor._id, "role.save", "roles", args.key);
     return { ok: true };
+  },
+});
+
+// ---- Fees & payouts (E11) ------------------------------------------------
+
+export const getFeeConfig = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.FEES_CONFIG);
+    const t = await ctx.db.get(actor.tenantId);
+    return { config: t?.feeConfig ?? DEFAULT_FEE_CONFIG, isDefault: !t?.feeConfig };
+  },
+});
+
+export const setFeeConfig = mutation({
+  args: { actorUserId: v.id("users"), config: feeConfigArg },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.FEES_CONFIG);
+    await ctx.db.patch(actor.tenantId, { feeConfig: args.config });
+    await audit(ctx, actor.tenantId, actor._id, "fees.update", "tenants", actor.tenantId);
+    return { ok: true };
+  },
+});
+
+export const listPayouts = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.PAYOUTS_MANAGE);
+    const rows = await ctx.db
+      .query("payouts")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .order("desc")
+      .collect();
+    const out = [];
+    const totals: Record<string, number> = {};
+    for (const p of rows) {
+      const payee = p.payeeUserId ? await ctx.db.get(p.payeeUserId) : null;
+      totals[p.payeeRole] = (totals[p.payeeRole] ?? 0) + p.amountMinor;
+      out.push({
+        _id: p._id,
+        payeeRole: p.payeeRole,
+        payeeName: payee?.name ?? "—",
+        amountMinor: p.amountMinor,
+        currency: p.currency,
+        status: p.status,
+        createdAt: p.createdAt,
+      });
+    }
+    return { payouts: out, totalsByRole: Object.entries(totals).map(([role, amountMinor]) => ({ role, amountMinor })) };
+  },
+});
+
+export const listProviders = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.USERS_MANAGE);
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .collect();
+    return users
+      .filter((u) => u.providerProfile)
+      .map((u) => ({
+        _id: u._id,
+        name: u.name ?? "Provider",
+        type: u.providerProfile!.type,
+        capabilities: u.providerProfile!.capabilities,
+        serviceTypes: u.providerProfile!.serviceTypes ?? [],
+        ratingAvg: u.providerProfile!.ratingAvg,
+        ratingCount: u.providerProfile!.ratingCount,
+        status: u.providerProfile!.status,
+      }));
   },
 });
