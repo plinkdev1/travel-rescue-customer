@@ -309,6 +309,32 @@ export const tracking = query({
       .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
       .unique();
     const destination = r.fulfillmentMode === "delivery" ? address?.geo ?? null : spot?.geo ?? null;
+
+    // Multi-party journey (E10/E12) — surfaced to the customer so they can see the
+    // full path: collect (handler) → deliver/return → service.
+    const handlerSpot = r.handlerSpotId ? await ctx.db.get(r.handlerSpotId) : spot;
+    const returnSpot = r.returnSpotId ? await ctx.db.get(r.returnSpotId) : null;
+    const returnRegion = r.returnRegionId ? await ctx.db.get(r.returnRegionId) : null;
+    const driver = r.deliveryDriverId ? await ctx.db.get(r.deliveryDriverId) : null;
+    let servicerName: string | null = null;
+    if (r.serviceJobId) {
+      const job = await ctx.db.get(r.serviceJobId);
+      if (job?.servicerUserId) servicerName = (await ctx.db.get(job.servicerUserId))?.name ?? null;
+    }
+
+    // Deposit state from the payments ledger (E5).
+    const pays = await ctx.db
+      .query("payments")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .collect();
+    const depositState = pays.some((p) => p.type === "deposit_capture")
+      ? "captured"
+      : pays.some((p) => p.type === "deposit_release")
+        ? "released"
+        : pays.some((p) => p.type === "deposit_hold")
+          ? "held"
+          : "none";
+
     return {
       _id: r._id,
       status: r.status,
@@ -325,6 +351,15 @@ export const tracking = query({
       spotId: r.spotId ?? null,
       moverKind: r.deliveryDriverId ? "driver" : r.agentId ? "agent" : null,
       moverLocation: loc ? { geo: loc.geo, heading: loc.heading ?? null, updatedAt: loc.updatedAt } : null,
+      journey: {
+        handoverName: handlerSpot?.name ?? null,
+        deliveryDriverName: driver?.name ?? null,
+        returnPointName: returnSpot?.name ?? null,
+        returnRegionName: returnRegion?.name ?? null,
+        servicerName,
+        crossCity: !!(returnRegion && r.serviceRegionId !== r.returnRegionId),
+      },
+      deposit: { minor: r.depositMinor, currency: r.currency, state: depositState },
       timeline: r.timeline,
     };
   },

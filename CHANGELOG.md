@@ -3,6 +3,17 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.17.0] — 2026-06-13
+
+Customer-visible multi-party journey + deposit status on the Track screen.
+
+### Added
+- `reservations.tracking` now returns the **journey** (collect-from handler spot → delivery driver →
+  return point / home city → servicer, with a `crossCity` flag) and the **deposit** state (held / captured
+  / released) from the ledger.
+- Track screen gains a **"Your journey"** card showing the kit's full multi-party path (E10/E12) and a
+  **deposit pill** (E5) — the traveller sees who handles their kit and that their deposit is refundable.
+
 ## [0.16.1] — 2026-06-13
 
 Lean, downloadable release archive.

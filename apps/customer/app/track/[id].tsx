@@ -15,6 +15,76 @@ const STATUS_LABEL: Record<string, string> = {
   returned: "Returned", completed: "Completed", cancelled: "Cancelled", disputed: "Disputed",
 };
 
+const DEPOSIT_LABEL: Record<string, string> = {
+  held: "Held · refundable", captured: "Captured", released: "Released", none: "—",
+};
+
+/** The multi-party path of the kit (handler → deliver/return → service) + the
+ *  deposit state — surfaces the E10/E12/E5 economy to the traveller. */
+function JourneyCard({
+  journey,
+  deposit,
+  fulfillmentMode,
+}: {
+  journey: any;
+  deposit: { minor: number; currency: string; state: string };
+  fulfillmentMode: string;
+}) {
+  const t = useTheme();
+  const steps: { icon: any; label: string; value: string }[] = [];
+  if (journey.handoverName) steps.push({ icon: "storefront", label: "Collect from", value: journey.handoverName });
+  if (fulfillmentMode === "delivery" && journey.deliveryDriverName)
+    steps.push({ icon: "bicycle", label: "Delivered by", value: journey.deliveryDriverName });
+  if (journey.returnPointName || journey.returnRegionName)
+    steps.push({
+      icon: "return-down-back",
+      label: journey.crossCity ? "Return in (another city)" : "Return at",
+      value: journey.returnPointName ?? journey.returnRegionName,
+    });
+  if (journey.servicerName) steps.push({ icon: "sparkles", label: "Serviced by", value: journey.servicerName });
+
+  return (
+    <Card style={{ gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Heading level={3}>Your journey</Heading>
+        <Pill
+          label={`Deposit ${DEPOSIT_LABEL[deposit.state] ?? deposit.state}`}
+          bg={deposit.state === "held" ? t.colors.surface.lavender : t.colors.surface.muted}
+          color={t.colors.text.ink}
+        />
+      </View>
+      {steps.length === 0 ? (
+        <Body size="bodySm">Your kit route will appear here once it&apos;s assigned.</Body>
+      ) : (
+        steps.map((s, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 999,
+                backgroundColor: t.colors.surface.lavender,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons name={s.icon} size={18} color={t.colors.accent.plum} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Body size="caption" weight="800" color={t.colors.text.secondary}>
+                {s.label.toUpperCase()}
+              </Body>
+              <Body size="bodySm" weight="700" color={t.colors.text.ink} numberOfLines={1}>
+                {s.value}
+              </Body>
+            </View>
+          </View>
+        ))
+      )}
+    </Card>
+  );
+}
+
 export default function Track() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,6 +121,8 @@ export default function Track() {
             <MapView center={center} markers={markers} selectedId={tracking.moverLocation ? "mover" : null} tint={t.colors.brand.primary} />
           </View>
         </Card>
+
+        <JourneyCard journey={tracking.journey} deposit={tracking.deposit} fulfillmentMode={tracking.fulfillmentMode} />
 
         <Card style={{ gap: 12 }}>
           <Heading level={3}>Progress</Heading>
