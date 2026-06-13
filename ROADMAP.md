@@ -45,13 +45,14 @@ acceptance.
 - ✅ Live deploy (anonymous Convex) + `seed:run` run for real → Lisbon + London populated; real codegen owns `_generated`.
 - ⏳ Convex Auth (Google/Apple/Facebook/email) + one-tap demo login + tenant theming wiring — **next**.
 
-## Phase 1 — Customer: browse & funnel 🟣 *(no payment)*
+## Phase 1 — Customer: browse & funnel 🟣 *(no payment)* — ✅ shipped (v0.3.0)
 
-- ⏳ `ThemeProvider` from tenant config (E1); splash/onboarding (E2); design-system components (§5.4).
+- ✅ `ThemeProvider` from tenant config (E1); onboarding (E2); design-system components (§5.4).
 - ✅ Backend read API: `regions.list`, `catalogue.listTiers`+contents, `spots.nearby` (distance/walk/availability/open-now), `reservations.priceQuote`, `content.onboarding/tours`, `reviews.listForSubject`.
-- ⏳ Home (map + bottom sheet + dynamic sections), location search, Spot detail, How-it-works modal.
-- ⏳ Booking funnel → live price quote. **Guided-tours page (E3)** + Maps/Waze setting scaffold (E7).
-  *Done when:* a guest browses Lisbon/London → priced review at Bounce parity; onboarding + a tour are replayable.
+- ✅ Home (real Leaflet map + bottom sheet + dynamic sections), location switch, Spot detail, How-it-works.
+- ✅ Booking funnel (calendar → tier → live price quote review). **Guided-tours page (E3)** + Maps/Waze setting (E7).
+  *Done:* a guest browses Lisbon/London → priced review at Bounce parity; onboarding + tours replayable. Screenshots in `docs/screenshots/`.
+- ⏳ Native (react-native-maps) map + on-device build (web export is the current demo surface).
 
 ## Phase 2 — Customer: auth, payments, confirmation, notifications 🟣
 

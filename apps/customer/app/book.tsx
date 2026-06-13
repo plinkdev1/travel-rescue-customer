@@ -1,0 +1,412 @@
+import React, { useMemo, useState } from "react";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useQuery } from "convex/react";
+import { api, type Id } from "../lib/api";
+import { useTheme } from "../theme/theme";
+import { FunnelTopBar, Stepper } from "../components/AppHeader";
+import { Body, Button, Card, Heading, StickyFooter } from "../components/ui";
+import { formatMoney } from "../lib/format";
+import { useAppStore } from "../store/appStore";
+
+const DAY = 24 * 60 * 60 * 1000;
+const startOfDay = (n: number) => {
+  const d = new Date(n);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+// ---- Calendar ------------------------------------------------------------
+
+function Calendar({
+  startAt,
+  endAt,
+  onSelect,
+}: {
+  startAt: number;
+  endAt: number;
+  onSelect: (start: number, end: number) => void;
+}) {
+  const t = useTheme();
+  const [view, setView] = useState(() => {
+    const d = new Date(startAt);
+    return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  });
+  const viewDate = new Date(view);
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const monthName = viewDate.toLocaleDateString("en", { month: "long", year: "numeric" });
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Mon-first
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = startOfDay(Date.now());
+
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstWeekday; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d).getTime());
+
+  const tap = (ts: number) => {
+    if (ts < today) return;
+    if (!startAt || (startAt && endAt)) onSelect(ts, ts);
+    else if (ts >= startAt) onSelect(startAt, ts);
+    else onSelect(ts, ts);
+  };
+
+  return (
+    <Card style={{ backgroundColor: t.colors.surface.muted, padding: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+        <Pressable onPress={() => setView(new Date(year, month - 1, 1).getTime())} hitSlop={8} style={iconCircle(t)}>
+          <Ionicons name="chevron-back" size={18} color={t.colors.text.ink} />
+        </Pressable>
+        <Heading level={3}>{monthName}</Heading>
+        <Pressable onPress={() => setView(new Date(year, month + 1, 1).getTime())} hitSlop={8} style={iconCircle(t)}>
+          <Ionicons name="chevron-forward" size={18} color={t.colors.text.ink} />
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: "row" }}>
+        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+          <Body key={d} size="caption" style={{ flex: 1, textAlign: "center" }}>
+            {d}
+          </Body>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>
+        {cells.map((ts, i) => {
+          if (ts === null) return <View key={`e${i}`} style={{ width: `${100 / 7}%`, height: 44 }} />;
+          const inRange = ts >= startAt && ts <= endAt;
+          const isEdge = ts === startAt || ts === endAt;
+          const past = ts < today;
+          return (
+            <Pressable
+              key={ts}
+              onPress={() => tap(ts)}
+              style={{ width: `${100 / 7}%`, height: 44, alignItems: "center", justifyContent: "center" }}
+            >
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: isEdge ? 999 : 10,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: isEdge ? t.colors.brand.cta : inRange ? t.colors.surface.lavender : "transparent",
+                }}
+              >
+                <Body
+                  weight={inRange ? "800" : "500"}
+                  color={isEdge ? "#FFFFFF" : past ? t.colors.text.secondary : t.colors.text.ink}
+                >
+                  {new Date(ts).getDate()}
+                </Body>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
+const iconCircle = (t: ReturnType<typeof useTheme>) => ({
+  width: 36,
+  height: 36,
+  borderRadius: 999 as const,
+  backgroundColor: t.colors.surface.page,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
+});
+
+// ---- Funnel --------------------------------------------------------------
+
+export default function Book() {
+  const t = useTheme();
+  const router = useRouter();
+  const { draft, setDraft, resetDraft } = useAppStore();
+  const params = useLocalSearchParams<{ step?: string; tierId?: string; spotId?: string }>();
+  const tiers = useQuery(api.catalogue.listTiers, {});
+
+  const [step, setStep] = useState(params.step ? Number(params.step) : 0);
+  const [startAt, setStartAt] = useState(() => startOfDay(Date.now() + DAY));
+  const [endAt, setEndAt] = useState(() => startOfDay(Date.now() + 3 * DAY));
+  const [tierId, setTierId] = useState<string | undefined>(params.tierId ?? draft.tierId);
+  const effectiveSpotId = params.spotId ?? draft.spotId;
+  const [quantity, setQuantity] = useState(draft.quantity ?? 1);
+  const [waiver, setWaiver] = useState(draft.waiver ?? false);
+  const [code, setCode] = useState("");
+  const [reserved, setReserved] = useState(false);
+
+  const quote = useQuery(
+    api.reservations.priceQuote,
+    tierId
+      ? {
+          tierId: tierId as Id<"tiers">,
+          startAt,
+          endAt,
+          quantity,
+          spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
+          waiver,
+          discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+        }
+      : "skip",
+  );
+  const currency = quote?.currency ?? "EUR";
+
+  const titles = ["When do you need it?", "Choose your kit", "Review & confirm"];
+  const canContinue = step === 0 ? startAt > 0 : step === 1 ? !!tierId : true;
+
+  const onContinue = () => {
+    if (step < 2) {
+      setStep(step + 1);
+      return;
+    }
+    setDraft({ tierId, startAt, endAt, quantity, waiver });
+    setReserved(true);
+  };
+  const onBack = () => (step === 0 ? router.back() : setStep(step - 1));
+
+  return (
+    <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+      <FunnelTopBar step={step + 1} total={3} onBack={onBack} onClose={() => router.replace("/home")} />
+
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+        <Heading level={1} style={{ marginBottom: 18 }}>
+          {titles[step]}
+        </Heading>
+
+        {step === 0 ? (
+          <View style={{ gap: 18 }}>
+            <Calendar
+              startAt={startAt}
+              endAt={endAt}
+              onSelect={(s, e) => {
+                setStartAt(s);
+                setEndAt(e);
+              }}
+            />
+            <View style={{ flexDirection: "row", gap: 12 }}>
+              <TimeField label={draft.fulfillmentMode === "delivery" ? "Delivery time" : "Pickup time"} value="14:00" />
+              <TimeField label="Return time" value="18:00" />
+            </View>
+          </View>
+        ) : null}
+
+        {step === 1 ? (
+          <View style={{ gap: 12 }}>
+            {(tiers ?? []).map((tier) => {
+              const selected = tier._id === tierId;
+              return (
+                <Pressable key={tier._id} onPress={() => setTierId(tier._id)}>
+                  <Card
+                    style={{
+                      borderWidth: 2,
+                      borderColor: selected ? t.colors.brand.cta : "transparent",
+                      gap: 6,
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                      <Heading level={3}>{tier.name}</Heading>
+                      <Ionicons
+                        name={selected ? "radio-button-on" : "radio-button-off"}
+                        size={22}
+                        color={selected ? t.colors.brand.cta : t.colors.text.secondary}
+                      />
+                    </View>
+                    <Body size="bodySm">{tier.summary}</Body>
+                    <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4, marginTop: 4 }}>
+                      <Heading level={3} color={t.colors.text.ink}>
+                        {formatMoney(tier.dailyPriceMinor, currency)}
+                      </Heading>
+                      <Body size="bodySm">/ day · deposit {formatMoney(tier.depositMinor, currency)}</Body>
+                    </View>
+                  </Card>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+
+        {step === 2 ? (
+          <View style={{ gap: 16 }}>
+            <Card style={{ gap: 12 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                  Quantity
+                </Body>
+                <Stepper value={quantity} min={1} max={5} onChange={setQuantity} />
+              </View>
+              <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} />
+              <Pressable onPress={() => setWaiver(!waiver)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Ionicons name="shield-checkmark-outline" size={22} color={t.colors.accent.plum} />
+                <View style={{ flex: 1 }}>
+                  <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                    Kit Protection
+                  </Body>
+                  <Body size="bodySm">Covers accidental damage during your rental.</Body>
+                </View>
+                <Ionicons
+                  name={waiver ? "checkbox" : "square-outline"}
+                  size={24}
+                  color={waiver ? t.colors.brand.cta : t.colors.text.secondary}
+                />
+              </Pressable>
+            </Card>
+
+            <Card style={{ gap: 10 }}>
+              <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                Discount code
+              </Body>
+              <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                <TextInput
+                  value={code}
+                  onChangeText={setCode}
+                  autoCapitalize="characters"
+                  placeholder="REBOUND10"
+                  placeholderTextColor={t.colors.text.secondary}
+                  style={{
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 12,
+                    paddingHorizontal: 14,
+                    backgroundColor: t.colors.surface.muted,
+                    color: t.colors.text.ink,
+                    fontSize: 16,
+                    fontWeight: "700",
+                  }}
+                />
+                {quote?.appliedCode ? <Ionicons name="checkmark-circle" size={26} color={t.colors.success.text} /> : null}
+              </View>
+              {code.trim() && quote && !quote.appliedCode ? (
+                <Body size="bodySm" color="#9A2C2C">
+                  That code isn&apos;t valid.
+                </Body>
+              ) : null}
+            </Card>
+
+            <PriceBreakdown quote={quote} currency={currency} />
+          </View>
+        ) : null}
+      </ScrollView>
+
+      <StickyFooter>
+        {step === 2 && quote ? (
+          <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 10 }}>
+            <Body color={t.colors.text.secondary}>Total due now</Body>
+            <Heading level={3}>{formatMoney(quote.totalMinor, currency)}</Heading>
+          </View>
+        ) : null}
+        <Button
+          label={step < 2 ? "Continue" : draft.fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
+          icon={step < 2 ? "arrow-forward" : "lock-closed"}
+          disabled={!canContinue}
+          onPress={onContinue}
+        />
+      </StickyFooter>
+
+      {reserved ? (
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(22,22,26,0.55)",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+          }}
+        >
+          <Card style={{ width: "100%", maxWidth: 360, alignItems: "center", gap: 12, paddingVertical: 28 }}>
+            <View
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 999,
+                backgroundColor: t.colors.success.pillBg,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons name="checkmark" size={40} color={t.colors.success.pillText} />
+            </View>
+            <Heading level={2}>Reserved!</Heading>
+            <Body style={{ textAlign: "center" }}>
+              Your kit is ready. Live checkout via the active payment provider lands in Phase 2 — this is the demo flow.
+            </Body>
+            <Button
+              label="View bookings"
+              onPress={() => {
+                resetDraft();
+                router.replace("/bookings");
+              }}
+              style={{ alignSelf: "stretch", marginTop: 6 }}
+            />
+          </Card>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function TimeField({ label, value }: { label: string; value: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flex: 1, gap: 6 }}>
+      <Body size="bodySm" weight="700" color={t.colors.text.ink}>
+        {label}
+      </Body>
+      <View
+        style={{
+          height: 52,
+          borderRadius: 12,
+          paddingHorizontal: 14,
+          backgroundColor: t.colors.surface.muted,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Body color={t.colors.text.ink} weight="700">
+          {value}
+        </Body>
+        <Ionicons name="chevron-down" size={18} color={t.colors.text.ink} />
+      </View>
+    </View>
+  );
+}
+
+function PriceBreakdown({
+  quote,
+  currency,
+}: {
+  quote: ReturnType<typeof useQuery<typeof api.reservations.priceQuote>> | undefined;
+  currency: string;
+}) {
+  const t = useTheme();
+  if (!quote) return null;
+  const Line = ({ label, value, strong, accent }: { label: string; value: string; strong?: boolean; accent?: string }) => (
+    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+      <Body color={strong ? t.colors.text.ink : t.colors.text.secondary} weight={strong ? "800" : "500"}>
+        {label}
+      </Body>
+      <Body color={accent ?? (strong ? t.colors.text.ink : t.colors.text.secondary)} weight={strong ? "800" : "600"}>
+        {value}
+      </Body>
+    </View>
+  );
+  return (
+    <Card style={{ gap: 10 }}>
+      <Line label={`Rental (${quote.days} × ${formatMoney(quote.tier.dailyPriceMinor, currency)})`} value={formatMoney(quote.rentalMinor, currency)} />
+      {quote.discountMinor > 0 ? (
+        <Line label="Discount" value={`−${formatMoney(quote.discountMinor, currency)}`} accent={t.colors.success.text} />
+      ) : null}
+      {quote.waiverMinor > 0 ? <Line label="Kit Protection" value={formatMoney(quote.waiverMinor, currency)} /> : null}
+      {quote.creditAppliedMinor > 0 ? (
+        <Line label="Wallet credit" value={`−${formatMoney(quote.creditAppliedMinor, currency)}`} accent={t.colors.success.text} />
+      ) : null}
+      <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} />
+      <Line label="Total due now" value={formatMoney(quote.totalMinor, currency)} strong />
+      <Line label="Refundable deposit" value={formatMoney(quote.depositMinor, currency)} />
+    </Card>
+  );
+}

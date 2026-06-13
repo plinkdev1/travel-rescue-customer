@@ -24,6 +24,7 @@ import type * as reviews from "../reviews.js";
 import type * as seed from "../seed.js";
 import type * as spots from "../spots.js";
 import type * as tenants from "../tenants.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   spots: typeof spots;
   tenants: typeof tenants;
+  users: typeof users;
 }>;
 
 /**

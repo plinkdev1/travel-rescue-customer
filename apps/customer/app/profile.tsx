@@ -1,0 +1,126 @@
+import React from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter, type Href } from "expo-router";
+import { useQuery } from "convex/react";
+import { api } from "../lib/api";
+import { useTheme } from "../theme/theme";
+import { AppHeader } from "../components/AppHeader";
+import { Body, Card, Heading, Pill } from "../components/ui";
+import { formatMoney } from "../lib/format";
+import { useAppStore } from "../store/appStore";
+
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
+
+function Row({ icon, label, value, onPress }: { icon: IconName; label: string; value?: string; onPress?: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16 }}
+    >
+      <Ionicons name={icon} size={22} color={t.colors.text.ink} />
+      <Body size="bodyLg" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>
+        {label}
+      </Body>
+      {value ? <Body>{value}</Body> : null}
+      <Ionicons name="chevron-forward" size={18} color={t.colors.text.secondary} />
+    </Pressable>
+  );
+}
+
+export default function Profile() {
+  const t = useTheme();
+  const router = useRouter();
+  const demo = useQuery(api.users.getDemoCustomer, {});
+  const mapsProvider = useAppStore((s) => s.mapsProvider);
+  const initials = (demo?.name ?? "T")
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  return (
+    <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+      <AppHeader active="profile" />
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 8 }}>
+          <View
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: 999,
+              backgroundColor: t.colors.surface.lavender,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Heading level={2} color={t.colors.accent.plum}>
+              {initials}
+            </Heading>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Heading level={2}>{demo?.name ?? "Traveller"}</Heading>
+            <Body size="bodySm">{demo?.email ?? "Sign in to sync your trips"}</Body>
+          </View>
+          {demo?.isDemo ? <Pill label="Demo" bg={t.colors.surface.lavender} color={t.colors.accent.plum} /> : null}
+        </View>
+
+        <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 8, backgroundColor: t.colors.brand.primary }}>
+          <Ionicons name="wallet-outline" size={26} color="#FFFFFF" />
+          <View style={{ flex: 1 }}>
+            <Body size="bodySm" color={t.colors.surface.lavender}>
+              Wallet credit
+            </Body>
+            <Heading level={2} color="#FFFFFF">
+              {formatMoney(demo?.walletCreditMinor ?? 0, "EUR")}
+            </Heading>
+          </View>
+        </Card>
+
+        <Card style={{ marginTop: 14, gap: 8, backgroundColor: t.colors.surface.lavender }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Ionicons name="gift-outline" size={20} color={t.colors.accent.plum} />
+            <Heading level={3}>Refer &amp; earn</Heading>
+          </View>
+          <Body size="bodySm">Give friends credit on their first rescue kit, and earn credit yourself.</Body>
+          <View
+            style={{
+              marginTop: 4,
+              alignSelf: "flex-start",
+              borderRadius: 999,
+              borderWidth: 1.5,
+              borderColor: t.colors.accent.plum,
+              borderStyle: "dashed",
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+            }}
+          >
+            <Body weight="800" color={t.colors.accent.plum}>
+              {demo?.referralCode ?? "REBOUND"}
+            </Body>
+          </View>
+        </Card>
+
+        <View style={{ marginTop: 12 }}>
+          <Row icon="language-outline" label="Languages" value="English" onPress={() => router.push("/settings")} />
+          <Row icon="navigate-circle-outline" label="Guided tours" onPress={() => router.push("/tours")} />
+          <Row
+            icon="map-outline"
+            label="Directions"
+            value={mapsProvider === "waze" ? "Waze" : "Google Maps"}
+            onPress={() => router.push("/settings")}
+          />
+          <Row icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
+          <Row icon="document-text-outline" label="Terms of service" onPress={() => {}} />
+          <Row icon="shield-outline" label="Privacy" onPress={() => {}} />
+        </View>
+
+        <Body size="caption" style={{ textAlign: "center", marginTop: 16 }}>
+          Rebound · App version 0.3.0
+        </Body>
+      </ScrollView>
+    </View>
+  );
+}

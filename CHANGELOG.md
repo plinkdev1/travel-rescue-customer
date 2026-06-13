@@ -3,6 +3,31 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.3.0] — 2026-06-13
+
+Customer Expo app — Phase 1 browse & funnel at Bounce design parity, running live
+against the seeded backend, with real UI screenshots committed to the repo.
+
+### Added
+- **`apps/customer`** — Expo + Expo Router + React Native Web app (web export for the shareable demo):
+  - Runtime **ThemeProvider** (E1) reading `tenants.getTheme` → `@rebound/ui` token resolution
+    (colours / type / button shape / logos); brand reskins with zero code edits.
+  - **Onboarding** carousel (E2, content-driven) + boot gate.
+  - **Map home**: real Leaflet/OSM map with themed kit-bag markers, floating search, draggable
+    bottom sheet, traveller's-choice cards, "How Rebound works".
+  - **Spot detail** (hero, open status, "booking includes", reviews) → **booking funnel**
+    (calendar range, tier select, live `priceQuote` review w/ Kit Protection + discount code).
+  - **Bookings** + **Profile** (demo-mode via `users.getDemoCustomer`; wallet, refer & earn).
+  - **Guided tours** page with replayable overlay (E3) · **Settings** with Maps/Waze choice (E7).
+- **`@rebound/ui`** `resolveTheme()` — flat tenant token overrides → resolved theme + button radius.
+- **`users.getDemoCustomer`** query (demo identity until Convex Auth lands).
+- **Screenshot workflow** (E9): `scripts/capture-customer.mjs` (Playwright, shoots every screen
+  vs the live backend); 12 screenshots committed under `docs/screenshots/` and embedded in the README.
+
+### Notes
+- Map/fonts load from CDN; the deployed web app loads them fine. In-sandbox screenshots pass
+  `ignoreHTTPSErrors` because the egress proxy MITMs TLS with a CA Chromium doesn't trust.
+
 ## [0.2.0] — 2026-06-13
 
 Live backend online + customer-facing read API. This is the first session with

@@ -7,8 +7,8 @@
 On-demand rental of pre-packed **emergency "rescue kit" bags** for travellers who lose
 access to their belongings — the strategic inverse of a luggage-storage network.
 
-![Status](https://img.shields.io/badge/status-Phase%200%20%E2%80%94%20backend%20foundation-5B52F0)
-![Tests](https://img.shields.io/badge/tests-33%20passing-1E8A5F)
+![Status](https://img.shields.io/badge/status-Phase%201%20%E2%80%94%20customer%20app%20(live%20demo)-5B52F0)
+![Tests](https://img.shields.io/badge/tests-40%20passing-1E8A5F)
 ![Backend](https://img.shields.io/badge/backend-Convex-4F46E5)
 ![Mobile](https://img.shields.io/badge/mobile-Expo%20%2B%20React%20Native-000020)
 ![Payments](https://img.shields.io/badge/payments-Lemon%20Squeezy%20(MoR)-FFC233)
@@ -87,10 +87,23 @@ All three talk to **one Convex backend** (Uber / Uber-Eats model).
 
 ## Screenshots
 
-> 📸 _Customer UI ships in **Phase 1**; screenshots will be added here per release._
-> The visual target is pixel-and-feel parity with the reference screens in
-> [`demodocs/`](./demodocs). Design tokens (the Bounce-adjacent indigo system) live in
-> [`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts).
+> Captured from the **Expo web export running against the live Convex backend** (real seeded
+> Lisbon data) via Playwright — `node scripts/capture-customer.mjs`. Visual target is feel
+> parity with the reference screens in [`demodocs/`](./demodocs).
+
+| Onboarding | Map home | Spot detail |
+|:---:|:---:|:---:|
+| <img src="./docs/screenshots/01-onboarding.png" width="240" /> | <img src="./docs/screenshots/02-home.png" width="240" /> | <img src="./docs/screenshots/03-spot-detail.png" width="240" /> |
+| **Booking · dates** | **Booking · tier** | **Booking · review** |
+| <img src="./docs/screenshots/04-book-dates.png" width="240" /> | <img src="./docs/screenshots/05-book-tier.png" width="240" /> | <img src="./docs/screenshots/06-book-review.png" width="240" /> |
+| **Bookings** | **Profile** | **Delivery** |
+| <img src="./docs/screenshots/07-bookings.png" width="240" /> | <img src="./docs/screenshots/08-profile.png" width="240" /> | <img src="./docs/screenshots/09-delivery.png" width="240" /> |
+| **Guided tours** | **Tour replay** | **Settings (Maps/Waze)** |
+| <img src="./docs/screenshots/10-tours.png" width="240" /> | <img src="./docs/screenshots/11-tour-overlay.png" width="240" /> | <img src="./docs/screenshots/12-settings.png" width="240" /> |
+
+Design tokens (the Bounce-adjacent indigo system) live in
+[`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts); a tenant overrides any subset via
+`tenants.theme` at runtime.
 
 | Token | Value | Usage |
 |-------|-------|-------|
@@ -192,14 +205,18 @@ pnpm install
 pnpm --filter @rebound/backend typecheck
 pnpm --filter @rebound/backend test
 
-# 3. Run a live Convex backend (requires egress to *.convex.dev — see CLAUDE.md)
-pnpm --filter @rebound/backend dev
-pnpm --filter @rebound/backend seed     # populate Lisbon + London
+# 3. Run a live Convex backend (anonymous local deployment — no account needed)
+CONVEX_AGENT_MODE=anonymous pnpm --filter @rebound/backend dev   # serves http://127.0.0.1:3210
+pnpm --filter @rebound/backend seed                              # populate Lisbon + London
+
+# 4. Run the customer app against it
+cd apps/customer
+EXPO_PUBLIC_CONVEX_URL=http://127.0.0.1:3210 npx expo start --web
 ```
 
-> **Network note:** in a restricted cloud environment, set Network access → **Custom** and add
-> `*.convex.dev` + `*.convex.cloud` (a change applies on the next session reload). Until then,
-> development and verification run fully offline via `convex-test`.
+> **Network note:** the live backend needs egress to `*.convex.dev` / `*.convex.cloud`
+> (Network access → **Custom** + defaults, or **Full**). Until then, development and
+> verification run fully offline via `convex-test`.
 
 ## Scripts
 
@@ -209,13 +226,15 @@ pnpm --filter @rebound/backend seed     # populate Lisbon + London
 | `pnpm typecheck` | Type-check all packages |
 | `pnpm --filter @rebound/backend dev` | Run Convex (needs egress) |
 | `pnpm --filter @rebound/backend seed` | Seed Lisbon + London |
+| `cd apps/customer && npx expo export -p web` | Export the customer web build to `dist/` |
+| `node scripts/capture-customer.mjs` | Screenshot every screen vs the live backend |
 | `pnpm release` | Build a versioned source ZIP into `releases/` |
 
 ## Testing
 
 Verification is real even offline: `convex-test` runs Convex functions in an in-memory
 backend. The suite covers the reservation state machine, pricing, money/geo, the payments
-provider model, RBAC, and an end-to-end seed assertion. **33 tests, all green.**
+provider model, RBAC, the customer read API, and an end-to-end seed assertion. **40 tests, all green.**
 
 ## Roadmap
 
