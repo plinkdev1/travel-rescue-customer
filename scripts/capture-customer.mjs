@@ -78,7 +78,11 @@ async function main() {
   const tiers = convexRun("catalogue:listTiers");
   const spotId = spots[0]._id;
   const tier2 = (tiers.find((t) => t.level === 2) ?? tiers[1] ?? tiers[0])._id;
-  console.log(`  region=${lisbon._id} spot=${spotId} tier=${tier2}`);
+  const customer = convexRun("users:getDemoCustomer");
+  const reservations = convexRun("reservations:listForUser", { userId: customer._id });
+  const activeRes = (reservations.find((r) => ["active", "dispatched", "confirmed"].includes(r.status)) ?? reservations[0])?._id;
+  const doneRes = (reservations.find((r) => ["returned", "completed"].includes(r.status)) ?? reservations[0])?._id;
+  console.log(`  region=${lisbon._id} spot=${spotId} tier=${tier2} track=${activeRes} rate=${doneRes}`);
 
   await mkdir(outDir, { recursive: true });
   const server = await serveStatic(distDir);
@@ -133,6 +137,8 @@ async function main() {
   await shot("/tours", "10-tours");
   await shot("/tours", "11-tour-overlay", { click: "Replay tour" });
   await shot("/settings", "12-settings");
+  if (activeRes) await shot(`/track/${activeRes}`, "13-track", { wait: 6000 });
+  if (doneRes) await shot(`/rate/${doneRes}`, "14-rate");
 
   await browser.close();
   server.close();

@@ -115,6 +115,49 @@ export const priceQuote = query({
   },
 });
 
+/** Live tracking for a reservation: status, the assigned agent/driver's last
+ *  location, destination, and party names. Powers the customer Track screen and
+ *  updates in real time via Convex subscriptions (E12 / §13.3 loop). */
+export const tracking = query({
+  args: { reservationId: v.id("reservations") },
+  handler: async (ctx, { reservationId }) => {
+    const r = await ctx.db.get(reservationId);
+    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    const tier = await ctx.db.get(r.tierId);
+    const region = await ctx.db.get(r.serviceRegionId);
+    const spot = r.spotId ? await ctx.db.get(r.spotId) : null;
+    const address = r.deliveryAddressId ? await ctx.db.get(r.deliveryAddressId) : null;
+    const mover = r.deliveryDriverId
+      ? await ctx.db.get(r.deliveryDriverId)
+      : r.agentId
+        ? await ctx.db.get(r.agentId)
+        : null;
+    const loc = await ctx.db
+      .query("agentLocations")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .unique();
+    const destination = r.fulfillmentMode === "delivery" ? address?.geo ?? null : spot?.geo ?? null;
+    return {
+      _id: r._id,
+      status: r.status,
+      fulfillmentMode: r.fulfillmentMode,
+      currency: r.currency,
+      tierName: tier?.name ?? "Rescue kit",
+      regionName: region?.name ?? null,
+      regionCenter: region?.centerGeo ?? null,
+      spotName: spot?.name ?? null,
+      addressFormatted: address?.formatted ?? null,
+      destination,
+      moverName: mover?.name ?? null,
+      moverId: mover?._id ?? null,
+      spotId: r.spotId ?? null,
+      moverKind: r.deliveryDriverId ? "driver" : r.agentId ? "agent" : null,
+      moverLocation: loc ? { geo: loc.geo, heading: loc.heading ?? null, updatedAt: loc.updatedAt } : null,
+      timeline: r.timeline,
+    };
+  },
+});
+
 /** Reservations for a user (Bookings tab). Auth-gated in Phase 2; explicit userId for now. */
 export const listForUser = query({
   args: { userId: v.id("users") },

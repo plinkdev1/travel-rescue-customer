@@ -104,6 +104,8 @@ All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-part
 | <img src="./docs/screenshots/07-bookings.png" width="240" /> | <img src="./docs/screenshots/08-profile.png" width="240" /> | <img src="./docs/screenshots/09-delivery.png" width="240" /> |
 | **Guided tours** | **Tour replay** | **Settings (Maps/Waze)** |
 | <img src="./docs/screenshots/10-tours.png" width="240" /> | <img src="./docs/screenshots/11-tour-overlay.png" width="240" /> | <img src="./docs/screenshots/12-settings.png" width="240" /> |
+| **Live tracking (§13.3 loop)** | **Rate your trip** | |
+| <img src="./docs/screenshots/13-track.png" width="240" /> | <img src="./docs/screenshots/14-rate.png" width="240" /> | |
 
 Design tokens (the Bounce-adjacent indigo system) live in
 [`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts); a tenant overrides any subset via

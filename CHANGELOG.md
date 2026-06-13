@@ -3,6 +3,21 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.7.0] — 2026-06-13
+
+Customer live-tracking + ratings — closes the §13.3 demo loop end-to-end (E12).
+
+### Added
+- **Backend**: `reservations.tracking` (status + assigned mover's live location + destination +
+  timeline) and `reviews.create` (rolls a rating into the spot's or provider's aggregate; spots,
+  drivers and servicers rated on separate subjects).
+- **Customer app**: **Track** screen (live OSM map with the driver/agent pin + progress timeline +
+  real-time chat) and **Rate** screen (stars + comment), wired from **Bookings** (Track for active
+  orders, Rate for completed). The loop now runs: book → driver delivers → track live + chat → rate.
+
+### Verification
+- **53 unit tests** green; typecheck clean across backend + customer. 14 customer screenshots.
+
 ## [0.6.0] — 2026-06-13
 
 Two new provider apps — **Servicer** and **Driver** — live on the canonical backend, completing

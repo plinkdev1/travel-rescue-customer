@@ -1,12 +1,16 @@
 import React from "react";
 import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { AppHeader } from "../components/AppHeader";
-import { Body, Card, Heading, Pill } from "../components/ui";
+import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
+
+const TRACKABLE = ["confirmed", "dispatched", "picked_up", "active", "return_initiated"];
+const RATEABLE = ["returned", "completed"];
 
 const STATUS_LABEL: Record<string, string> = {
   pending_payment: "Pending payment",
@@ -37,6 +41,7 @@ function fmtRange(startAt: number, endAt: number): string {
 
 export default function Bookings() {
   const t = useTheme();
+  const router = useRouter();
   const demo = useQuery(api.users.getDemoCustomer, {});
   const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
 
@@ -85,6 +90,11 @@ export default function Bookings() {
                       {formatMoney(r.totalMinor, r.currency)}
                     </Body>
                   </View>
+                  {TRACKABLE.includes(r.status) ? (
+                    <Button label="Track your kit" icon="navigate" variant="secondary" onPress={() => router.push(`/track/${r._id}`)} style={{ height: 46 }} />
+                  ) : RATEABLE.includes(r.status) ? (
+                    <Button label="Rate your trip" icon="star" variant="secondary" onPress={() => router.push(`/rate/${r._id}`)} style={{ height: 46 }} />
+                  ) : null}
                 </Card>
               );
             })}
