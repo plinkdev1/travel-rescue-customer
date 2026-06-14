@@ -481,6 +481,7 @@ export default defineSchema({
     }),
     consumableItemIds: v.array(v.id("kitItems")),
     brandSetId: v.optional(v.id("brands")), // brand-selectable variants (Tier 3+)
+    brandDropItemIds: v.optional(v.array(v.id("brandDropItems"))), // free Brand Drop merch (R5)
     sealable: v.boolean(),
     active: v.boolean(),
     sortOrder: v.number(),
@@ -523,10 +524,24 @@ export default defineSchema({
     payoutAccountId: v.optional(v.string()),
     status: v.union(v.literal("active"), v.literal("pending"), v.literal("paused")),
     analyticsOptIn: v.boolean(),
+    ugcOptIn: v.optional(v.boolean()), // brand opts into the rescue-moment UGC engine (R5)
   })
     .index("by_tenant", ["tenantId"])
     .index("by_tenant_status", ["tenantId", "status"])
     .index("by_owner", ["ownerUserId"]),
+
+  /** Free brand-supplied merch in the consumable layer — the Brand Drop (Addendum 1 §3.4). */
+  brandDropItems: defineTable({
+    tenantId: v.id("tenants"),
+    brandId: v.optional(v.id("brands")),
+    name: v.string(),
+    photoUrl: v.optional(v.string()),
+    isSample: v.boolean(),
+    costToPlatformMinor: v.number(), // ≈ 0 — brand-funded for exposure/sampling
+    active: v.boolean(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_brand", ["brandId"]),
 
   /** Individual trackable kit-bag inventory units (seal/custody lifecycle). */
   physicalKits: defineTable({
@@ -771,6 +786,39 @@ export default defineSchema({
     .index("by_tenant", ["tenantId"])
     .index("by_reservation", ["reservationId"])
     .index("by_payee", ["payeeUserId"]),
+
+  /**
+   * Kit Protection (Addendum 1 §3.9, Pricing v2 §5) — a self-funded **discretionary
+   * guarantee**, explicitly NOT insurance (`isInsurance: false`), capping customer
+   * liability. Claims are adjudicated at the operator's discretion.
+   */
+  protectionPlans: defineTable({
+    tenantId: v.id("tenants"),
+    name: v.string(),
+    feeMinor: v.number(),
+    coverageCapMinor: v.number(),
+    isInsurance: v.boolean(), // always false — discretionary guarantee, no insurance licence
+    terms: v.optional(v.string()),
+    active: v.boolean(),
+  }).index("by_tenant", ["tenantId"]),
+
+  protectionClaims: defineTable({
+    tenantId: v.id("tenants"),
+    reservationId: v.id("reservations"),
+    userId: v.id("users"),
+    type: v.union(v.literal("lost"), v.literal("stolen"), v.literal("damaged")),
+    amountClaimedMinor: v.number(),
+    evidencePhotoIds: v.array(v.string()),
+    status: v.union(v.literal("open"), v.literal("approved"), v.literal("denied")),
+    payoutMinor: v.optional(v.number()),
+    decidedByUserId: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_reservation", ["reservationId"])
+    .index("by_user", ["userId"])
+    .index("by_status", ["status"]),
 
   // -------------------------------------------------------------------------
   // Social: reviews & favourites
@@ -1095,6 +1143,25 @@ export default defineSchema({
     .index("by_tenant", ["tenantId"])
     .index("by_referrer", ["referrerUserId"])
     .index("by_code", ["code"]),
+
+  /**
+   * Rescue-moment UGC engine (Pricing v2 §6.2) — a post-rescue share prompt that
+   * captures an authentic "[brand] saved my trip" story and rewards the customer
+   * with wallet credit.
+   */
+  ugcShares: defineTable({
+    tenantId: v.id("tenants"),
+    reservationId: v.id("reservations"),
+    userId: v.id("users"),
+    brandId: v.optional(v.id("brands")),
+    text: v.optional(v.string()),
+    rewardMinor: v.number(),
+    status: v.union(v.literal("prompted"), v.literal("shared"), v.literal("rewarded")),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_reservation", ["reservationId"])
+    .index("by_user", ["userId"]),
 
   // -------------------------------------------------------------------------
   // Ops

@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
+import type * as brandDrop from "../brandDrop.js";
 import type * as catalogue from "../catalogue.js";
 import type * as chat from "../chat.js";
 import type * as content from "../content.js";
@@ -28,6 +29,7 @@ import type * as lib_notify from "../lib/notify.js";
 import type * as lib_paymentAdapter from "../lib/paymentAdapter.js";
 import type * as lib_payments from "../lib/payments.js";
 import type * as lib_pricing from "../lib/pricing.js";
+import type * as lib_protection from "../lib/protection.js";
 import type * as lib_rbac from "../lib/rbac.js";
 import type * as lib_reservationStateMachine from "../lib/reservationStateMachine.js";
 import type * as lib_secret from "../lib/secret.js";
@@ -37,6 +39,7 @@ import type * as notifications from "../notifications.js";
 import type * as partner from "../partner.js";
 import type * as payments from "../payments.js";
 import type * as payouts from "../payouts.js";
+import type * as protection from "../protection.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
 import type * as reviews from "../reviews.js";
@@ -44,6 +47,7 @@ import type * as seed from "../seed.js";
 import type * as servicer from "../servicer.js";
 import type * as spots from "../spots.js";
 import type * as tenants from "../tenants.js";
+import type * as ugc from "../ugc.js";
 import type * as users from "../users.js";
 
 import type {
@@ -55,6 +59,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
+  brandDrop: typeof brandDrop;
   catalogue: typeof catalogue;
   chat: typeof chat;
   content: typeof content;
@@ -73,6 +78,7 @@ declare const fullApi: ApiFromModules<{
   "lib/paymentAdapter": typeof lib_paymentAdapter;
   "lib/payments": typeof lib_payments;
   "lib/pricing": typeof lib_pricing;
+  "lib/protection": typeof lib_protection;
   "lib/rbac": typeof lib_rbac;
   "lib/reservationStateMachine": typeof lib_reservationStateMachine;
   "lib/secret": typeof lib_secret;
@@ -82,6 +88,7 @@ declare const fullApi: ApiFromModules<{
   partner: typeof partner;
   payments: typeof payments;
   payouts: typeof payouts;
+  protection: typeof protection;
   regions: typeof regions;
   reservations: typeof reservations;
   reviews: typeof reviews;
@@ -89,6 +96,7 @@ declare const fullApi: ApiFromModules<{
   servicer: typeof servicer;
   spots: typeof spots;
   tenants: typeof tenants;
+  ugc: typeof ugc;
   users: typeof users;
 }>;
 

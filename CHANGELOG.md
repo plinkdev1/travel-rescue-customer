@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.34.0] — 2026-06-14
+
+Revision v2 — Phase R5: protection guarantee + Brand Drop + UGC.
+
+### Added
+- **`protection.ts`** + `protectionPlans`/`protectionClaims` + `lib/protection.ts` — Kit Protection as a
+  **self-funded discretionary guarantee** (never insurance): file (gated on opt-in), adjudicate (staff),
+  capped wallet payout. **`brandDrop.ts`** + `brandDropItems` (+ `kitSkus.brandDropItemIds`, `brands.ugcOptIn`).
+  **`ugc.ts`** + `ugcShares` — idempotent post-rescue share prompt + one-time wallet reward.
+  Tests: `lib/protection.test.ts` (3) + `protectionUgc.test.ts` (3). **115 tests**, typecheck clean.
+
 ## [0.33.0] — 2026-06-14
 
 Revision v2 — Phase R4: fulfilment + sealed-custody chain.

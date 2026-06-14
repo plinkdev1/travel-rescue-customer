@@ -16,8 +16,8 @@ only after the whole ecosystem is done + signed off.
 | **R2** | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, modular `computeModularQuote` (kit fee + per-component daily + buyout ceilings + deposit + protection) | ✅ done (100 tests) |
 | **R3** | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, kit seal-state machine + integrity/trust guards | ✅ done (107 tests) |
 | **R4** | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ✅ done (109 tests) |
-| R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ next |
-| R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ |
+| **R5** | Protection (discretionary guarantee) + Brand Drop + UGC | ✅ done (115 tests) |
+| R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ next |
 | R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ |
 | R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ |
 | R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ |
@@ -70,3 +70,11 @@ only after the whole ecosystem is done + signed off.
   photos are string refs for the PoC.
 - Tests: `fulfilment.test.ts` (2) — the full order-ahead chain end-to-end + the guard rejections (wrong seal,
   missing return photos, a sealed_only node attempting QC, a customer attempting a hub hop).
+
+## R5 — what shipped
+- **`protectionPlans` + `protectionClaims`** + **`protection.ts`** — `fileClaim` (customer, gated on
+  `protectionOptIn`), `decideClaim` (staff `payouts:manage` → capped payout to the customer's wallet),
+  `myClaims`/`listOpen`. `lib/protection.ts` — pure capped payout + the hard `isInsurance:false` invariant.
+- **`brandDropItems`** + **`brandDrop.ts`** (`listForTenant`/`add`); `kitSkus.brandDropItemIds`; `brands.ugcOptIn`.
+- **`ugcShares`** + **`ugc.ts`** — `requestShare` (idempotent post-rescue prompt) + `recordShare` (one-time wallet reward).
+- Tests: `lib/protection.test.ts` (3) + `protectionUgc.test.ts` (3).
