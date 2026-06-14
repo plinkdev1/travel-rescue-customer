@@ -1,0 +1,37 @@
+# Revision v2 — engineering tracker
+
+The logic/ops revision (node + trust model · sealed custody chain · modular rent/keep
+pricing · fulfilment modes · protection-as-guarantee · brand-drop/UGC) and the final
+open-core split. Brand-clean engineering notes only — business strategy lives in the
+internal (private) docs, never here.
+
+**Build rules:** additive + migration-guarded; `lib/reservationStateMachine.ts` stays the
+single source of truth for transitions; `test` + `typecheck` green at every phase; one
+phase at a time with a manual checkpoint before the next; the open-core split is **last**,
+only after the whole ecosystem is done + signed off.
+
+| Phase | Scope | Status |
+|---|---|---|
+| **R1** | Node & trust model — `nodes` (supersedes `spots`), trust tiers, roles, staff capabilities, `spots→nodes` migration | ✅ done (94 tests) |
+| R2 | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, `pricing.quote` v2 (kit fee + per-component daily + buyout ceilings + deposit + protection) | ⏳ next |
+| R3 | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, buyout auto-convert | ⏳ |
+| R4 | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ⏳ |
+| R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ |
+| R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ |
+| R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ |
+| R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ |
+| R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ |
+| R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ |
+| R11 | Satellites + ecosystem — servicer→QC, driver→courier; flow docs; screenshots; bundle refresh | ⏳ |
+| **R12** | **Open-core split (LAST)** — private `travel-rescue-backend` + sandbox/prod, demo public client, editions (Community/Lite/Premium), licences, secret-scan | ⏳ |
+
+## R1 — what shipped
+- `nodes` table: `trustTier` (`trusted` may open contents · `sealed_only` never opens), `roles[]`
+  (`assembly_hub`/`qc_hub`/`dispense_point`/`return_point`/`locker`/`concierge`), capacity-by-SKU, locker config,
+  region/geo/owner, `legacySpotId` back-ref.
+- `users.providerProfile.capabilities` extended with v2 staff caps (`assembler`/`qc_inspector`/`dispenser`/
+  `receiver`/`courier`/`concierge`) + optional `homeNodeId`.
+- `lib/nodes.ts` — pure trust/role rules (a `sealed_only` node can never open, even with the capability).
+- `nodes.ts` — `nearby` / `list` / `get` + idempotent `migrateFromSpots` (legacy spots → `sealed_only`
+  dispense/return nodes; lockers keep the locker role).
+- Tests: `lib/nodes.test.ts` (5) + `nodes.test.ts` (2). `spots` and all existing flows untouched.

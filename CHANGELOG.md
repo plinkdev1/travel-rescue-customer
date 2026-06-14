@@ -3,6 +3,19 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.30.0] — 2026-06-14
+
+Revision v2 — Phase R1: node & trust model.
+
+### Added
+- **** table (supersedes ): trust tiers ( may open contents ·  never opens),
+  roles (assembly_hub/qc_hub/dispense_point/return_point/locker/concierge), capacity-by-SKU, locker config,
+   back-ref. Extended provider capabilities (assembler/qc_inspector/dispenser/receiver/courier/
+  concierge) + .
+- **** (pure trust/role rules) + **** (// + idempotent
+  ).  + all current flows untouched. **94 tests** (87+7), typecheck clean.
+- **** — engineering phase tracker (R1–R12).
+
 ## [0.29.3] — 2026-06-14
 
 Phase H — dependency pass (zeroed).

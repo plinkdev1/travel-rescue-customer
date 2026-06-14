@@ -99,17 +99,28 @@ const providerProfile = v.object({
   type: v.union(v.literal("spot"), v.literal("agent"), v.literal("driver"), v.literal("servicer"), v.literal("host")),
   capabilities: v.array(
     v.union(
+      // legacy (E10) capabilities — kept for back-compat
       v.literal("handover"),
       v.literal("intake"),
       v.literal("delivery"),
       v.literal("pickup"),
       v.literal("storage"),
+      // v2 node-staff capabilities (Addendum 1 §1.4) — must match the node's role + trust tier
+      v.literal("assembler"),
+      v.literal("qc_inspector"),
+      v.literal("dispenser"),
+      v.literal("receiver"),
+      v.literal("courier"),
+      v.literal("concierge"),
     ),
   ),
   serviceTypes: v.optional(
     v.array(v.union(v.literal("laundry"), v.literal("repair"), v.literal("replace"), v.literal("recycle"))),
   ),
   vehicle: v.optional(v.string()),
+  // v2: the trusted/sealed node this staff member operates at (their capabilities
+  // must be compatible with the node's role + trust tier).
+  homeNodeId: v.optional(v.id("nodes")),
   payoutAccountId: v.optional(v.string()),
   ratingAvg: v.number(),
   ratingCount: v.number(),
@@ -129,6 +140,29 @@ const appSurface = v.union(
   v.literal("admin"),
   v.literal("servicer"),
   v.literal("driver"),
+);
+
+// v2 node & trust model (Addendum 1 §1). Every physical location is a `node` with
+// a trust tier and one or more roles. Only `trusted` nodes may OPEN kit contents
+// (assemble/seal/inspect/launder); `sealed_only` nodes (3rd-party spots + lockers)
+// handle sealed units only and never open. See lib/nodes.ts for the rules.
+const trustTier = v.union(v.literal("trusted"), v.literal("sealed_only"));
+const nodeRole = v.union(
+  v.literal("assembly_hub"), // assemble + outbound seal (trusted only)
+  v.literal("qc_hub"), // open returns + inspect + launder + repack + reseal (trusted only)
+  v.literal("dispense_point"), // hand over sealed kits (any tier)
+  v.literal("return_point"), // receive sealed returns (any tier)
+  v.literal("locker"), // self-service sealed dispense/return (sealed_only)
+  v.literal("concierge"), // staffed show-and-seal (trusted only)
+);
+const nodeType = v.union(
+  v.literal("cafe"),
+  v.literal("shop"),
+  v.literal("hotel"),
+  v.literal("locker"),
+  v.literal("warehouse"),
+  v.literal("operated"),
+  v.literal("host"),
 );
 
 export default defineSchema({
@@ -298,6 +332,54 @@ export default defineSchema({
     .index("by_region_status", ["serviceRegionId", "status"])
     .index("by_geohash", ["geohash"])
     .index("by_owner", ["ownerUserId"]),
+
+  /**
+   * Nodes (Addendum 1 §1) — the v2 supply model that supersedes `spots`. Every
+   * physical location is a node with a `trustTier` + `roles[]`. Legacy `spots`
+   * are migrated 1:1 (see nodes.migrateFromSpots) as `sealed_only`
+   * dispense/return points; `spots` stays readable until the apps adopt nodes.
+   */
+  nodes: defineTable({
+    tenantId: v.id("tenants"),
+    serviceRegionId: v.id("serviceRegions"),
+    ownerUserId: v.optional(v.id("users")),
+    name: v.string(),
+    type: nodeType,
+    trustTier,
+    roles: v.array(nodeRole),
+    description: v.optional(v.string()),
+    photoUrls: v.optional(v.array(v.string())),
+    geo,
+    geohash: v.string(),
+    placeId: v.optional(v.string()),
+    addressFormatted: v.string(),
+    hours: weeklyHours,
+    status: v.union(v.literal("active"), v.literal("paused"), v.literal("pending")),
+    // Sealed units on hand by SKU (kitSkus arrive in R2; keyed by skuId string).
+    capacityBySku: v.optional(v.record(v.string(), v.number())),
+    lockerConfig: v.optional(
+      v.object({ bays: v.number(), accessType: v.union(v.literal("code"), v.literal("qr")) }),
+    ),
+    ratingAvg: v.number(),
+    ratingCount: v.number(),
+    badges: v.array(
+      v.union(v.literal("travellers_choice"), v.literal("new"), v.literal("eco")),
+    ),
+    discountPct: v.optional(v.number()),
+    priceFromMinor: v.number(),
+    partnerStripeAccountId: v.optional(v.string()),
+    isPlatformOwned: v.boolean(),
+    // Back-reference to the legacy spot this node was migrated from (idempotent migration).
+    legacySpotId: v.optional(v.id("spots")),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_status", ["tenantId", "status"])
+    .index("by_region", ["serviceRegionId"])
+    .index("by_region_status", ["serviceRegionId", "status"])
+    .index("by_geohash", ["geohash"])
+    .index("by_owner", ["ownerUserId"])
+    .index("by_trustTier", ["tenantId", "trustTier"])
+    .index("by_legacy_spot", ["legacySpotId"]),
 
   // -------------------------------------------------------------------------
   // Catalogue: tiers, items, brands
