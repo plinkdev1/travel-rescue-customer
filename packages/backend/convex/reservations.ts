@@ -14,6 +14,7 @@ import { applyPct } from "./lib/money";
 import { assertTransition } from "./lib/reservationStateMachine";
 import { providerContext } from "./payments";
 import { runPaymentOp } from "./lib/paymentAdapter";
+import { notify } from "./lib/notify";
 
 const DEFAULT_WAIVER_MINOR = 1000;
 
@@ -282,6 +283,15 @@ export const createReservation = mutation({
 
     if (codeDoc) await ctx.db.patch(codeDoc._id, { redeemedCount: codeDoc.redeemedCount + 1 });
     if (user && q.creditAppliedMinor > 0) await ctx.db.patch(user._id, { walletCreditMinor: user.walletCreditMinor - q.creditAppliedMinor });
+
+    const tierName = tier.name;
+    await notify(ctx, {
+      userId: args.userId,
+      type: "reservation_confirmed",
+      title: "Reservation confirmed",
+      body: `Your ${tierName} kit is booked${qr ? ` (${qr})` : ""}.`,
+      data: { reservationId },
+    });
 
     return { reservationId, totalMinor: q.totalMinor, depositMinor: q.depositMinor, currency, provider, testMode: pctx.mode === "test", mode: pctx.mode };
   },

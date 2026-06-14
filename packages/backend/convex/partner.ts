@@ -12,6 +12,15 @@ import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { settleReservationParties } from "./payouts";
+import { notify } from "./lib/notify";
+
+const STATUS_NOTE: Record<string, { title: string; body: string }> = {
+  dispatched: { title: "Kit dispatched", body: "Your agent is on the way — track them live." },
+  active: { title: "Kit handed over", body: "Your rescue kit is now active. Enjoy your trip!" },
+  return_initiated: { title: "Return started", body: "Your return is in progress." },
+  returned: { title: "Return received", body: "Thanks — your kit is back. Your deposit will be released." },
+  completed: { title: "Trip complete", body: "All done! Tap to rate the partners who helped." },
+};
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 const QUEUE_STATES: ReservationStatus[] = ["confirmed", "dispatched", "picked_up", "active"];
@@ -108,6 +117,10 @@ export const advanceStatus = mutation({
       const kitState = to === "picked_up" || to === "active" ? "out" : to === "returned" ? "returned_dirty" : undefined;
       if (kitState) await ctx.db.patch(r.physicalKitId, { state: kitState });
     }
+    // Notify the customer of the status change (event-driven notification centre).
+    const note = STATUS_NOTE[to];
+    if (note) await notify(ctx, { userId: r.userId, type: `reservation_${to}`, title: note.title, body: note.body, data: { reservationId: r._id } });
+
     // On completion, settle the static parties (handler / returner / storage).
     // Idempotent — driver legs + servicer jobs already settled themselves (E11).
     if (to === "completed") {

@@ -3,6 +3,17 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.25.0] — 2026-06-14
+
+Event-driven notifications.
+
+### Added
+- `lib/notify.ts` helper; notifications now fire on real events instead of only the seed:
+  **booking** (`createReservation` → "Reservation confirmed"), **status changes**
+  (`partner.advanceStatus` → dispatched / handed over / return received / trip complete), and **driver legs**
+  (`driver.completeLeg` → kit delivered / return collected). Push + email channels deliver once those keys
+  are set in Admin. +1 test. **81 green.**
+
 ## [0.24.0] — 2026-06-14
 
 Customer app fully session-aware.

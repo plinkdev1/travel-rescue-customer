@@ -12,6 +12,7 @@ import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { computePayouts, applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
+import { notify } from "./lib/notify";
 
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
 const LEG_STATES: ReservationStatus[] = ["confirmed", "dispatched", "picked_up", "active", "return_initiated"];
@@ -98,6 +99,14 @@ export const completeLeg = mutation({
       status: next,
       timeline: [...r.timeline, { status: next, at: Date.now(), byUserId: actor._id, note: lt === "delivery" ? "Delivered to customer" : "Return collected" }],
     });
+    await notify(ctx, {
+      userId: r.userId,
+      type: lt === "delivery" ? "kit_delivered" : "return_collected",
+      title: lt === "delivery" ? "Kit delivered" : "Return collected",
+      body: lt === "delivery" ? "Your rescue kit has arrived. Enjoy!" : "Your driver has collected the return.",
+      data: { reservationId: r._id },
+    });
+
     const tenant = await ctx.db.get(r.tenantId);
     const bd = computePayouts({
       rentalMinor: r.rentalMinor,

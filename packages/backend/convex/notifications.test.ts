@@ -29,6 +29,40 @@ describe("notifications centre", () => {
     expect(count).toBe(inbox.unread);
   });
 
+  test("notifications are event-driven: booking + status changes add to the inbox", async () => {
+    const t = await seeded();
+    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    const before = (await t.query(api.notifications.listForUser, { userId: customer._id })).items.length;
+
+    const tiers = await t.query(api.catalogue.listTiers, {});
+    const lisbon = (await t.run(async (ctx: any) =>
+      (await ctx.db.query("serviceRegions").collect()).find((r: any) => r.name === "Lisbon"),
+    ))!;
+    const spots = await t.query(api.spots.nearby, { regionId: lisbon._id });
+    const start = Date.UTC(2026, 8, 1);
+    const out = await t.mutation(api.reservations.createReservation, {
+      userId: customer._id,
+      tierId: tiers[1]._id,
+      startAt: start,
+      endAt: start + 2 * 86400000,
+      fulfillmentMode: "spot_pickup",
+      spotId: spots[0]._id,
+    });
+
+    const afterBooking = await t.query(api.notifications.listForUser, { userId: customer._id });
+    expect(afterBooking.items.length).toBe(before + 1);
+    expect(afterBooking.items[0].type).toBe("reservation_confirmed");
+
+    // An agent advancing the reservation notifies the customer.
+    const agentId = await t.run(async (ctx: any) =>
+      (await ctx.db.query("users").collect()).find((u: any) => u.roles.includes("agent"))._id,
+    );
+    await t.mutation(api.partner.advanceStatus, { actorAgentId: agentId, reservationId: out.reservationId, to: "active" });
+    const afterActive = await t.query(api.notifications.listForUser, { userId: customer._id });
+    expect(afterActive.items[0].type).toBe("reservation_active");
+    expect(afterActive.unread).toBeGreaterThan(afterBooking.unread);
+  });
+
   test("markAllRead clears the unread count; markRead clears one", async () => {
     const t = await seeded();
     const customer = (await t.query(api.users.getDemoCustomer, {}))!;

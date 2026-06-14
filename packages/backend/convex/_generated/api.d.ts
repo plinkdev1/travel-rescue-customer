@@ -19,6 +19,7 @@ import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_fees from "../lib/fees.js";
 import type * as lib_geo from "../lib/geo.js";
 import type * as lib_money from "../lib/money.js";
+import type * as lib_notify from "../lib/notify.js";
 import type * as lib_paymentAdapter from "../lib/paymentAdapter.js";
 import type * as lib_payments from "../lib/payments.js";
 import type * as lib_pricing from "../lib/pricing.js";
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   "lib/fees": typeof lib_fees;
   "lib/geo": typeof lib_geo;
   "lib/money": typeof lib_money;
+  "lib/notify": typeof lib_notify;
   "lib/paymentAdapter": typeof lib_paymentAdapter;
   "lib/payments": typeof lib_payments;
   "lib/pricing": typeof lib_pricing;
