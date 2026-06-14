@@ -223,6 +223,24 @@ export default defineSchema({
     fulfillmentModes: v.array(fulfillmentMode),
     // Free-form, forward-compatible description of catalogue semantics per vertical.
     verticalConfig: v.optional(v.record(v.string(), v.any())),
+    // v2 deployment config (Addendum 1 §7) — the per-tenant switches that let the same
+    // code serve owned-hub / partner-hub / pure-sealed-locker deployments + gate features.
+    featureConfig: v.optional(
+      v.object({
+        deploymentShape: v.union(v.literal("A_owned_hub"), v.literal("B_partner_hub"), v.literal("C_central_sealed")),
+        trustedHubOwnership: v.union(v.literal("platform"), v.literal("partner"), v.literal("mixed")),
+        fulfilmentModes: v.array(fulfilmentModeV2),
+        lockersEnabled: v.boolean(),
+        conciergeEnabled: v.boolean(),
+        deliveryEnabled: v.boolean(),
+        protectionEnabled: v.boolean(),
+        protectionIsInsurance: v.boolean(), // false by invariant
+        brandDropEnabled: v.boolean(),
+        ugcEngineEnabled: v.boolean(),
+        componentKeepEnabled: v.boolean(),
+        sizingModel: v.union(v.literal("tiered_sizes"), v.literal("generous_unisex")),
+      }),
+    ),
     // Exactly one active payment processor (mutual exclusion); LS = Merchant of Record.
     // See lib/payments.ts — validated by assertSinglePaymentProvider.
     paymentConfig: v.object({

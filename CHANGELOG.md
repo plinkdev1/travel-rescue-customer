@@ -3,6 +3,16 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.35.0] — 2026-06-14
+
+Revision v2 — Phase R6: feature flags + deployment shapes A/B/C.
+
+### Added
+- `tenants.featureConfig` + **`lib/featureFlags.ts`** (`resolveFeatureConfig` — defaults + tenant overrides +
+  invariants: protection-never-insurance, modes ∩ deployment-shape) + **`config.ts`** (`effective` query +
+  `setFeatureConfig` admin mutation). Flipping the deployment shape reconfigures available fulfilment modes
+  with no code change. `lib/featureFlags.test.ts` (5) + `config.test.ts` (1). **121 tests**, typecheck clean.
+
 ## [0.34.0] — 2026-06-14
 
 Revision v2 — Phase R5: protection guarantee + Brand Drop + UGC.

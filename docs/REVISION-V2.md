@@ -17,8 +17,8 @@ only after the whole ecosystem is done + signed off.
 | **R3** | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, kit seal-state machine + integrity/trust guards | ✅ done (107 tests) |
 | **R4** | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ✅ done (109 tests) |
 | **R5** | Protection (discretionary guarantee) + Brand Drop + UGC | ✅ done (115 tests) |
-| R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ next |
-| R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ |
+| **R6** | Feature flags / deployment shapes A/B/C (per-tenant config) | ✅ done (121 tests) |
+| R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ next |
 | R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ |
 | R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ |
 | R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ |
