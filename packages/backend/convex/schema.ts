@@ -68,6 +68,12 @@ const fulfillmentMode = v.union(
   v.literal("locker"),
 );
 
+// v2 fulfilment axis (Addendum 1 §2): how/when the kit is sealed. Combined with an
+// `isDelivery` flag. Plus the per-component rent/keep choice for modular pricing.
+const fulfilmentModeV2 = v.union(v.literal("order_ahead"), v.literal("instant"), v.literal("concierge"));
+const componentChoice = v.union(v.literal("rent"), v.literal("keep"));
+const componentTypeLit = v.union(v.literal("bag"), v.literal("clothing"), v.literal("footwear"));
+
 const userRole = v.union(
   v.literal("owner"), // tenant/client owner — superadmin (provisions all accounts)
   v.literal("customer"),
@@ -555,7 +561,7 @@ export default defineSchema({
         number: v.string(),
         appliedByUserId: v.optional(v.id("users")),
         appliedAt: v.number(),
-        photoId: v.optional(v.id("_storage")),
+        photoId: v.optional(v.string()),
       }),
     ),
     returnSeal: v.optional(
@@ -563,7 +569,7 @@ export default defineSchema({
         number: v.string(),
         appliedByCustomer: v.boolean(),
         appliedAt: v.number(),
-        photoId: v.optional(v.id("_storage")),
+        photoId: v.optional(v.string()),
       }),
     ),
     // Exactly what was sealed in (item + variation) — the evidence baseline for disputes.
@@ -607,7 +613,8 @@ export default defineSchema({
     nodeId: v.optional(v.id("nodes")),
     sealNumberSeen: v.optional(v.string()),
     sealIntegrity: v.union(v.literal("ok"), v.literal("broken"), v.literal("mismatch"), v.literal("missing")),
-    photoIds: v.array(v.id("_storage")),
+    photoIds: v.array(v.string()), // photo refs/URLs (PoC) — swap to _storage ids when uploads are wired
+
     note: v.optional(v.string()),
     createdAt: v.number(),
   })
@@ -666,6 +673,36 @@ export default defineSchema({
     deliveryDriverId: v.optional(v.id("users")),
     returnDriverId: v.optional(v.id("users")),
     serviceJobId: v.optional(v.id("serviceJobs")),
+    // --- v2 sealed-custody + modular fields (Addendum 1 §3.7), additive/optional ---
+    fulfilmentModeV2: v.optional(fulfilmentModeV2),
+    isDelivery: v.optional(v.boolean()),
+    skuId: v.optional(v.id("kitSkus")),
+    sizeCode: v.optional(v.string()),
+    variantKey: v.optional(v.string()),
+    componentChoices: v.optional(
+      v.object({
+        bag: v.optional(componentChoice),
+        clothing: v.optional(componentChoice),
+        footwear: v.optional(componentChoice),
+      }),
+    ),
+    buyoutAutoConverted: v.optional(v.array(componentTypeLit)),
+    pricingV2: v.optional(
+      v.object({
+        kitFeeMinor: v.number(),
+        protectionMinor: v.number(),
+        componentChargeMinor: v.number(),
+        depositMinor: v.number(),
+        totalMinor: v.number(),
+        currency: v.string(),
+      }),
+    ),
+    protectionOptIn: v.optional(v.boolean()),
+    outboundCustodyOk: v.optional(v.boolean()),
+    returnCustodyOk: v.optional(v.boolean()),
+    dispenseNodeId: v.optional(v.id("nodes")),
+    returnNodeId: v.optional(v.id("nodes")),
+    lockerAccessCode: v.optional(v.string()),
     timeline: v.array(
       v.object({
         status: reservationStatusValidator,
@@ -853,6 +890,7 @@ export default defineSchema({
       v.literal("repair"),
       v.literal("replace"),
       v.literal("recycle"),
+      v.literal("qc_return"), // v2 — QC inspection of a sealed return at a qc_hub
     ),
     status: v.union(
       v.literal("requested"),
@@ -870,6 +908,7 @@ export default defineSchema({
       ),
     ),
     inspectionNotes: v.optional(v.string()),
+    custodyEventIds: v.optional(v.array(v.id("custodyEvents"))), // v2 — QC evidence chain
     costMinor: v.number(),
     createdAt: v.number(),
     completedAt: v.optional(v.number()),
@@ -877,6 +916,28 @@ export default defineSchema({
     .index("by_kit", ["physicalKitId"])
     .index("by_partner", ["servicePartnerId"])
     .index("by_servicer", ["servicerUserId"])
+    .index("by_status", ["status"]),
+
+  /**
+   * Assembly jobs (Addendum 1 §3.8) — a hub assembles a kit to-order (for a
+   * reservation) or to-stock (replenish a SKU), then applies the outbound seal.
+   * Runs only at a `trusted` assembly_hub node.
+   */
+  assemblyJobs: defineTable({
+    tenantId: v.id("tenants"),
+    reservationId: v.optional(v.id("reservations")),
+    skuId: v.id("kitSkus"),
+    hubNodeId: v.id("nodes"),
+    assignedUserId: v.optional(v.id("users")),
+    physicalKitId: v.optional(v.id("physicalKits")),
+    type: v.union(v.literal("to_order"), v.literal("to_stock")),
+    status: v.union(v.literal("queued"), v.literal("assembling"), v.literal("sealed"), v.literal("staged")),
+    sealNumber: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_hub", ["hubNodeId"])
+    .index("by_reservation", ["reservationId"])
     .index("by_status", ["status"]),
 
   /** Admin actions, money events, status overrides. */

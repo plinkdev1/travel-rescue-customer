@@ -15,8 +15,8 @@ only after the whole ecosystem is done + signed off.
 | **R1** | Node & trust model — `nodes` (supersedes `spots`), trust tiers, roles, staff capabilities, `spots→nodes` migration | ✅ done (94 tests) |
 | **R2** | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, modular `computeModularQuote` (kit fee + per-component daily + buyout ceilings + deposit + protection) | ✅ done (100 tests) |
 | **R3** | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, kit seal-state machine + integrity/trust guards | ✅ done (107 tests) |
-| R4 | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ⏳ next |
-| R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ |
+| **R4** | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ✅ done (109 tests) |
+| R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ next |
 | R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ |
 | R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ |
 | R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ |
@@ -57,3 +57,16 @@ only after the whole ecosystem is done + signed off.
 - New **`lib/custody.ts`** — pure kit-seal state machine + the integrity rule (any non-`ok` seal auto-flags)
   + the trust guard (opening hops `hub_sealed`/`opened_at_qc` are rejected at `sealed_only` nodes).
 - Tests: `lib/custody.test.ts` (7).
+
+## R4 — what shipped
+- New **`fulfilment.ts`** module — the live sealed-custody lifecycle: `enqueueAssembly` → `seal` → `stage` →
+  `dispense` → `openByCustomer` → `startReturn` → `submitReturn` (GATED on return seal + contents photo +
+  sealed-bag photo) → `receiveAtNode` → `qcOpen` → `qcComplete`.
+- Every hop writes a `custodyEvent`; guards enforced server-side: opening hops (`seal`, `qcOpen`) require a
+  `trusted` node; `dispense`/`receive` require the matching node role; a seal-integrity mismatch blocks the
+  hop; customer hops verify reservation ownership; all moves go through the reservation + kit state machines.
+- New **`assemblyJobs`** table; reservation v2 fields (`fulfilmentModeV2`, `componentChoices`, custody flags,
+  dispense/return nodes, locker code); `serviceJobs` gains the `qc_return` type + `custodyEventIds`. Custody
+  photos are string refs for the PoC.
+- Tests: `fulfilment.test.ts` (2) — the full order-ahead chain end-to-end + the guard rejections (wrong seal,
+  missing return photos, a sealed_only node attempting QC, a customer attempting a hub hop).

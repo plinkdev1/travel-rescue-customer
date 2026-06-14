@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.33.0] — 2026-06-14
+
+Revision v2 — Phase R4: fulfilment + sealed-custody chain.
+
+### Added
+- **`fulfilment.ts`** — enqueueAssembly → seal → stage → dispense → openByCustomer → startReturn →
+  submitReturn (gated on seal + 2 photos) → receiveAtNode → qcOpen → qcComplete. Each hop writes a
+  `custodyEvent`; guards enforce trusted-only opening, dispense/receive role checks, seal-integrity blocking,
+  and reservation/kit state-machine transitions. New `assemblyJobs` table; reservation v2 fields;
+  `serviceJobs` gains `qc_return`. `fulfilment.test.ts` (2 — full chain + guards). **109 tests**, typecheck clean.
+
 ## [0.32.0] — 2026-06-14
 
 Revision v2 — Phase R3: seal lifecycle + custody chain.
