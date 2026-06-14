@@ -37,10 +37,10 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 - ⏳ H.4 **Vertical-adaptability note** in each README — explicit that the platform adapts on-demand (under contract) to other multi-sided marketplaces (ride-hailing, sharing, delivery, rentals) without leaking the full playbook.
 
 ## Phase I — New repos/apps (delivered as ZIPs for manual push)
-- ✅ I.1 **`travel-rescue-website`** (2026-06-14, v0.1.0) — brandable marketing landing site (Vite+React+TS+Tailwind, **builds clean**): hero, how-it-works, kit tiers, host/partner section (phone-less walk-in story), city grid, FAQ. All copy config-driven (`branding.config.ts`); original brand-clean design. Screenshots captured. Delivered as ZIP.
+- ✅ I.1 **`travel-rescue-website`** (2026-06-14) — v0.1.0 then **v0.2.0** upgraded to a full conversion landing (search hero, trust metrics, live reviews, delivery/app/comparison sections, city directory, rich footer) closely matching a best-in-class luggage-marketplace layout; brand-clean, builds clean. ZIP.
 - ✅ I.2 **`travel-rescue-operator-toolkit`** (2026-06-14, v0.1.0) — Vite+React+TS+Tailwind SPA, **builds clean**: Revenue Estimator (6/12/24-mo P&L + chart + CSV), Data Importer (CSV/TSV→mapped `spots` JSON), Ops Handbook Generator (→ Markdown). White-label via `branding.config.ts`. Screenshots captured. Delivered as ZIP for a new repo.
-- ✅ I.3 **`travel-rescue-ecosystem`** (2026-06-14) — v0.1.0 hub README + docs; **v0.2.0 distribution bundle** adds VERSIONS.md manifest, `snapshot/` (every repo README+CHANGELOG) + `gallery/` (hero per surface) once website + toolkit existed. Brand-clean. ZIP for a new repo.
-- ⏳ I.4 **`travel-rescue-internal-ops`** — creators'/internal ops repo (runbooks, release process, support SOPs, incident response, internal dashboards spec).
+- ✅ I.3 **`travel-rescue-ecosystem`** (2026-06-14) — **v0.3.0 complete bundle**: `repos/` holds the FULL SOURCE of all 8 repos (deps/build excluded) + `gallery/` + `VERSIONS.md` + docs. (Superseded the v0.1/v0.2 link-only hub.) ZIP.
+- ✅ I.4 **`travel-rescue-internal-ops`** (2026-06-14, v0.1.0) — creators' ops: README + release-process, runbooks, support-SOPs, incident-response, on-call, internal-dashboards, security-access. Delivered as ZIP.
 
 ## Reference review (from the dog-ID ecosystem, to fold in here)
 - Ecosystem hub README pattern (badges, five-app matrix, ASCII architecture, business-model table, white-label section, docs map, roadmap, FAQ, "distribution snapshot").
