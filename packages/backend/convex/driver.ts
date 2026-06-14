@@ -12,6 +12,7 @@ import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { computePayouts, applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
+import { describeLeg, canTakeLeg } from "./lib/dispatch";
 import { notify } from "./lib/notify";
 
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
@@ -27,12 +28,15 @@ async function legView(ctx: any, r: any, driverId?: Id<"users">) {
   const address = r.deliveryAddressId ? await ctx.db.get(r.deliveryAddressId) : null;
   const region = await ctx.db.get(r.serviceRegionId);
   const lt = legType(r.status);
+  const job = describeLeg(lt);
   const tenant = await ctx.db.get(r.tenantId);
   const cfg = tenant?.feeConfig ?? DEFAULT_FEE_CONFIG;
   return {
     _id: r._id,
     status: r.status,
     legType: lt,
+    category: job.category,
+    categoryLabel: job.categoryLabel,
     tierName: tier?.name ?? "Rescue kit",
     customerName: customer?.name ?? "Traveller",
     addressFormatted: address?.formatted ?? region?.name ?? null,
@@ -47,8 +51,19 @@ export const legQueue = query({
   args: { driverId: v.optional(v.id("users")), ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
+    // Capability-gate: when a specific driver asks, only show legs they can take
+    // (delivery vs return pickup). Generic/admin callers (no driverId) see all.
+    let caps: readonly string[] | null = null;
+    if (args.driverId) {
+      const driver = await ctx.db.get(args.driverId);
+      caps = driver?.providerProfile?.capabilities ?? [];
+    }
     const rows = (await ctx.db.query("reservations").collect()).filter(
-      (r) => r.tenantId === t._id && r.fulfillmentMode === "delivery" && LEG_STATES.includes(r.status as ReservationStatus),
+      (r) =>
+        r.tenantId === t._id &&
+        r.fulfillmentMode === "delivery" &&
+        LEG_STATES.includes(r.status as ReservationStatus) &&
+        (caps === null || canTakeLeg(caps, legType(r.status))),
     );
     rows.sort((a, b) => a.startAt - b.startAt);
     return Promise.all(rows.map((r) => legView(ctx, r, args.driverId)));

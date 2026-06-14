@@ -3,6 +3,24 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.29.0] — 2026-06-14
+
+Phase G — driver generalization (dispatch engine) + provider earnings parity verified.
+
+### Added
+- **`convex/lib/dispatch.ts`** — a pure, vertical-agnostic dispatch taxonomy. The driver surface is modelled
+  as a generic on-demand **dispatch engine** (a worker + vehicle accepts an origin→destination leg, moves
+  live, earns a fare via the multi-party payout ledger). It ships rescue-kit **delivery** + return **pickup**
+  today and documents the same engine extending to **rideshare / parcel / luggage / food** on demand.
+- **Capability-gated leg queue** — `driver.legQueue` now only shows a driver the legs their `capabilities`
+  allow (delivery vs return pickup); generic/admin callers (no driver) still see all. Each leg view also
+  carries a generic `category` + `categoryLabel`. New `convex/lib/dispatch.test.ts` (3 tests).
+
+### Verified
+- Multi-party fee/payout parity end-to-end — handler · returner · delivery · pickup · storage · servicer ·
+  host · platform · brand all settle through `lib/fees.ts`; **servicer** and **driver** earnings read the
+  `payouts` ledger by payee. **87 tests green** (was 84), typecheck clean.
+
 ## [0.28.0] — 2026-06-14
 
 Complete competitor-brand sweep (E.4) — zero third-party brand names.
