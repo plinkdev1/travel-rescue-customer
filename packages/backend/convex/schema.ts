@@ -396,6 +396,7 @@ export default defineSchema({
     dailyPriceMinor: v.number(),
     depositMinor: v.number(),
     includedCategories: v.array(v.string()),
+    sizes: v.optional(v.array(v.string())), // offered size codes (S|M|L|XL…) — v2
     brandPositioning: v.union(
       v.literal("basic"),
       v.literal("mid"),
@@ -427,6 +428,11 @@ export default defineSchema({
     brandId: v.optional(v.id("brands")),
     isSponsored: v.boolean(),
     isConsumable: v.boolean(),
+    // v2 modular components: which durable component this item is (if any), whether
+    // it's returned (vs kept/consumed), and its size variations.
+    isReturnable: v.optional(v.boolean()),
+    componentType: v.optional(v.union(v.literal("bag"), v.literal("clothing"), v.literal("footwear"))),
+    sizeVariations: v.optional(v.array(v.string())),
     variations: v.array(v.object({ type: v.string(), options: v.array(v.string()) })),
     replacementCostMinor: v.number(),
     active: v.boolean(),
@@ -444,6 +450,48 @@ export default defineSchema({
   })
     .index("by_tier", ["tierId"])
     .index("by_kitItem", ["kitItemId"]),
+
+  /**
+   * Kit SKUs (Addendum 1 §2/§3.2) — a sealable kit configuration = tier × size ×
+   * variant. Pre-sealed `physicalKits` are instances of a SKU.
+   */
+  kitSkus: defineTable({
+    tenantId: v.id("tenants"),
+    tierId: v.id("tiers"),
+    sizeCode: v.string(), // S|M|L|XL…
+    variantKey: v.string(), // brand set / contents option
+    displayName: v.string(),
+    componentRefs: v.object({
+      bagItemId: v.optional(v.id("kitItems")),
+      clothingItemId: v.optional(v.id("kitItems")),
+      footwearItemId: v.optional(v.id("kitItems")),
+    }),
+    consumableItemIds: v.array(v.id("kitItems")),
+    brandSetId: v.optional(v.id("brands")), // brand-selectable variants (Tier 3+)
+    sealable: v.boolean(),
+    active: v.boolean(),
+    sortOrder: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tier", ["tierId"])
+    .index("by_tier_size", ["tierId", "sizeCode"]),
+
+  /**
+   * Per-component pricing (Addendum 1 §3.3) — each durable component (bag /
+   * clothing / footwear) is independently rent-or-keep with a buyout ceiling.
+   */
+  componentPricing: defineTable({
+    tenantId: v.id("tenants"),
+    tierId: v.id("tiers"),
+    componentType: v.union(v.literal("bag"), v.literal("clothing"), v.literal("footwear")),
+    dailyMinor: v.number(),
+    buyoutMinor: v.number(), // accrued daily ≥ buyout → auto-convert to "kept"
+    depositMinor: v.number(), // refundable hold while rented
+    replacementMinor: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tier", ["tierId"])
+    .index("by_tier_component", ["tierId", "componentType"]),
 
   /** Partner brands supplying/sponsoring items (Merchant persona). */
   brands: defineTable({

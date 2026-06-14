@@ -3,6 +3,18 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.31.0] — 2026-06-14
+
+Revision v2 — Phase R2: kit SKUs + modular rent/keep pricing.
+
+### Added
+- **`kitSkus`** (tier × size × variant) + **`componentPricing`** (bag/clothing/footwear → daily · buyout ·
+  deposit · replacement); `tiers.sizes` + `kitItems.isReturnable/componentType/sizeVariations`.
+- **`computeModularQuote`** in `lib/pricing.ts` — pure: kit fee + per-component daily + **buyout auto-convert**
+  + deposit (returnables only) + optional Kit Protection + credit. Matches the v2 worked example
+  (€45 pay / €60 deposit). New `lib/modularPricing.test.ts` (6). Legacy `computeQuote` untouched.
+  **100 tests**, typecheck clean.
+
 ## [0.30.0] — 2026-06-14
 
 Revision v2 — Phase R1: node & trust model.

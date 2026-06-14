@@ -13,8 +13,8 @@ only after the whole ecosystem is done + signed off.
 | Phase | Scope | Status |
 |---|---|---|
 | **R1** | Node & trust model — `nodes` (supersedes `spots`), trust tiers, roles, staff capabilities, `spots→nodes` migration | ✅ done (94 tests) |
-| R2 | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, `pricing.quote` v2 (kit fee + per-component daily + buyout ceilings + deposit + protection) | ⏳ next |
-| R3 | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, buyout auto-convert | ⏳ |
+| **R2** | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, modular `computeModularQuote` (kit fee + per-component daily + buyout ceilings + deposit + protection) | ✅ done (100 tests) |
+| R3 | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, buyout auto-convert | ⏳ next |
 | R4 | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ⏳ |
 | R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ |
 | R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ |
@@ -35,3 +35,13 @@ only after the whole ecosystem is done + signed off.
 - `nodes.ts` — `nearby` / `list` / `get` + idempotent `migrateFromSpots` (legacy spots → `sealed_only`
   dispense/return nodes; lockers keep the locker role).
 - Tests: `lib/nodes.test.ts` (5) + `nodes.test.ts` (2). `spots` and all existing flows untouched.
+
+## R2 — what shipped
+- `kitSkus` (tier × size × variant → component refs + consumables + sealable) and `componentPricing`
+  (bag/clothing/footwear → daily · buyout · deposit · replacement); `tiers.sizes`;
+  `kitItems.isReturnable/componentType/sizeVariations` — all additive.
+- `lib/pricing.ts` gains **`computeModularQuote`** (pure): one-time **kit fee** + **per-component daily**
+  (rented only) + **buyout auto-convert** (accrued daily ≥ buyout ⇒ "kept", deposit dropped) + refundable
+  **deposit** (returnables only) + optional **Kit Protection** + wallet credit. The legacy `computeQuote`
+  is untouched (current booking path still works).
+- Tests: `lib/modularPricing.test.ts` (6) — reproduces the Pricing-v2 worked example exactly.
