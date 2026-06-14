@@ -37,6 +37,8 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 - ⏳ H.4 **Vertical-adaptability note** in each README — explicit that the platform adapts on-demand (under contract) to other multi-sided marketplaces (ride-hailing, sharing, delivery, rentals) without leaking the full playbook.
 
 ## Phase I — New repos/apps (delivered as ZIPs for manual push)
+> **2026-06-14 update:** new-repo READMEs upgraded to the house standard (shields badges + embedded screenshot galleries). Final versions: website v0.2.1 · operator-toolkit v0.1.1 · ecosystem v0.3.1 (complete bundle) · internal-ops v0.1.1.
+
 - ✅ I.1 **`travel-rescue-website`** (2026-06-14) — v0.1.0 then **v0.2.0** upgraded to a full conversion landing (search hero, trust metrics, live reviews, delivery/app/comparison sections, city directory, rich footer) closely matching a best-in-class luggage-marketplace layout; brand-clean, builds clean. ZIP.
 - ✅ I.2 **`travel-rescue-operator-toolkit`** (2026-06-14, v0.1.0) — Vite+React+TS+Tailwind SPA, **builds clean**: Revenue Estimator (6/12/24-mo P&L + chart + CSV), Data Importer (CSV/TSV→mapped `spots` JSON), Ops Handbook Generator (→ Markdown). White-label via `branding.config.ts`. Screenshots captured. Delivered as ZIP for a new repo.
 - ✅ I.3 **`travel-rescue-ecosystem`** (2026-06-14) — **v0.3.0 complete bundle**: `repos/` holds the FULL SOURCE of all 8 repos (deps/build excluded) + `gallery/` + `VERSIONS.md` + docs. (Superseded the v0.1/v0.2 link-only hub.) ZIP.

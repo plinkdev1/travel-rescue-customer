@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Screenshot the marketing website (hero + full page). Run from customer repo (Playwright). */
+/** Screenshot the marketing website — hero + key sections + full page. Run from customer repo. */
 import http from "node:http";
 import { readFile, mkdir, stat } from "node:fs/promises";
 import path from "node:path";
@@ -37,8 +37,25 @@ async function main() {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(outDir, "01-hero.png") });
   console.log("  ✓ 01-hero");
-  await page.screenshot({ path: path.join(outDir, "02-full.png"), fullPage: true });
-  console.log("  ✓ 02-full");
+
+  // Section shots via scrollIntoView on the section anchors.
+  const sections = [
+    ["how-it-works", "02-how-it-works"],
+    ["delivery", "03-delivery"],
+    ["kits", "04-why-us"],
+    ["cities", "05-cities"],
+    ["faq", "06-faq"],
+  ];
+  for (const [id, name] of sections) {
+    try {
+      await page.evaluate((i) => document.getElementById(i)?.scrollIntoView({ block: "start" }), id);
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: path.join(outDir, `${name}.png`) });
+      console.log(`  ✓ ${name}`);
+    } catch (e) { console.warn(`  ✗ ${name}:`, e.message); }
+  }
+  await page.screenshot({ path: path.join(outDir, "07-full.png"), fullPage: true });
+  console.log("  ✓ 07-full");
   await browser.close();
   server.close();
 }
