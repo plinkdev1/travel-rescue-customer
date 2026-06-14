@@ -70,6 +70,7 @@ async function main() {
     ["/earnings", "04-earnings", 2600],
     ["/settings", "05-settings", 2600],
     ["/notifications", "06-notifications", 2600],
+    ["/signin", "07-signin", 2600],
   ];
   for (const [route, name, wait] of routes) {
     try {
