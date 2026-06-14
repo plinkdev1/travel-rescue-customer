@@ -3,6 +3,18 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.20.0] — 2026-06-14
+
+Provider notifications (seed) — notifications centre extends to the provider surface.
+
+### Added
+- Seed now creates **provider notifications** for the agent / driver / servicer inboxes (job assigned, leg
+  available, service requested, payout recorded) so the partner/servicer/driver apps' notification centres
+  are populated in the sandbox.
+
+### Ecosystem
+- **`travel-rescue-partner` v0.4.0** — notifications inbox + header bell with unread badge.
+
 ## [0.19.0] — 2026-06-13
 
 In-app notifications centre (Phase 2).

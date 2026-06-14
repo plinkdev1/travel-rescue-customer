@@ -623,6 +623,13 @@ export const run = internalMutation({
     await ctx.db.insert("notifications", { userId: customerId, type: "reservation_confirmed", title: "Reservation confirmed", body: "Your Comfort kit is reserved at Near Praça do Comércio.", data: {}, channels: ["push", "inapp"], createdAt: t - DAY });
     await ctx.db.insert("notifications", { userId: customerId, type: "kit_dispatched", title: "Kit dispatched!", body: "Your agent is on the way. Track them live.", data: {}, channels: ["push", "inapp"], createdAt: t - 600_000 });
 
+    // Provider notifications (partner / driver / servicer inboxes).
+    await ctx.db.insert("notifications", { userId: agentId, type: "job_assigned", title: "New job nearby", body: "A Comfort kit delivery is waiting in Baixa — tap to accept.", data: {}, channels: ["push", "inapp"], createdAt: t - 480_000 });
+    await ctx.db.insert("notifications", { userId: agentId, type: "payout_paid", title: "You earned €11.99", body: "Payout for your last completed job has been recorded.", data: {}, channels: ["inapp"], createdAt: t - 2 * DAY });
+    await ctx.db.insert("notifications", { userId: driverId, type: "leg_available", title: "Delivery leg available", body: "Pick up a sealed kit near Praça do Comércio and deliver it now.", data: {}, channels: ["push", "inapp"], createdAt: t - 300_000 });
+    await ctx.db.insert("notifications", { userId: driverId, type: "payout_paid", title: "Leg payout recorded", body: "Your delivery fee has been added to today's earnings.", data: {}, channels: ["inapp"], createdAt: t - DAY });
+    await ctx.db.insert("notifications", { userId: servicerId, type: "service_requested", title: "Kit awaiting service", body: "A returned London kit needs inspection and laundering.", data: {}, channels: ["push", "inapp"], createdAt: t - 2 * DAY });
+
     // --- Countries (Admin-toggleable on demand) --------------------------
     await ctx.db.insert("countries", { tenantId, code: "PT", name: "Portugal", currency: "EUR", defaultLocale: "pt-PT", enabled: true });
     await ctx.db.insert("countries", { tenantId, code: "GB", name: "United Kingdom", currency: "GBP", defaultLocale: "en", enabled: true });

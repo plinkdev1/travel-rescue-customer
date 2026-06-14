@@ -69,6 +69,7 @@ async function main() {
     [`/job/${delivery._id}`, "03-job", 5500],
     ["/earnings", "04-earnings", 2600],
     ["/settings", "05-settings", 2600],
+    ["/notifications", "06-notifications", 2600],
   ];
   for (const [route, name, wait] of routes) {
     try {
