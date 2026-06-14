@@ -45,10 +45,17 @@ const weeklyHours = v.object({
 export const reservationStatusValidator = v.union(
   v.literal("pending_payment"),
   v.literal("confirmed"),
+  // v2 sealed-custody lifecycle (Addendum 1 §4.1)
+  v.literal("assigned_kit"),
+  v.literal("staged"),
+  v.literal("dispensed"),
+  // legacy delivery-leg states (back-compat — kept until apps fully adopt v2)
   v.literal("dispatched"),
   v.literal("picked_up"),
   v.literal("active"),
   v.literal("return_initiated"),
+  v.literal("returned_sealed"),
+  v.literal("qc"),
   v.literal("returned"),
   v.literal("completed"),
   v.literal("cancelled"),
@@ -515,30 +522,98 @@ export default defineSchema({
     .index("by_tenant_status", ["tenantId", "status"])
     .index("by_owner", ["ownerUserId"]),
 
-  /** Individual trackable kit-bag inventory units (handover/return lifecycle). */
+  /** Individual trackable kit-bag inventory units (seal/custody lifecycle). */
   physicalKits: defineTable({
     tenantId: v.id("tenants"),
     tierId: v.id("tiers"),
-    spotId: v.optional(v.id("spots")),
+    skuId: v.optional(v.id("kitSkus")), // v2 — which SKU this unit instantiates
+    spotId: v.optional(v.id("spots")), // legacy location (back-compat)
+    currentNodeId: v.optional(v.id("nodes")), // v2 current location
     qrCode: v.string(),
     state: v.union(
+      // legacy states (back-compat)
       v.literal("available"),
       v.literal("reserved"),
       v.literal("out"),
       v.literal("returned_dirty"),
+      // v2 seal lifecycle (Addendum 1 §4.2)
+      v.literal("in_stock"),
+      v.literal("assembling"),
+      v.literal("sealed_staged"),
+      v.literal("dispensed"),
+      v.literal("in_use"),
+      v.literal("returning"),
+      v.literal("received_sealed"),
+      v.literal("in_qc"),
+      // shared
       v.literal("servicing"),
       v.literal("retired"),
     ),
+    // Tamper-evident seals (Addendum 1 §3.5): outbound applied by a hub, return by the customer.
+    outboundSeal: v.optional(
+      v.object({
+        number: v.string(),
+        appliedByUserId: v.optional(v.id("users")),
+        appliedAt: v.number(),
+        photoId: v.optional(v.id("_storage")),
+      }),
+    ),
+    returnSeal: v.optional(
+      v.object({
+        number: v.string(),
+        appliedByCustomer: v.boolean(),
+        appliedAt: v.number(),
+        photoId: v.optional(v.id("_storage")),
+      }),
+    ),
+    // Exactly what was sealed in (item + variation) — the evidence baseline for disputes.
+    manifestSnapshot: v.optional(
+      v.array(v.object({ name: v.string(), kitItemId: v.optional(v.id("kitItems")), variation: v.optional(v.string()) })),
+    ),
     conditionNotes: v.optional(v.string()),
     lastServicedAt: v.optional(v.number()),
+    lastQcAt: v.optional(v.number()),
     assignedReservationId: v.optional(v.id("reservations")),
   })
     .index("by_tenant", ["tenantId"])
     .index("by_spot", ["spotId"])
+    .index("by_node", ["currentNodeId"])
     .index("by_tier", ["tierId"])
+    .index("by_sku", ["skuId"])
     .index("by_state", ["state"])
     .index("by_qr", ["qrCode"])
     .index("by_reservation", ["assignedReservationId"]),
+
+  /**
+   * Custody events (Addendum 1 §3.6) — the trust/evidence chain. Every sealed hop
+   * logs the actor + node + seal number seen + integrity + photo + timestamp. This
+   * chain is the single source of truth for disputes, deposit decisions, protection
+   * claims and the audit dashboard. A `broken|mismatch|missing` integrity auto-flags.
+   */
+  custodyEvents: defineTable({
+    tenantId: v.id("tenants"),
+    physicalKitId: v.id("physicalKits"),
+    reservationId: v.optional(v.id("reservations")),
+    hop: v.union(
+      v.literal("hub_sealed"),
+      v.literal("staged"),
+      v.literal("dispensed"),
+      v.literal("opened_by_customer"),
+      v.literal("customer_resealed"),
+      v.literal("received_at_node"),
+      v.literal("opened_at_qc"),
+    ),
+    actorUserId: v.optional(v.id("users")),
+    nodeId: v.optional(v.id("nodes")),
+    sealNumberSeen: v.optional(v.string()),
+    sealIntegrity: v.union(v.literal("ok"), v.literal("broken"), v.literal("mismatch"), v.literal("missing")),
+    photoIds: v.array(v.id("_storage")),
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_kit", ["physicalKitId"])
+    .index("by_reservation", ["reservationId"])
+    .index("by_node", ["nodeId"]),
 
   // -------------------------------------------------------------------------
   // Core order object & money

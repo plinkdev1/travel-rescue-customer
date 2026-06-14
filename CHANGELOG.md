@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.32.0] — 2026-06-14
+
+Revision v2 — Phase R3: seal lifecycle + custody chain.
+
+### Added
+- `physicalKits` seal/custody fields + v2 seal states; new **`custodyEvents`** evidence-chain table.
+- `lib/reservationStateMachine.ts` extended to the v2 lifecycle (`assigned_kit`/`staged`/`dispensed`/
+  `returned_sealed`/`qc`) — all legacy transitions preserved.
+- **`lib/custody.ts`** — pure kit-seal state machine + integrity rule (non-`ok` seal auto-flags) + trust
+  guard (opening hops rejected at `sealed_only` nodes). `lib/custody.test.ts` (7). **107 tests**, typecheck clean.
+
 ## [0.31.0] — 2026-06-14
 
 Revision v2 — Phase R2: kit SKUs + modular rent/keep pricing.

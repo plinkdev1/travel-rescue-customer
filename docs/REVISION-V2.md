@@ -14,8 +14,8 @@ only after the whole ecosystem is done + signed off.
 |---|---|---|
 | **R1** | Node & trust model — `nodes` (supersedes `spots`), trust tiers, roles, staff capabilities, `spots→nodes` migration | ✅ done (94 tests) |
 | **R2** | Kit SKUs + modular pricing — `kitSkus`, `componentPricing`, tier sizes, modular `computeModularQuote` (kit fee + per-component daily + buyout ceilings + deposit + protection) | ✅ done (100 tests) |
-| R3 | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, buyout auto-convert | ⏳ next |
-| R4 | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ⏳ |
+| **R3** | Seal lifecycle + custody chain — `physicalKits` seal fields, `custodyEvents`, reservation state-machine v2, kit seal-state machine + integrity/trust guards | ✅ done (107 tests) |
+| R4 | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ⏳ next |
 | R5 | Protection (discretionary guarantee) + Brand Drop + UGC | ⏳ |
 | R6 | Feature flags / deployment shapes A/B/C (per-tenant config) | ⏳ |
 | R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ |
@@ -45,3 +45,15 @@ only after the whole ecosystem is done + signed off.
   **deposit** (returnables only) + optional **Kit Protection** + wallet credit. The legacy `computeQuote`
   is untouched (current booking path still works).
 - Tests: `lib/modularPricing.test.ts` (6) — reproduces the Pricing-v2 worked example exactly.
+
+## R3 — what shipped
+- `physicalKits` gains the **seal/custody fields** (`skuId`, `currentNodeId`, `outboundSeal`, `returnSeal`,
+  `manifestSnapshot`, `lastQcAt`) and the **v2 seal states** (`in_stock`→`assembling`→`sealed_staged`→
+  `dispensed`→`in_use`→`returning`→`received_sealed`→`in_qc`→`servicing`/`retired`) added alongside the legacy
+  states.
+- New **`custodyEvents`** table — the evidence chain (hop · actor · node · seal# · integrity · photos · ts).
+- `lib/reservationStateMachine.ts` extended with the v2 lifecycle (`assigned_kit`/`staged`/`dispensed`/
+  `returned_sealed`/`qc`) — **every legacy transition preserved**, so current flows + the 9 SM tests still pass.
+- New **`lib/custody.ts`** — pure kit-seal state machine + the integrity rule (any non-`ok` seal auto-flags)
+  + the trust guard (opening hops `hub_sealed`/`opened_at_qc` are rejected at `sealed_only` nodes).
+- Tests: `lib/custody.test.ts` (7).

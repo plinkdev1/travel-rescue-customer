@@ -15,10 +15,17 @@ import { ConvexError } from "convex/values";
 export const RESERVATION_STATUSES = [
   "pending_payment",
   "confirmed",
+  // v2 sealed-custody lifecycle (Addendum 1 §4.1)
+  "assigned_kit", // order-ahead/concierge: a kit is being assembled to order
+  "staged", // sealed unit staged at a node/locker (instant reserves an existing one)
+  "dispensed", // handed to the customer (seal verified)
+  // legacy delivery-leg states (back-compat)
   "dispatched",
   "picked_up",
   "active",
   "return_initiated",
+  "returned_sealed", // customer applied return seal + photos (gated)
+  "qc", // received at a QC hub, being inspected
   "returned",
   "completed",
   "cancelled",
@@ -29,13 +36,19 @@ export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 
 const TRANSITIONS: Record<ReservationStatus, readonly ReservationStatus[]> = {
   pending_payment: ["confirmed", "cancelled"],
-  confirmed: ["dispatched", "active", "cancelled"],
+  // order-ahead → assigned_kit; instant → staged; legacy → dispatched/active
+  confirmed: ["assigned_kit", "staged", "dispatched", "active", "cancelled"],
+  assigned_kit: ["staged", "dispensed", "cancelled"], // staged after seal; concierge show-and-seal → dispensed
+  staged: ["dispensed", "cancelled"],
+  dispensed: ["active"], // customer breaks seal → active
   dispatched: ["picked_up", "active", "cancelled"],
   picked_up: ["active", "cancelled"],
   active: ["return_initiated"],
-  return_initiated: ["returned"],
+  return_initiated: ["returned_sealed", "returned"], // v2 gated reseal; legacy returned
+  returned_sealed: ["qc"],
+  qc: ["completed", "disputed"],
   returned: ["completed", "disputed"],
-  disputed: ["completed", "returned"],
+  disputed: ["completed", "returned", "qc"],
   completed: [],
   cancelled: [],
 };
