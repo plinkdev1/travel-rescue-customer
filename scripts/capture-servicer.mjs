@@ -37,7 +37,7 @@ async function main() {
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.warn("  pageerror:", e.message));
-  const shots = [["/onboarding", "01-onboarding", 2600, null], ["/queue", "02-queue", 3000, null], [`/job/${jobId}`, "03-job", 3000, "Start inspection"], ["/earnings", "04-earnings", 2600, null], ["/settings", "05-settings", 2200, null], ["/notifications", "06-notifications", 2600, null]];
+  const shots = [["/onboarding", "01-onboarding", 2600, null], ["/queue", "02-queue", 3000, null], [`/job/${jobId}`, "03-job", 3000, "Start inspection"], ["/earnings", "04-earnings", 2600, null], ["/settings", "05-settings", 2200, null], ["/notifications", "06-notifications", 2600, null], ["/signin", "07-signin", 2600, null]];
   for (const [route, name, wait, click] of shots) {
     try {
       await page.goto(`${base}${route}`, { waitUntil: "networkidle", timeout: 60000 });
