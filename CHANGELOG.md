@@ -3,6 +3,13 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.29.3] — 2026-06-14
+
+Phase H — dependency pass (zeroed).
+
+### Changed
+- Added uuid override (>=11.1.1) — **verified** via Expo web export + headless runtime smoke (0 uuid/module errors; only expected no-backend network errors). Customer now **0 advisories**. 87 tests green.
+
 ## [0.29.2] — 2026-06-14
 
 Phase H — dependency security pass.
