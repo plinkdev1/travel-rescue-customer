@@ -41,6 +41,7 @@ const routes = [
   ["/monetization", "10-monetization", null],
   ["/audit", "11-audit", null],
   ["/users", "12-users", null],
+  ["/reviews", "14-reviews", null],
 ];
 
 async function main() {

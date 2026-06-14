@@ -545,6 +545,9 @@ export default defineSchema({
     text: v.optional(v.string()),
     photos: v.array(v.id("_storage")),
     agentResponse: v.optional(v.string()),
+    // Set by moderation (RBAC reviews:moderate); hidden reviews are excluded from
+    // customer-facing reads but kept for audit.
+    hidden: v.optional(v.boolean()),
     createdAt: v.number(),
   })
     .index("by_tenant", ["tenantId"])

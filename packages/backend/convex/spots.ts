@@ -158,13 +158,17 @@ export const get = query({
     const region = await ctx.db.get(spot.serviceRegionId);
     const levels = await tierLevelMap(ctx, spot.tenantId);
 
-    const reviewDocs = await ctx.db
-      .query("reviews")
-      .withIndex("by_subject", (q) =>
-        q.eq("subjectType", "spot").eq("subjectId", spotId),
-      )
-      .order("desc")
-      .take(10);
+    const reviewDocs = (
+      await ctx.db
+        .query("reviews")
+        .withIndex("by_subject", (q) =>
+          q.eq("subjectType", "spot").eq("subjectId", spotId),
+        )
+        .order("desc")
+        .collect()
+    )
+      .filter((r) => !r.hidden) // exclude moderated-out reviews
+      .slice(0, 10);
     const reviews = [];
     for (const r of reviewDocs) {
       const author = await ctx.db.get(r.userId);

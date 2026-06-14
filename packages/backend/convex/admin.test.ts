@@ -2,6 +2,7 @@ import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
 import schema from "./schema";
 import { api, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 
 const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
 
@@ -115,6 +116,29 @@ describe("admin API + RBAC", () => {
     const merchMe = await t.query(api.auth.currentUser, { token: merchSession.token });
     expect(merchMe?.permissions).toContain("brand:portal");
     expect(merchMe?.permissions).not.toContain("*");
+  });
+
+  test("reviews moderation: hiding a review removes it from customer reads; customer denied", async () => {
+    const { t, admin, customer } = await setup();
+    await expect(t.query(api.admin.listReviews, { actorUserId: customer._id })).rejects.toThrow();
+
+    const reviews = await t.query(api.admin.listReviews, { actorUserId: admin._id });
+    const spotReview = reviews.find((r) => r.subjectType === "spot")!;
+    expect(spotReview.hidden).toBe(false);
+
+    // Count what the customer currently sees for that spot.
+    const subjectId = await t.run(async (ctx) => (await ctx.db.get(spotReview._id as Id<"reviews">))!.subjectId);
+    const before = await t.query(api.reviews.listForSubject, { subjectType: "spot", subjectId });
+    expect(before.count).toBeGreaterThan(0);
+
+    await t.mutation(api.admin.moderateReview, { actorUserId: admin._id, reviewId: spotReview._id, hidden: true });
+    const after = await t.query(api.reviews.listForSubject, { subjectType: "spot", subjectId });
+    expect(after.count).toBe(before.count - 1);
+
+    // Restore brings it back.
+    await t.mutation(api.admin.moderateReview, { actorUserId: admin._id, reviewId: spotReview._id, hidden: false });
+    const restored = await t.query(api.reviews.listForSubject, { subjectType: "spot", subjectId });
+    expect(restored.count).toBe(before.count);
   });
 
   test("admin money actions: refund + deposit release append ledger entries", async () => {

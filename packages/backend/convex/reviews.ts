@@ -19,13 +19,17 @@ const subjectType = v.union(
 export const listForSubject = query({
   args: { subjectType, subjectId: v.string(), limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const docs = await ctx.db
-      .query("reviews")
-      .withIndex("by_subject", (q) =>
-        q.eq("subjectType", args.subjectType).eq("subjectId", args.subjectId),
-      )
-      .order("desc")
-      .take(args.limit ?? 20);
+    const docs = (
+      await ctx.db
+        .query("reviews")
+        .withIndex("by_subject", (q) =>
+          q.eq("subjectType", args.subjectType).eq("subjectId", args.subjectId),
+        )
+        .order("desc")
+        .collect()
+    )
+      .filter((r) => !r.hidden) // moderation: hidden reviews never surface to customers
+      .slice(0, args.limit ?? 20);
 
     const reviews = [];
     let total = 0;

@@ -672,6 +672,57 @@ export const listAuditLogs = query({
   },
 });
 
+// ---- Reviews moderation (RBAC reviews:moderate) --------------------------
+
+/** All reviews in the tenant, subject + author resolved, for moderation. */
+export const listReviews = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.REVIEWS_MODERATE);
+    const rows = await ctx.db
+      .query("reviews")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .order("desc")
+      .collect();
+    const out = [];
+    for (const r of rows) {
+      let subjectName = r.subjectType as string;
+      if (r.subjectType === "spot") {
+        subjectName = (await ctx.db.get(r.subjectId as unknown as Id<"spots">))?.name ?? "Spot";
+      } else if (r.subjectType === "experience") {
+        subjectName = "Experience";
+      } else {
+        subjectName = (await ctx.db.get(r.subjectId as unknown as Id<"users">))?.name ?? r.subjectType;
+      }
+      const author = await ctx.db.get(r.userId);
+      out.push({
+        _id: r._id,
+        subjectType: r.subjectType,
+        subjectName,
+        stars: r.stars,
+        text: r.text ?? null,
+        authorName: author?.name ?? "Traveller",
+        hidden: !!r.hidden,
+        createdAt: r.createdAt,
+      });
+    }
+    return out;
+  },
+});
+
+/** Hide or restore a review (moderation). Hidden reviews are excluded from customer reads. */
+export const moderateReview = mutation({
+  args: { actorUserId: v.id("users"), reviewId: v.id("reviews"), hidden: v.boolean() },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.REVIEWS_MODERATE);
+    const r = await ctx.db.get(args.reviewId);
+    if (!r) throw new ConvexError({ code: "REVIEW_NOT_FOUND" });
+    await ctx.db.patch(r._id, { hidden: args.hidden });
+    await audit(ctx, actor.tenantId, actor._id, args.hidden ? "review.hide" : "review.restore", "reviews", r._id, { subjectType: r.subjectType });
+    return { ok: true, hidden: args.hidden };
+  },
+});
+
 // ---- Merchant / brand portal (E: brand partner self-serve) ---------------
 
 /**

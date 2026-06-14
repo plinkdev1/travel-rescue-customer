@@ -3,6 +3,19 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.23.0] — 2026-06-14
+
+Reviews moderation (Phase 4).
+
+### Added
+- Reviews gain a `hidden` flag. **`admin.listReviews` / `admin.moderateReview`** (RBAC `reviews:moderate`)
+  let a moderator hide/restore any review; hidden reviews are **excluded from customer-facing reads**
+  (`reviews.listForSubject` + `spots.get`). +1 test (hide removes it from customer counts, restore brings it
+  back, customer denied). **80 green.**
+
+### Ecosystem
+- **`travel-rescue-admin` v0.10.0** — Reviews moderation page.
+
 ## [0.22.0] — 2026-06-14
 
 Merchant/brand portal backend + permission-scoped console (Phase 4).
