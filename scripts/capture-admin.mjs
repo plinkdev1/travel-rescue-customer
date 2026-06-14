@@ -88,6 +88,18 @@ async function main() {
       console.warn(`  ✗ ${name}:`, e.message);
     }
   }
+  // Brand portal as a MERCHANT — shows the permission-scoped console nav.
+  try {
+    const merchant = convexRun("auth:signInDemo", { role: "merchant" });
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [TOKEN_KEY, merchant.token]);
+    await page.goto(`${base}/brand`, { waitUntil: "networkidle", timeout: 60000 });
+    await page.waitForTimeout(2600);
+    await page.screenshot({ path: path.join(outDir, "13-brand-portal.png") });
+    console.log("  ✓ 13-brand-portal (merchant)");
+  } catch (e) {
+    console.warn("  ✗ 13-brand-portal:", e.message);
+  }
+
   await browser.close();
   console.log(`Done → ${outDir}`);
 }

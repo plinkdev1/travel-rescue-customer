@@ -3,6 +3,22 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.22.0] — 2026-06-14
+
+Merchant/brand portal backend + permission-scoped console (Phase 4).
+
+### Added
+- **`admin.brandPortal`** (RBAC `brand:portal`) — a merchant's owned brands, their catalogue items, and
+  sponsored analytics (placements = reservations featuring their items, gross featured, and the brand's
+  revenue share via `feeConfig.brandShareBps`). Admins/owners see all brands.
+- **`auth.currentUser` now returns a `permissions` hint** (from the actor's roles) so the console can scope
+  its navigation to what the signed-in actor can use — server still enforces every action.
+- 2 new tests (brand portal data + RBAC denial; permission hint wildcard vs scoped). **79 green.**
+
+### Ecosystem
+- **`travel-rescue-admin` v0.9.0** — Brand portal page + permission-filtered sidebar (a merchant sees only
+  their portal).
+
 ## [0.21.0] — 2026-06-14
 
 No self-signup — accounts are admin-provisioned only (closed B2B model).

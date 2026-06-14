@@ -15,6 +15,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
+import { permissionsForRoles } from "./lib/rbac";
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
@@ -92,7 +93,9 @@ export const currentUser = query({
     if (!session || session.expiresAt < Date.now()) return null;
     const user = await ctx.db.get(session.userId);
     if (!user) return null;
-    return { ...publicUser(user), sessionMethod: session.method };
+    // Permission hint for client-side nav scoping (server still enforces fully).
+    const permissions = [...permissionsForRoles(user.roles)];
+    return { ...publicUser(user), sessionMethod: session.method, permissions };
   },
 });
 

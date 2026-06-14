@@ -92,6 +92,31 @@ describe("admin API + RBAC", () => {
     expect(asAuditor.length).toBeGreaterThan(0);
   });
 
+  test("brand portal: a merchant sees their brand + sponsored analytics; customer denied", async () => {
+    const { t, customer } = await setup();
+    const merchantId = await t.run(async (ctx) =>
+      (await ctx.db.query("users").collect()).find((u) => u.roles.includes("merchant"))!._id,
+    );
+    const portal = await t.query(api.admin.brandPortal, { actorUserId: merchantId });
+    expect(portal.brands.length).toBeGreaterThan(0); // Demo Merchant owns Vesta
+    expect(portal.analytics.brandShareBps).toBeGreaterThan(0);
+    expect(portal.analytics.totalItems).toBeGreaterThanOrEqual(0);
+    // RBAC: a customer cannot open the brand portal.
+    await expect(t.query(api.admin.brandPortal, { actorUserId: customer._id })).rejects.toThrow();
+  });
+
+  test("currentUser exposes a permission hint (wildcard for admin, scoped for merchant)", async () => {
+    const { t } = await setup();
+    const adminSession = await t.mutation(api.auth.signInDemo, { role: "admin" });
+    const adminMe = await t.query(api.auth.currentUser, { token: adminSession.token });
+    expect(adminMe?.permissions).toContain("*");
+
+    const merchSession = await t.mutation(api.auth.signInDemo, { role: "merchant" });
+    const merchMe = await t.query(api.auth.currentUser, { token: merchSession.token });
+    expect(merchMe?.permissions).toContain("brand:portal");
+    expect(merchMe?.permissions).not.toContain("*");
+  });
+
   test("admin money actions: refund + deposit release append ledger entries", async () => {
     const { t, admin } = await setup();
     const reservations = await t.query(api.admin.listReservations, {});

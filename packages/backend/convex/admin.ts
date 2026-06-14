@@ -672,6 +672,75 @@ export const listAuditLogs = query({
   },
 });
 
+// ---- Merchant / brand portal (E: brand partner self-serve) ---------------
+
+/**
+ * The merchant's brand portal (RBAC: brand:portal). Returns the brands this
+ * merchant owns (admins/owners see all), their catalogue items, and sponsored
+ * analytics — how many reservations feature their items and the brand's revenue
+ * share (tenant `feeConfig.brandShareBps`).
+ */
+export const brandPortal = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.BRAND_PORTAL);
+    const tenant = await ctx.db.get(actor.tenantId);
+    const allBrands = await ctx.db
+      .query("brands")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .collect();
+    const elevated = actor.roles.includes("admin") || actor.roles.includes("owner");
+    const owned = allBrands.filter((b) => b.ownerUserId === actor._id);
+    const brands = owned.length ? owned : elevated ? allBrands : [];
+    const brandIds = new Set(brands.map((b) => String(b._id)));
+
+    // This merchant's catalogue items.
+    const items: { _id: Id<"kitItems">; name: string; category: string; isSponsored: boolean; brandName: string }[] = [];
+    for (const b of brands) {
+      const its = await ctx.db.query("kitItems").withIndex("by_brand", (q) => q.eq("brandId", b._id)).collect();
+      for (const it of its) {
+        items.push({ _id: it._id, name: it.name, category: it.category, isSponsored: it.isSponsored, brandName: b.name });
+      }
+    }
+
+    // Which tiers feature those items, then which reservations used those tiers.
+    const tierIds = new Set<string>();
+    for (const it of items) {
+      const tis = await ctx.db.query("tierItems").withIndex("by_kitItem", (q) => q.eq("kitItemId", it._id as Id<"kitItems">)).collect();
+      for (const ti of tis) tierIds.add(String(ti.tierId));
+    }
+    const reservations = (await ctx.db.query("reservations").collect()).filter(
+      (r) => r.tenantId === actor.tenantId && tierIds.has(String(r.tierId)),
+    );
+    const grossFeaturedMinor = reservations.reduce((s, r) => s + r.rentalMinor, 0);
+    const brandShareBps = tenant?.feeConfig?.brandShareBps ?? 500;
+    const brandShareMinor = Math.round((grossFeaturedMinor * brandShareBps) / 10000);
+
+    return {
+      brands: brands.map((b) => ({
+        _id: b._id,
+        name: b.name,
+        partnershipType: b.partnershipType,
+        status: b.status,
+        tierLevelsAllowed: b.tierLevelsAllowed,
+        analyticsOptIn: b.analyticsOptIn,
+        itemCount: items.filter((i) => i.brandName === b.name).length,
+      })),
+      items,
+      analytics: {
+        sponsoredItems: items.filter((i) => i.isSponsored).length,
+        totalItems: items.length,
+        tiersFeatured: tierIds.size,
+        placements: reservations.length,
+        grossFeaturedMinor,
+        brandShareMinor,
+        brandShareBps,
+        currency: tenant?.defaultCurrency ?? "EUR",
+      },
+    };
+  },
+});
+
 // ---- Users & access (account provisioning — no self-signup) --------------
 
 const createUserRoleArg = v.union(
