@@ -28,9 +28,11 @@ export default function SignIn() {
   const signInWithEmail = useMutation(api.auth.signInWithEmail);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Issue a real session (auth.ts) then store its token + navigate. Email creates
-  // or finds a user; demo resolves the seeded traveller. Both work keyless.
+  // Issue a real session (auth.ts) then store its token + navigate. Email logs in
+  // an EXISTING account only (accounts are provisioned by an admin — no self-signup);
+  // demo resolves the seeded traveller. Both work keyless.
   const goDemo = async () => {
     setBusy(true);
     try {
@@ -47,10 +49,13 @@ export default function SignIn() {
   const goEmail = async () => {
     if (!email.includes("@")) return;
     setBusy(true);
+    setError(null);
     try {
       const out = await signInWithEmail({ email: email.trim() });
       signIn(out.user.email ?? undefined, out.token);
       router.replace("/home");
+    } catch {
+      setError("No account for that email. Ask your administrator to set one up.");
     } finally {
       setBusy(false);
     }
@@ -107,10 +112,15 @@ export default function SignIn() {
             style={{ height: 54, borderRadius: t.buttonRadius, paddingHorizontal: 18, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink, fontSize: 16 }}
           />
           <Button label={tr("continueEmail")} icon="mail-outline" variant="secondary" onPress={goEmail} disabled={busy} />
+          {error ? (
+            <Body size="bodySm" color="#9A2C2C">{error}</Body>
+          ) : null}
         </View>
 
         <Body size="caption" style={{ marginTop: 4 }}>
-          By continuing you agree to the Terms of Service and Privacy Policy. Demo mode signs you in as the sample traveller; live auth (Convex Auth) activates once OAuth keys are set in Admin.
+          By continuing you agree to the Terms of Service and Privacy Policy. Accounts are provisioned by your
+          administrator — there is no self-signup. Demo mode signs you in as the sample traveller; live auth
+          activates once OAuth keys are set in Admin.
         </Body>
       </ScrollView>
     </View>

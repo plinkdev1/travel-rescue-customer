@@ -672,6 +672,84 @@ export const listAuditLogs = query({
   },
 });
 
+// ---- Users & access (account provisioning — no self-signup) --------------
+
+const createUserRoleArg = v.union(
+  v.literal("owner"),
+  v.literal("admin"),
+  v.literal("merchant"),
+  v.literal("spot_owner"),
+  v.literal("agent"),
+  v.literal("driver"),
+  v.literal("servicer"),
+  v.literal("customer"),
+);
+
+/** All accounts in the tenant (admin "Users & access"). RBAC: users:manage. */
+export const listUsers = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.USERS_MANAGE);
+    const users = await ctx.db
+      .query("users")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .collect();
+    return users
+      .map((u) => ({
+        _id: u._id,
+        name: u.name ?? "—",
+        email: u.email ?? null,
+        roles: u.roles,
+        isDemo: u.isDemo ?? false,
+        hasProviderProfile: !!u.providerProfile,
+        createdAt: u.createdAt,
+      }))
+      .sort((a, b) => b.createdAt - a.createdAt);
+  },
+});
+
+/**
+ * Provision an account (admin/owner only — there is no self-signup). Creates the
+ * user with the chosen roles; they then sign in by email. Rejects duplicates.
+ */
+export const createUser = mutation({
+  args: {
+    actorUserId: v.id("users"),
+    email: v.string(),
+    name: v.string(),
+    roles: v.array(createUserRoleArg),
+  },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.USERS_MANAGE);
+    const email = args.email.trim().toLowerCase();
+    if (!email.includes("@")) throw new ConvexError({ code: "INVALID_EMAIL" });
+    if (args.roles.length === 0) throw new ConvexError({ code: "ROLE_REQUIRED" });
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_tenant_email", (q) => q.eq("tenantId", actor.tenantId).eq("email", email))
+      .unique();
+    if (existing) throw new ConvexError({ code: "EMAIL_EXISTS", email });
+    const tenant = await ctx.db.get(actor.tenantId);
+    const id = await ctx.db.insert("users", {
+      tenantId: actor.tenantId,
+      roles: args.roles,
+      name: args.name.trim() || email.split("@")[0],
+      email,
+      emailVerified: false,
+      phoneVerified: false,
+      authProviders: ["email"],
+      locale: tenant?.defaultLocale ?? "en",
+      marketingOptIn: false,
+      referralCode: `R-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+      walletCreditMinor: 0,
+      pushTokens: [],
+      createdAt: Date.now(),
+    });
+    await audit(ctx, actor.tenantId, actor._id, "user.create", "users", id, { email, roles: args.roles });
+    return { ok: true, userId: id };
+  },
+});
+
 export const listProviders = query({
   args: { actorUserId: v.id("users") },
   handler: async (ctx, args) => {

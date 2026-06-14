@@ -3,6 +3,24 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.21.0] — 2026-06-14
+
+No self-signup — accounts are admin-provisioned only (closed B2B model).
+
+### Changed
+- **`auth.signInWithEmail` logs in an EXISTING account only** — no account is ever created at sign-in.
+  Unknown emails are rejected (`NO_ACCOUNT`). The customer sign-in screen surfaces "ask your administrator"
+  and states there is no self-signup.
+
+### Added
+- **`owner` system role** (tenant/client owner — superadmin, full permissions) in the schema + RBAC.
+- **`admin.createUser` / `admin.listUsers`** (RBAC `users:manage`) — admins/owners provision accounts one
+  by one with chosen roles; duplicate emails rejected; provisioned users then sign in by email.
+- 1 new test (provisioning + sign-in + RBAC denial); email test now asserts existing-only. **77 green.**
+
+### Ecosystem
+- **`travel-rescue-admin` v0.8.0** — "Users & access" page (account list + create-account form).
+
 ## [0.20.0] — 2026-06-14
 
 Provider notifications (seed) — notifications centre extends to the provider surface.

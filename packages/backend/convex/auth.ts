@@ -96,37 +96,23 @@ export const currentUser = query({
   },
 });
 
-/** Passwordless email sign-in — finds or creates a customer, issues a session. */
+/**
+ * Passwordless email sign-in — logs in an **existing** account only. There is no
+ * self-signup anywhere in the product: every account (customers included) is
+ * provisioned by an admin/owner in the Admin dashboard (`admin.createUser`). An
+ * unknown email is rejected so a stranger can never create access by typing one.
+ */
 export const signInWithEmail = mutation({
-  args: { email: v.string(), name: v.optional(v.string()), ...selector },
+  args: { email: v.string(), ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
     const email = args.email.trim().toLowerCase();
     if (!email.includes("@")) throw new ConvexError({ code: "INVALID_EMAIL" });
-
-    let user = await ctx.db
+    const user = await ctx.db
       .query("users")
       .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
       .unique();
-
-    if (!user) {
-      const id = await ctx.db.insert("users", {
-        tenantId: t._id,
-        roles: ["customer"],
-        name: args.name ?? email.split("@")[0],
-        email,
-        emailVerified: false,
-        phoneVerified: false,
-        authProviders: ["email"],
-        locale: t.defaultLocale,
-        marketingOptIn: false,
-        referralCode: `R-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-        walletCreditMinor: 0,
-        pushTokens: [],
-        createdAt: Date.now(),
-      });
-      user = (await ctx.db.get(id))!;
-    }
+    if (!user) throw new ConvexError({ code: "NO_ACCOUNT", email });
     return issueSession(ctx, user, "email");
   },
 });

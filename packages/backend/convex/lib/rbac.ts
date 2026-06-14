@@ -41,9 +41,12 @@ export const PERMISSIONS = {
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const WILDCARD = "*";
-export type Role = "admin" | "merchant" | "spot_owner" | "agent" | "driver" | "servicer" | "customer";
+export type Role = "owner" | "admin" | "merchant" | "spot_owner" | "agent" | "driver" | "servicer" | "customer";
 
 export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof WILDCARD)[]> = {
+  // Tenant/client owner — superadmin. Like admin, holds every permission, and is
+  // the persona that provisions other accounts (no self-signup anywhere).
+  owner: [WILDCARD],
   admin: [WILDCARD],
   merchant: [PERMISSIONS.BRAND_PORTAL, PERMISSIONS.CATALOGUE_MANAGE, PERMISSIONS.ANALYTICS_READ_OWN],
   spot_owner: [

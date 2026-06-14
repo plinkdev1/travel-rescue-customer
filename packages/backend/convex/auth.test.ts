@@ -25,26 +25,53 @@ describe("auth (E: Convex Auth groundfloor)", () => {
     expect(p.oauth.every((o) => o.configured === false)).toBe(true);
   });
 
-  test("email sign-in creates a real user + session; currentUser resolves it", async () => {
+  test("email sign-in logs in an EXISTING account; unknown email is rejected (no self-signup)", async () => {
     const t = await seeded();
-    const out = await t.mutation(api.auth.signInWithEmail, { email: "New.Traveller@Example.com" });
+    // The seeded customer can sign in.
+    const out = await t.mutation(api.auth.signInWithEmail, { email: "Demo.Customer@Rebound.app" });
     expect(out.token).toMatch(/^sess_/);
-    expect(out.user.email).toBe("new.traveller@example.com");
-    expect(out.user.roles).toContain("customer");
-
+    expect(out.user.email).toBe("demo.customer@rebound.app");
     const me = await t.query(api.auth.currentUser, { token: out.token });
     expect(me?._id).toBe(out.user._id);
-    expect(me?.sessionMethod).toBe("email");
-
-    // Signing in again with the same email reuses the user (no duplicate).
-    const again = await t.mutation(api.auth.signInWithEmail, { email: "new.traveller@example.com" });
-    expect(again.user._id).toBe(out.user._id);
-    expect(again.token).not.toBe(out.token); // fresh session token
+    // A stranger's email cannot create access.
+    await expect(t.mutation(api.auth.signInWithEmail, { email: "stranger@nowhere.com" })).rejects.toThrow();
   });
 
   test("invalid email is rejected", async () => {
     const t = await seeded();
     await expect(t.mutation(api.auth.signInWithEmail, { email: "not-an-email" })).rejects.toThrow();
+  });
+
+  test("admin provisions an account (only admins/owner can); the new user can then sign in", async () => {
+    const t = await seeded();
+    const adminId = await t.run(async (ctx: any) =>
+      (await ctx.db.query("users").collect()).find((u: any) => u.roles.includes("admin"))._id,
+    );
+    const before = await t.query(api.admin.listUsers, { actorUserId: adminId });
+    const created = await t.mutation(api.admin.createUser, {
+      actorUserId: adminId,
+      email: "New.Staff@Example.com",
+      name: "New Staff",
+      roles: ["merchant"],
+    });
+    expect(created.ok).toBe(true);
+    const after = await t.query(api.admin.listUsers, { actorUserId: adminId });
+    expect(after.length).toBe(before.length + 1);
+
+    // The provisioned user can now sign in by email.
+    const signin = await t.mutation(api.auth.signInWithEmail, { email: "new.staff@example.com" });
+    expect(signin.user.roles).toContain("merchant");
+
+    // Duplicate email rejected.
+    await expect(
+      t.mutation(api.admin.createUser, { actorUserId: adminId, email: "new.staff@example.com", name: "Dup", roles: ["customer"] }),
+    ).rejects.toThrow();
+
+    // A non-admin (customer) cannot provision accounts.
+    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    await expect(
+      t.mutation(api.admin.createUser, { actorUserId: customer._id, email: "x@y.com", name: "X", roles: ["customer"] }),
+    ).rejects.toThrow();
   });
 
   test("demo sign-in resolves the seeded demo customer with a session", async () => {

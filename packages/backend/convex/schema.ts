@@ -62,6 +62,7 @@ const fulfillmentMode = v.union(
 );
 
 const userRole = v.union(
+  v.literal("owner"), // tenant/client owner — superadmin (provisions all accounts)
   v.literal("customer"),
   v.literal("admin"),
   v.literal("merchant"),
