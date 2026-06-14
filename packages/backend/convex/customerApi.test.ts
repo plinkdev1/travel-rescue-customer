@@ -56,7 +56,7 @@ describe("customer read API", () => {
     const { t, res } = await seeded();
     const lisbon = res.regions.lisbon as Id<"serviceRegions">;
     const spots = await t.query(api.spots.nearby, { regionId: lisbon });
-    expect(spots.length).toBe(12);
+    expect(spots.length).toBe(13); // 12 standard + 1 renting-spot host point (F)
     // Ascending distance.
     for (let i = 1; i < spots.length; i++) {
       expect(spots[i].distanceMeters).toBeGreaterThanOrEqual(spots[i - 1].distanceMeters);

@@ -70,6 +70,7 @@ const userRole = v.union(
   v.literal("agent"),
   v.literal("driver"), // ride-hailing-style delivery/pickup of kits (E10)
   v.literal("servicer"), // laundry / repair / recycle of returned kits (E10)
+  v.literal("host"), // renting-spot host partner — rents to walk-ins (F)
 );
 
 // Configurable fee rule: basis points of rental, or a fixed minor-unit amount.
@@ -93,7 +94,9 @@ const feeConfig = v.object({
 // Provider taxonomy (partner / driver / servicer signup — E10). One record per
 // provider; capabilities gate which fees they can earn.
 const providerProfile = v.object({
-  type: v.union(v.literal("spot"), v.literal("agent"), v.literal("driver"), v.literal("servicer")),
+  // "host" = a short-stay / renting-spot host whose place doubles as a rescue
+  // point — can rent a kit to a walk-in traveller who has lost their phone (F).
+  type: v.union(v.literal("spot"), v.literal("agent"), v.literal("driver"), v.literal("servicer"), v.literal("host")),
   capabilities: v.array(
     v.union(
       v.literal("handover"),
@@ -265,6 +268,7 @@ export default defineSchema({
       v.literal("hotel"),
       v.literal("locker"),
       v.literal("operated"),
+      v.literal("host"), // a renting-spot host's place (short-stay host partner) — F
     ),
     description: v.optional(v.string()),
     photos: v.array(v.id("_storage")),
@@ -493,6 +497,7 @@ export default defineSchema({
       v.literal("stripe"),
       v.literal("paypal"),
       v.literal("wallet"),
+      v.literal("cash"), // host-collected walk-in payment (F) — platform still nets commission
     ),
     amountMinor: v.number(),
     currency: v.string(),

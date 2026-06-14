@@ -288,6 +288,14 @@ export const run = internalMutation({
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-SERVICER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "servicer", capabilities: [], serviceTypes: ["laundry", "repair", "recycle"], ratingAvg: 4.8, ratingCount: 96, status: "active" },
     });
+    // Renting-spot host partner (F) — a short-stay host whose place is a rescue point.
+    const hostId = await ctx.db.insert("users", {
+      tenantId, roles: ["host"], name: "Alfama Stay Host", email: "demo.host@rebound.app",
+      emailVerified: true, phone: "+351000000003", phoneVerified: true, authProviders: ["password"],
+      locale: "en", marketingOptIn: false, referralCode: "TR-HOST", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
+      providerProfile: { type: "host", capabilities: ["handover", "intake", "storage"], ratingAvg: 4.9, ratingCount: 128, status: "active" },
+    });
+
     // Partner provider profiles: a flexible agent + a fixed spot owner (E10).
     await ctx.db.patch(agentId, {
       providerProfile: { type: "agent", capabilities: ["handover", "intake", "delivery", "storage"], vehicle: "scooter", ratingAvg: 4.8, ratingCount: 341, status: "active" },
@@ -403,6 +411,21 @@ export const run = internalMutation({
 
     const lisbonSpots = await mkSpots(lisbonId, lisbon, LISBON_SPOTS);
     const londonSpots = await mkSpots(londonId, london, LONDON_SPOTS);
+
+    // Renting-spot host's place (F) — owned by the host, type "host", open 24h so a
+    // phone-less walk-in can be rented a kit on the spot.
+    await ctx.db.insert("spots", {
+      tenantId, serviceRegionId: lisbonId, ownerUserId: hostId,
+      name: "Alfama Stay (Host)", type: "host",
+      description: "A short-stay host whose front desk doubles as a Travel Rescue rescue point — walk in even if you lost your phone.",
+      photos: [], photoUrls: ["https://picsum.photos/seed/alfama-host/600/400"],
+      geo: { lat: lisbon.lat + 0.007, lng: lisbon.lng + 0.009 },
+      geohash: encodeGeohash(lisbon.lat + 0.007, lisbon.lng + 0.009),
+      addressFormatted: "Alfama Stay, Lisbon",
+      hours: OPEN_24H, status: "active", onlineBookingRequired: false,
+      capacity: tierIds.map((tierId) => ({ tierId, available: 3 })),
+      ratingAvg: 4.9, ratingCount: 128, badges: ["new"], priceFromMinor: 1995,
+    });
 
     // --- Physical kit inventory ------------------------------------------
     const kitByTierLisbon: Record<number, Id<"physicalKits">[]> = {};

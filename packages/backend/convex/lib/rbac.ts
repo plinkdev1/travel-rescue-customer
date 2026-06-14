@@ -41,7 +41,7 @@ export const PERMISSIONS = {
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const WILDCARD = "*";
-export type Role = "owner" | "admin" | "merchant" | "spot_owner" | "agent" | "driver" | "servicer" | "customer";
+export type Role = "owner" | "admin" | "merchant" | "spot_owner" | "agent" | "driver" | "servicer" | "host" | "customer";
 
 export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof WILDCARD)[]> = {
   // Tenant/client owner — superadmin. Like admin, holds every permission, and is
@@ -76,6 +76,13 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof
     PERMISSIONS.SERVICING_MANAGE,
     PERMISSIONS.INVENTORY_MANAGE,
     PERMISSIONS.RESERVATIONS_READ,
+  ],
+  // Renting-spot host: hands over / takes in kits, incl. phone-less walk-ins (F).
+  host: [
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.RESERVATIONS_READ,
+    PERMISSIONS.INVENTORY_MANAGE,
+    PERMISSIONS.CHAT_PARTICIPATE,
   ],
   customer: [],
 };

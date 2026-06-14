@@ -3,6 +3,18 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.27.0] — 2026-06-14
+
+Renting-spot hosts (Phase F backend) — the "lost phone too" play.
+
+### Added
+- New **`host`** role (RBAC) + provider type + spot type, and a **`cash`** settlement source for
+  host-collected walk-ins. **`host.createWalkInReservation`** lets a short-stay host partner rent a kit to a
+  phone-less walk-in traveller (creates a guest identity + confirmed reservation + pickup code; host
+  collects payment). The host is the **handler/returner**, so they earn the existing cut via the fee engine
+  — platform still nets commission. **`host.myHostInfo`** for the host's screen. Seed: a host partner +
+  their 24h rescue point. 3 tests (84 green).
+
 ## [0.26.0] — 2026-06-14
 
 De-brand → **Travel Rescue** (white-label hardening, canonical repo).

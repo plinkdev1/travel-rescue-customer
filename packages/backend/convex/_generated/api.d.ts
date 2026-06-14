@@ -15,6 +15,7 @@ import type * as chat from "../chat.js";
 import type * as content from "../content.js";
 import type * as driver from "../driver.js";
 import type * as healthcheck from "../healthcheck.js";
+import type * as host from "../host.js";
 import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_fees from "../lib/fees.js";
 import type * as lib_geo from "../lib/geo.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   content: typeof content;
   driver: typeof driver;
   healthcheck: typeof healthcheck;
+  host: typeof host;
   "lib/adminAuth": typeof lib_adminAuth;
   "lib/fees": typeof lib_fees;
   "lib/geo": typeof lib_geo;

@@ -19,10 +19,10 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 - ⏳ E.4 Remove/neutralise Bounce reference imagery in `demodocs/` (replace with own captures).
 
 ## Phase F — New feature: P2P renting-spot hosts (the "lost phone too" play)
-- ⏳ F.1 Schema + roles: `host` provider type; spots can be `host`-operated; host onboarding.
-- ⏳ F.2 Walk-in / phone-less flow: a host can rent a kit to a traveller on the spot (no app/phone needed) via a host-initiated reservation + printed/SMS code.
-- ⏳ F.3 Host economics in the fee engine (host handover/return cut) + admin config.
-- ⏳ F.4 Surfacing in customer app + provider app(s) + admin; seed a few host spots.
+- ✅ F.1 Schema + roles (2026-06-14) — `host` user role (RBAC) + `host` provider type + `host` spot type + `cash` settlement source. Seeded a host partner ("Alfama Stay Host") + their 24h rescue-point spot.
+- ✅ F.2 Walk-in / phone-less flow (2026-06-14) — `host.createWalkInReservation` (host-driven; creates a guest identity, confirmed reservation, pickup **code**, host-collected `cash` payment) + `host.myHostInfo`. 3 tests.
+- ✅ F.3 Host economics (2026-06-14) — host is recorded as **handler/returner**, so they earn the existing handler/returner cut via the fee engine + payout ledger (no new fee rule; platform still nets commission).
+- ⏳ F.4 Surfacing — host walk-in screen in the provider app + "rented by a host" in admin; customer-app host points already appear via `spots.nearby`.
 - ⏳ F.5 README narrative: "every short-stay host can be a rescue point" (white-label, no brand).
 
 ## Phase G — Provider apps deepening (payments/fees parity)
