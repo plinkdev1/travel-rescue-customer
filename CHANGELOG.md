@@ -8,13 +8,13 @@ All notable changes to **Travel Rescue — Customer (canonical)**. Format follow
 Revision v2 — Phase R1: node & trust model.
 
 ### Added
-- **** table (supersedes ): trust tiers ( may open contents ·  never opens),
+- **`nodes`** table (supersedes `spots`): trust tiers (`trusted` may open contents · `sealed_only` never opens),
   roles (assembly_hub/qc_hub/dispense_point/return_point/locker/concierge), capacity-by-SKU, locker config,
-   back-ref. Extended provider capabilities (assembler/qc_inspector/dispenser/receiver/courier/
-  concierge) + .
-- **** (pure trust/role rules) + **** (// + idempotent
-  ).  + all current flows untouched. **94 tests** (87+7), typecheck clean.
-- **** — engineering phase tracker (R1–R12).
+  `legacySpotId` back-ref. Extended provider capabilities (assembler/qc_inspector/dispenser/receiver/courier/
+  concierge) + `homeNodeId`.
+- **`lib/nodes.ts`** (pure trust/role rules) + **`nodes.ts`** (`nearby`/`list`/`get` + idempotent
+  `migrateFromSpots`). `spots` + all current flows untouched. **94 tests** (87+7), typecheck clean.
+- **`docs/REVISION-V2.md`** — engineering phase tracker (R1–R12).
 
 ## [0.29.3] — 2026-06-14
 
