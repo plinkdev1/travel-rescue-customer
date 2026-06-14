@@ -11,7 +11,9 @@
 import { internalMutation } from "./_generated/server";
 import type { Id, TableNames } from "./_generated/dataModel";
 import { encodeGeohash } from "./lib/geo";
-import { computeQuote } from "./lib/pricing";
+import { computeQuote, DEFAULT_COMPONENT_PRICING } from "./lib/pricing";
+import { resolveFeatureConfig } from "./lib/featureFlags";
+import { rolesForMigratedSpot, spotTypeToNodeType, type NodeRole } from "./lib/nodes";
 import { normalizePaymentConfig } from "./lib/payments";
 import { computePayouts, type FeeConfig } from "./lib/fees";
 import type { ReservationStatus } from "./lib/reservationStateMachine";
@@ -47,6 +49,16 @@ const SEEDED_TABLES: TableNames[] = [
   "referrals",
   "payouts",
   "serviceJobs",
+  // Revision v2 tables
+  "nodes",
+  "kitSkus",
+  "componentPricing",
+  "brandDropItems",
+  "protectionPlans",
+  "protectionClaims",
+  "custodyEvents",
+  "assemblyJobs",
+  "ugcShares",
 ];
 
 const openHours = (open = "08:00", close = "20:00") => ({
@@ -772,6 +784,60 @@ export const run = internalMutation({
     await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, refereeUserId: agentId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "pending", provider: "lemonsqueezy", createdAt: t - DAY });
     await ctx.db.insert("subscriptions", { tenantId, userId: customerId, provider: "lemonsqueezy", plan: "Travel Rescue+ Monthly", status: "active", currentPeriodEnd: t + 20 * DAY, createdAt: t - 10 * DAY });
     await ctx.db.insert("subscriptions", { tenantId, userId: spotOwnerId, provider: "lemonsqueezy", plan: "Spot Partner Pro", status: "trialing", currentPeriodEnd: t + 5 * DAY, createdAt: t - 2 * DAY });
+
+    // --- Revision v2 seed (R7): nodes, trusted hub, SKUs, component pricing, ---
+    // --- brand drop, protection plan, feature config, pre-sealed stock kits.  ---
+    const v2Spots = await ctx.db.query("spots").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    for (const s of v2Spots) {
+      await ctx.db.insert("nodes", {
+        tenantId, serviceRegionId: s.serviceRegionId, ownerUserId: s.ownerUserId, name: s.name,
+        type: spotTypeToNodeType(s.type), trustTier: "sealed_only", roles: rolesForMigratedSpot(s.type) as NodeRole[],
+        description: s.description, photoUrls: s.photoUrls, geo: s.geo, geohash: s.geohash, placeId: s.placeId,
+        addressFormatted: s.addressFormatted, hours: s.hours, status: s.status, capacityBySku: {},
+        lockerConfig: s.type === "locker" ? { bays: 12, accessType: "code" } : undefined,
+        ratingAvg: s.ratingAvg, ratingCount: s.ratingCount, badges: s.badges, discountPct: s.discountPct,
+        priceFromMinor: s.priceFromMinor, partnerStripeAccountId: s.stripeAccountId,
+        isPlatformOwned: s.type === "operated", legacySpotId: s._id,
+      });
+    }
+    await ctx.db.insert("nodes", {
+      tenantId, serviceRegionId: lisbonId, name: "Lisbon Rescue Hub", type: "warehouse", trustTier: "trusted",
+      roles: ["assembly_hub", "qc_hub", "concierge"], geo: lisbon, geohash: encodeGeohash(lisbon.lat, lisbon.lng),
+      addressFormatted: "Operations Hub · Lisbon", hours: { open24h: true, days: [] }, status: "active",
+      ratingAvg: 5, ratingCount: 0, badges: [], priceFromMinor: 1900, isPlatformOwned: true,
+    });
+
+    const v2Tiers = await ctx.db.query("tiers").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    for (const tier of v2Tiers) {
+      for (const comp of ["bag", "clothing", "footwear"] as const) {
+        const p = DEFAULT_COMPONENT_PRICING[comp];
+        await ctx.db.insert("componentPricing", { tenantId, tierId: tier._id, componentType: comp, dailyMinor: p.dailyMinor, buyoutMinor: p.buyoutMinor, depositMinor: p.depositMinor, replacementMinor: p.replacementMinor });
+      }
+      for (const size of ["S", "M", "L"] as const) {
+        await ctx.db.insert("kitSkus", { tenantId, tierId: tier._id, sizeCode: size, variantKey: "default", displayName: `${tier.name} · ${size}`, componentRefs: {}, consumableItemIds: [], sealable: true, active: true, sortOrder: 0 });
+      }
+    }
+
+    for (const dropName of ["Sticker pack", "Enamel pin", "Reusable bottle", "Snack sample"]) {
+      await ctx.db.insert("brandDropItems", { tenantId, brandId: nua, name: dropName, isSample: dropName.toLowerCase().includes("sample"), costToPlatformMinor: 0, active: true });
+    }
+    await ctx.db.insert("protectionPlans", { tenantId, name: "Kit Protection", feeMinor: 200, coverageCapMinor: 1_000_000, isInsurance: false, terms: "Discretionary guarantee — not insurance.", active: true });
+    await ctx.db.patch(tenantId, { featureConfig: resolveFeatureConfig({ deploymentShape: "A_owned_hub", fulfilmentModes: ["order_ahead", "instant", "concierge"], conciergeEnabled: true }) });
+
+    // a few pre-sealed stock units staged at a sealed dispense node (instant-mode demo)
+    const v2Nodes = await ctx.db.query("nodes").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    const dispenseNode = v2Nodes.find((n) => n.trustTier === "sealed_only" && n.roles.includes("dispense_point"));
+    const v2Tier1 = v2Tiers[0];
+    const seedSku = v2Tier1 ? await ctx.db.query("kitSkus").withIndex("by_tier", (q) => q.eq("tierId", v2Tier1._id)).first() : null;
+    if (dispenseNode && v2Tier1) {
+      for (let i = 0; i < 3; i++) {
+        await ctx.db.insert("physicalKits", {
+          tenantId, tierId: v2Tier1._id, skuId: seedSku?._id ?? undefined, currentNodeId: dispenseNode._id,
+          qrCode: `KIT-SEED-${i}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, state: "sealed_staged",
+          outboundSeal: { number: `SEED-SEAL-${i}`, appliedAt: t }, manifestSnapshot: [{ name: `${v2Tier1.name} kit` }],
+        });
+      }
+    }
 
     return {
       tenantId,

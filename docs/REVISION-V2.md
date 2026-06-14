@@ -18,8 +18,8 @@ only after the whole ecosystem is done + signed off.
 | **R4** | Fulfilment + modes — assembly jobs, seal→stage→dispense, customer open, return.start/submit (gated) + receive, QC; trust/no-open guards; locker stubs | ✅ done (109 tests) |
 | **R5** | Protection (discretionary guarantee) + Brand Drop + UGC | ✅ done (115 tests) |
 | **R6** | Feature flags / deployment shapes A/B/C (per-tenant config) | ✅ done (121 tests) |
-| R7 | Seed v2 — hubs, lockers, SKUs, sealed kits, custody events, multi-mode reservations | ⏳ next |
-| R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ |
+| **R7** | Seed v2 — hubs, SKUs, component pricing, brand drop, protection plan, sealed stock, feature config | ✅ done (122 tests) — **backend logic-complete** |
+| R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ next |
 | R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ |
 | R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ |
 | R11 | Satellites + ecosystem — servicer→QC, driver→courier; flow docs; screenshots; bundle refresh | ⏳ |

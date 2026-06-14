@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.36.0] — 2026-06-14
+
+Revision v2 — Phase R7: seed v2 (backend logic-complete).
+
+### Added
+- Seed now populates the full v2 model: **spots→nodes migration + a trusted Lisbon hub**, **kit SKUs**
+  (S/M/L per tier) + **component pricing** (bag/clothing/footwear per tier), **Brand Drop** items, a
+  **Kit Protection plan** (`isInsurance:false`), **pre-sealed stock kits** staged for instant mode, and a
+  resolved **feature config** (shape A, all modes). `reset` clears every v2 table. `seedV2.test.ts` (1) +
+  updated `nodes.test.ts`. **122 tests**, typecheck clean. **Backend revision R1–R7 complete.**
+
 ## [0.35.0] — 2026-06-14
 
 Revision v2 — Phase R6: feature flags + deployment shapes A/B/C.
