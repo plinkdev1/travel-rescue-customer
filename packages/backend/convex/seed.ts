@@ -270,27 +270,27 @@ export const run = internalMutation({
         createdAt: t,
       });
 
-    const customerId = await mkUser(["customer"], "Demo Traveller", "demo.customer@rebound.app", "REBOUND-CUSTOMER", 500);
-    const adminId = await mkUser(["admin"], "Demo Admin", "demo.admin@rebound.app", "REBOUND-ADMIN");
-    const merchantId = await mkUser(["merchant"], "Demo Merchant", "demo.merchant@rebound.app", "REBOUND-MERCHANT");
-    const spotOwnerId = await mkUser(["spot_owner"], "Demo Spot Owner", "demo.spot@rebound.app", "REBOUND-SPOT");
-    const agentId = await mkUser(["agent"], "Demo Agent", "demo.agent@rebound.app", "REBOUND-AGENT");
+    const customerId = await mkUser(["customer"], "Demo Traveller", "demo.customer@travelrescue.app", "REBOUND-CUSTOMER", 500);
+    const adminId = await mkUser(["admin"], "Demo Admin", "demo.admin@travelrescue.app", "REBOUND-ADMIN");
+    const merchantId = await mkUser(["merchant"], "Demo Merchant", "demo.merchant@travelrescue.app", "REBOUND-MERCHANT");
+    const spotOwnerId = await mkUser(["spot_owner"], "Demo Spot Owner", "demo.spot@travelrescue.app", "REBOUND-SPOT");
+    const agentId = await mkUser(["agent"], "Demo Agent", "demo.agent@travelrescue.app", "REBOUND-AGENT");
     // Driver (ride-hailing-style deliverer) + servicer (maintenance) providers — E10.
     const driverId = await ctx.db.insert("users", {
-      tenantId, roles: ["driver"], name: "Demo Driver", email: "demo.driver@rebound.app",
+      tenantId, roles: ["driver"], name: "Demo Driver", email: "demo.driver@travelrescue.app",
       emailVerified: true, phone: "+351000000001", phoneVerified: true, authProviders: ["password"],
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-DRIVER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "driver", capabilities: ["delivery", "pickup"], vehicle: "e-bike", ratingAvg: 4.9, ratingCount: 212, status: "active" },
     });
     const servicerId = await ctx.db.insert("users", {
-      tenantId, roles: ["servicer"], name: "Lumina Laundry & Repair", email: "demo.servicer@rebound.app",
+      tenantId, roles: ["servicer"], name: "Lumina Laundry & Repair", email: "demo.servicer@travelrescue.app",
       emailVerified: true, phone: "+351000000002", phoneVerified: true, authProviders: ["password"],
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-SERVICER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "servicer", capabilities: [], serviceTypes: ["laundry", "repair", "recycle"], ratingAvg: 4.8, ratingCount: 96, status: "active" },
     });
     // Renting-spot host partner (F) — a short-stay host whose place is a rescue point.
     const hostId = await ctx.db.insert("users", {
-      tenantId, roles: ["host"], name: "Alfama Stay Host", email: "demo.host@rebound.app",
+      tenantId, roles: ["host"], name: "Alfama Stay Host", email: "demo.host@travelrescue.app",
       emailVerified: true, phone: "+351000000003", phoneVerified: true, authProviders: ["password"],
       locale: "en", marketingOptIn: false, referralCode: "TR-HOST", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "host", capabilities: ["handover", "intake", "storage"], ratingAvg: 4.9, ratingCount: 128, status: "active" },

@@ -28,9 +28,9 @@ describe("auth (E: Convex Auth groundfloor)", () => {
   test("email sign-in logs in an EXISTING account; unknown email is rejected (no self-signup)", async () => {
     const t = await seeded();
     // The seeded customer can sign in.
-    const out = await t.mutation(api.auth.signInWithEmail, { email: "demo.customer@rebound.app" });
+    const out = await t.mutation(api.auth.signInWithEmail, { email: "demo.customer@travelrescue.app" });
     expect(out.token).toMatch(/^sess_/);
-    expect(out.user.email).toBe("demo.customer@rebound.app");
+    expect(out.user.email).toBe("demo.customer@travelrescue.app");
     const me = await t.query(api.auth.currentUser, { token: out.token });
     expect(me?._id).toBe(out.user._id);
     // A stranger's email cannot create access.
@@ -85,7 +85,7 @@ describe("auth (E: Convex Auth groundfloor)", () => {
 
   test("staff sign-in resolves an existing privileged user; unknown email is rejected", async () => {
     const t = await seeded();
-    const out = await t.mutation(api.auth.signInStaff, { email: "demo.admin@rebound.app" });
+    const out = await t.mutation(api.auth.signInStaff, { email: "demo.admin@travelrescue.app" });
     expect(out.user.roles).toContain("admin");
     const me = await t.query(api.auth.currentUser, { token: out.token });
     expect(me?.roles).toContain("admin");

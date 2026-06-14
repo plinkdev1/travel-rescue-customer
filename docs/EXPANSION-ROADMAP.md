@@ -14,8 +14,8 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 
 ## Phase E — De-brand & white-label hardening
 - ✅ **E.1 Canonical repo de-brand** (2026-06-14) — user-facing brand → "Travel Rescue", competitor refs → generic "luggage-storage platforms", host refs → "host partners", discount code → TRAVEL10, across seed/i18n/theme/app strings/docs. (Internal `@rebound/*` scope + demo `@rebound.app` emails deferred to E.3.)
-- 🔄 E.2 Satellite de-brand — ✅ partner (2026-06-14); ⏳ admin, servicer, driver.
-- ⏳ E.3 Internal `@rebound/*` package scope → `@travel-rescue/*` (contained to canonical monorepo; needs reinstall + lock regen). *Internal-only; lower priority.*
+- ✅ E.2 Satellite de-brand (2026-06-14) — partner, admin, servicer, driver: brand → Travel Rescue across strings, catalogues, theme, app.json, READMEs; competitor brands swept; demo emails → `@travelrescue.app`.
+- ⏳ E.3 Internal-only identifiers (never user-visible): `@rebound/*` package scope, `rebound-*` localStorage keys, tenant slug `rebound`. Deferred (npm-scope rename needs reinstall + lock regen). Demo `@rebound.app` emails ✅ already renamed.
 - ✅ E.4 (2026-06-14) — removed all third-party reference screenshots from `demodocs/`, renamed the PRD to `demodocs/PRD.md`, and swept every competitor/brand name (luggage-storage rivals, ride-hailing/delivery brands, short-stay brands) out of README/CONTEXT/PRD/flows → generic descriptors. Kept legitimate integrations (Stripe/PayPal/Convex/Maps/Expo/Resend).
 
 ## Phase F — New feature: P2P renting-spot hosts (the "lost phone too" play)
