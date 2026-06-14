@@ -39,7 +39,7 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 ## Phase I — New repos/apps (delivered as ZIPs for manual push)
 - ⏳ I.1 **`travel-rescue-website`** — brandable marketing landing site (design reference: luggage-storage marketplace sites), rebrandable in code + docs.
 - ⏳ I.2 **`travel-rescue-operator-toolkit`** — B2B client toolkit SPA (Revenue Estimator, Data Importer/Converter, Operator Handbook Generator), white-label via a branding config.
-- ⏳ I.3 **`travel-rescue-ecosystem`** — distribution snapshot README repo (the five+ apps, architecture, business model, white-label, docs map, roadmap, FAQ) — like a showcase hub.
+- ✅ I.3 **`travel-rescue-ecosystem`** (2026-06-14, v0.1.0) — showcase hub: README (five-app matrix, architecture, business model, host play, **on-demand engine family** capabilities, trust/compliance, repo + docs map, roadmap, FAQ) + docs/ (architecture, business-model, white-label, engine-family). Brand-clean. Delivered as ZIP for a new repo.
 - ⏳ I.4 **`travel-rescue-internal-ops`** — creators'/internal ops repo (runbooks, release process, support SOPs, incident response, internal dashboards spec).
 
 ## Reference review (from the dog-ID ecosystem, to fold in here)
