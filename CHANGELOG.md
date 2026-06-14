@@ -3,6 +3,13 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.29.2] — 2026-06-14
+
+Phase H — dependency security pass.
+
+### Changed
+- Dependency security pass — vitest→3 + pnpm overrides (@xmldom/xmldom, tar, postcss, esbuild, vite). 19→2 advisories (residual: uuid, an Expo-tree transitive only fixed by a breaking uuid@11 major). 87 tests + typecheck green.
+
 ## [0.29.1] — 2026-06-14
 
 Phase H — B2B setup guide.
