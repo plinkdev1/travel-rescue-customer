@@ -1,7 +1,7 @@
 # Rebound — Product Requirements Document (PRD)
 
 **Working brand:** Rebound
-**One-line:** *Bounce holds your bags. Rebound gets you back on your feet when they're gone.*
+**One-line:** *luggage-storage platforms holds your bags. Rebound gets you back on your feet when they're gone.*
 **Document owner:** (you) — Product
 **Status:** v1.0 — build-ready brief for the engineering/Claude Code agent
 **Last updated:** 2026-06-12
@@ -12,9 +12,9 @@
 
 This PRD describes a **multi-sided marketplace platform** built as a **monorepo** with one shared backend and several front-end surfaces. Build it **surface by surface in the sequence defined in §14**, starting with the **Customer app**. Do **not** scaffold all apps at once — get the Customer app working end-to-end against the shared Convex backend first, then the Admin/Merchant web, then the Storage/Agent app.
 
-The visual target is **pixel-and-feel parity with the Bounce app** (screenshots provided separately). The source/canonical locale is **English**; the provided screenshots are Portuguese only because that was the reviewer's device locale. Treat **EN as canonical** and ship **i18n** with ~15–20 locales layered on top (PT being one of them).
+The visual target is **pixel-and-feel parity with the luggage-storage platforms app** (screenshots provided separately). The source/canonical locale is **English**; the provided screenshots are Portuguese only because that was the reviewer's device locale. Treat **EN as canonical** and ship **i18n** with ~15–20 locales layered on top (PT being one of them).
 
-Anywhere this document says "mirror Bounce," it means: replicate the **interaction pattern, layout, spacing, and component behaviour**, but with Rebound's content/domain (renting an emergency essentials kit, not storing bags) and Rebound's own assets. Do not copy Bounce's literal logo, photography, or trademarked copy.
+Anywhere this document says "mirror luggage-storage platforms," it means: replicate the **interaction pattern, layout, spacing, and component behaviour**, but with Rebound's content/domain (renting an emergency essentials kit, not storing bags) and Rebound's own assets. Do not copy the reference design's literal logo, photography, or trademarked copy.
 
 ---
 
@@ -26,25 +26,25 @@ Travellers regularly lose access to their belongings mid-trip: theft, mugging, l
 ### 1.2 The product
 Rebound is an **on-demand rental of pre-packed "rescue" kit bags**. A traveller in trouble opens the app, finds a nearby **spot** (a partner café / shop / hotel / locker, or a Rebound-operated point) or requests **delivery**, picks a **tier/bundle** sized to their need and budget, and within minutes has a bag of essentials. They use it for the duration of their crisis and **return it** (or keep consumables) at the end.
 
-### 1.3 Why this is the *inverse* of Bounce — and a companion to it
-Bounce runs a **luggage-storage** marketplace: it uses **existing local infrastructure** (cafés, shops, hotels, lockers) as **storage providers**, exactly like Airbnb/Uber use existing housing/cars. The customer **drops off** their bags.
+### 1.3 Why this is the *inverse* of luggage-storage platforms — and a companion to it
+luggage-storage platforms runs a **luggage-storage** marketplace: it uses **existing local infrastructure** (cafés, shops, hotels, lockers) as **storage providers**, exactly like short-stay and ride-hailing marketplaces use existing housing and cars. The customer **drops off** their bags.
 
 Rebound runs the **mirror image**: the same partner infrastructure becomes **dispensing/return points**, and the customer **receives** a kit instead of dropping one off. Same network shape, same operating model, opposite direction of value. This makes Rebound:
-- a **natural new vertical** that slots onto a Bounce-style network with minimal new infrastructure, and
-- a credible **acquisition target / strategic companion** for Bounce, Nannybag, Stasher, Radical Storage, etc.
+- a **natural new vertical** that slots onto a luggage-storage platforms-style network with minimal new infrastructure, and
+- a credible **acquisition target / strategic companion** for the wider luggage-storage category
 
 ### 1.4 The two objectives (both must be served by this build)
 1. **A genuinely shippable product** — a self-contained, end-to-end platform that could be operated as its own brand and in a b2b model where the branding is fully setupeable by any future acquiring b2b client.
-2. **A portfolio-grade PoC** for a Bounce Product Manager application — demonstrating that the applicant didn't just apply, but designed and shipped a coherent **new vertical** in Bounce's own design language and operating model. The demo must therefore be **clickable end-to-end, beautiful, and obviously Bounce-adjacent**.
+2. **A portfolio-grade PoC** for a luggage-storage platforms Product Manager application — demonstrating that the applicant didn't just apply, but designed and shipped a coherent **new vertical** in the reference design's own design language and operating model. The demo must therefore be **clickable end-to-end, beautiful, and obviously luggage-storage platforms-adjacent**.
 
 ### 1.5 Monetisation thesis (revenue surfaces to model)
 - **Rental fee** per kit per day (tiered).
 - **Refundable deposit** (held, released on return).
-- **Optional damage/loss waiver** (Bounce-style "Proteção de mala" → Rebound "Kit Protection").
+- **Optional damage/loss waiver** (luggage-storage platforms-style "Proteção de mala" → Rebound "Kit Protection").
 - **Brand partnerships:** apparel/hygiene/footwear brands **pay to place** (or supply for free in exchange for marketing) their products in tiers. Higher tiers = premium brands. Sponsored/brand-supplied items carry a flag and analytics.
-- **Provider commission / spot revenue share** (the café earns per handover, like Bounce points).
+- **Provider commission / spot revenue share** (the café earns per handover, like luggage-storage platforms points).
 - **Service-provider take rate** (laundry/repair/replacement partners that service returned kits).
-- **Referral credit** ("Refer & earn", mirrors Bounce's "ganhar 5$").
+- **Referral credit** ("Refer & earn", mirrors the reference design's "ganhar 5$").
 
 ---
 
@@ -52,11 +52,11 @@ Rebound runs the **mirror image**: the same partner infrastructure becomes **dis
 
 **Chosen product name: Rebound.**
 
-Rationale: it is the literal conceptual inverse of *Bounce* (you *bounce back* / *rebound* from a setback), it natively communicates recovery, it is short and brandable, and it gives an instant pitch line for the application. The dotted-bubble logo motif and indigo identity stay deliberately **Bounce-adjacent** so the strategic-companion story reads at a glance.
+Rationale: it is the literal conceptual inverse of *luggage-storage platforms* (you *bounce back* / *rebound* from a setback), it natively communicates recovery, it is short and brandable, and it gives an instant pitch line for the application. The dotted-bubble logo motif and indigo identity stay deliberately **luggage-storage platforms-adjacent** so the strategic-companion story reads at a glance.
 
 **Brand modes (support both in config):**
 - **Standalone:** "Rebound" — our own brand for the PoC and for direct go-to-market.
-- **White-label / partner-vertical:** the same platform re-skinned per tenant (e.g. "Bounce Rescue", "Nannybag Rescue", "Stasher Rescue"). Theme + name + locale set are tenant-configurable (see §6 multi-tenant config and §7 theming).
+- **White-label / partner-vertical:** the same platform re-skinned per tenant (e.g. "Acme Rescue", "Vesta Rescue", "Lumen Rescue"). Theme + name + locale set are tenant-configurable (see §6 multi-tenant config and §7 theming).
 
 Alternative names kept on record (if "Rebound" is unavailable for trademark): **Spare**, **Tideover**, **Kit**, **Restash**.
 
@@ -64,7 +64,7 @@ Alternative names kept on record (if "Rebound" is unavailable for trademark): **
 
 ## 3. The ecosystem (surfaces)
 
-Four surfaces over **one shared Convex backend** (Uber / Uber-Eats model):
+Four surfaces over **one shared Convex backend** (one-backend, many-apps marketplace model):
 
 | # | Surface | Persona | Platform | Build order |
 |---|---------|---------|----------|-------------|
@@ -117,7 +117,7 @@ rebound/
 
 ---
 
-## 5. Design system (extracted from the Bounce screenshots)
+## 5. Design system (extracted from the luggage-storage platforms screenshots)
 
 The goal is parity of feel. These tokens are derived from the provided screens; tune to taste but stay within this language.
 
@@ -142,7 +142,7 @@ The goal is parity of feel. These tokens are derived from the provided screens; 
 | `info/newBadge` | `#D8F5E0` bg / dark green text | "New" / "Nova" badge |
 
 ### 5.2 Typography
-- **Display/headings:** heavy geometric grotesk, weights **800–900**, tight leading. Bounce uses a custom face; ship a near-match free font: **Hanken Grotesk** (or **General Sans / Satoshi** if licensing allows). Headings are *very* bold and large (H1 ≈ 32–40px / 900).
+- **Display/headings:** heavy geometric grotesk, weights **800–900**, tight leading. luggage-storage platforms uses a custom face; ship a near-match free font: **Hanken Grotesk** (or **General Sans / Satoshi** if licensing allows). Headings are *very* bold and large (H1 ≈ 32–40px / 900).
 - **Body:** same family, 400–500, 16–17px, secondary 15px / `text/secondary`.
 - Provide a tokenised type scale: `display`, `h1`, `h2`, `h3`, `bodyLg`, `body`, `bodySm`, `caption`, `button`.
 
@@ -153,7 +153,7 @@ The goal is parity of feel. These tokens are derived from the provided screens; 
 
 ### 5.4 Signature components (must build as shared primitives)
 1. **Top app bar** — brand mark left; right-aligned icon row: **Search**, **Delivery (truck)**, **Bookings (calendar)**, **Profile**. Active item gets a filled circular indigo highlight. (Mirror images 13–20, 21–23.)
-2. **Location/search pill** — rounded full input ("Where do you need a kit?" / Bounce "Para onde vais?"), with a paired **date pill** ("ter., 16/06"). (Images 13–20.)
+2. **Location/search pill** — rounded full input ("Where do you need a kit?" / luggage-storage platforms "Para onde vais?"), with a paired **date pill** ("ter., 16/06"). (Images 13–20.)
 3. **Map home** — full-bleed Google Map with **custom kit-bag markers**, clustering, a "recenter" FAB, and a **draggable bottom sheet** listing nearby spots with a heading count ("550 spots in Paris"). (Images 13–16.)
 4. **Spot card** — image header with optional **plum promo ribbon** ("Traveller's choice"), **rating pill** (★ 5 (3 000+)), optional **green discount pill**, bold title, status line ("Open 24h"), price line ("from €19.95/day"). Horizontal carousels of these on home. (Images 13–15.)
 5. **Segmented progress bar** — top-of-flow stepper for multi-step booking (2–3 segments filling indigo). (Images 5–11.)
@@ -166,16 +166,16 @@ The goal is parity of feel. These tokens are derived from the provided screens; 
 12. **Spot detail page** — image header, **info ("How it works") button**, bold title, status + discount row, "Online booking required" note, collapsible **opening hours**, **reviews module** (big average, ★ histogram, review cards, "see all N reviews"), **"Your booking includes"** trust rows (Free cancellation, Kit Protection €10 000, 24/7 support) with plum icon tiles, sticky reserve CTA. (Images 4–6.)
 13. **Push-notification opt-in screen** — lavender screen, bold heading, illustrated notification stack, indigo "Turn on" CTA. (Image 12.)
 14. **"How it works" modal** — full indigo sheet, white heading, 3 illustrated steps, white "Got it" CTA. (Images 7–8, 17–19.)
-15. **QR handover** — booking QR + certified kit tag concept (Bounce shows QR + certified bag tags on handover). (Image 18.)
+15. **QR handover** — booking QR + certified kit tag concept (luggage-storage platforms shows QR + certified bag tags on handover). (Image 18.)
 
 ### 5.5 Motion
-- Bottom sheets spring up; range selection animates the band; progress bar fills with a short ease; CTA enable/disable cross-fades. Keep it snappy and physical (Bounce feels light and fast).
+- Bottom sheets spring up; range selection animates the band; progress bar fills with a short ease; CTA enable/disable cross-fades. Keep it snappy and physical (luggage-storage platforms feels light and fast).
 
 ---
 
 ## 6. Domain model & Convex schema
 
-The schema is **multi-tenant and vertical-configurable** from day one (so a clothing-brand client, a pure-logistics client, or a Bounce white-label can all be expressed), but ships with the **luggage-rescue vertical live and fully seeded**. Generic-but-not-over-abstract: model the rescue domain concretely, gate variability behind `tenant` + `featureFlags` + `fulfillmentModes`.
+The schema is **multi-tenant and vertical-configurable** from day one (so a clothing-brand client, a pure-logistics client, or a luggage-storage platforms white-label can all be expressed), but ships with the **luggage-rescue vertical live and fully seeded**. Generic-but-not-over-abstract: model the rescue domain concretely, gate variability behind `tenant` + `featureFlags` + `fulfillmentModes`.
 
 > Convex notes: use `v` validators, indexes on every field used in a `withIndex` lookup, store money as integer minor units + `currency`, store geo as `{lat, lng}` plus a coarse `geohash` for nearby queries, timestamps as `number` (ms). Generated types are exported from `packages/types`.
 
@@ -269,13 +269,13 @@ returned → disputed (damage/loss → deposit capture flow)
 ### 7.1 Authentication & verification
 - Providers: **Google, Apple, Facebook** OAuth + **email** (magic link / OTP). **Phone verification** via OTP for reservations involving deposits/delivery.
 - Auth presented as a **bottom sheet** (image 22): "Continue with Google", "Continue with email", Apple, Facebook, marketing opt-in checkbox, language switcher + "Get help".
-- Gate: browsing + price quotes are **public**; creating/managing a reservation **requires auth** (mirror Bounce's "Sign in to see your booking", images 2–3).
+- Gate: browsing + price quotes are **public**; creating/managing a reservation **requires auth** (mirror the reference design's "Sign in to see your booking", images 2–3).
 - Role-based access: a single `users` record can hold multiple roles; the surface decides which roles it admits (Customer app = `customer`; Admin web = `admin`/`merchant`; Partner app = `spot_owner`/`agent`).
 
 ### 7.2 Payments, deposits & waiver
 - **Rental fee** charged on confirm (Stripe PaymentIntent or PayPal order).
 - **Deposit** taken as a **manual-capture hold** (authorize on confirm, capture only on damage/loss, otherwise release on `returned`). Display clearly as "refundable".
-- **Kit Protection (waiver)** — optional line item that caps/!waives customer liability (Bounce "Proteção de mala €10 000" → Rebound "Kit Protection up to €X"). Mutually-exclusive-ish with deposit capture logic.
+- **Kit Protection (waiver)** — optional line item that caps/!waives customer liability (luggage-storage platforms "Proteção de mala €10 000" → Rebound "Kit Protection up to €X"). Mutually-exclusive-ish with deposit capture logic.
 - **Wallet credit** from referrals ("Refer & earn") applies before card.
 - **Stripe Connect**: spot providers and service partners are connected accounts; payouts = revenue share per completed reservation, logged in `payments`.
 - **Free cancellation before check-in** → full refund + deposit hold released (mirror image 6 "Cancelamento gratuito").
@@ -283,7 +283,7 @@ returned → disputed (damage/loss → deposit capture flow)
 
 ### 7.3 i18n & theming
 - EN canonical catalogue in `packages/i18n`; ~15–20 locales (incl. PT-PT, PT-BR, ES, FR, IT, DE, NL, JA, etc.). Locale switch in Profile (image 3 "Línguas") and auth sheet.
-- All currency/date/number formatting locale-aware. Dates render like Bounce ("ter., 16/06") per locale.
+- All currency/date/number formatting locale-aware. Dates render like luggage-storage platforms ("ter., 16/06") per locale.
 - **Theming** = tenant token overrides (colours/font/logo) consumed by `packages/ui`. Standalone = Rebound indigo; white-label tenants override.
 
 ### 7.4 Notifications
@@ -306,7 +306,7 @@ returned → disputed (damage/loss → deposit capture flow)
 Platform: Expo (iOS/Android + web export). This is the priority deliverable and the heart of the demo.
 
 ### 8.1 Information architecture / navigation
-Top app bar (persistent) mirroring Bounce: **brand mark** + icon row **[Search · Delivery · Bookings · Profile]** with active-state filled indigo circle. Primary surfaces:
+Top app bar (persistent) mirroring luggage-storage platforms: **brand mark** + icon row **[Search · Delivery · Bookings · Profile]** with active-state filled indigo circle. Primary surfaces:
 1. **Home / Discover** (Search tab) — map + nearby spots + dynamic sections.
 2. **Delivery** — request a kit delivered to an address (mirror images 19, 21).
 3. **Bookings** — upcoming/active/past reservations + favourites.
@@ -319,7 +319,7 @@ Plus modal/stack flows: **Booking flow**, **Spot detail**, **Auth sheet**, **How
 ### 8.3 Home / Discover
 - **Top:** brand bar + **location pill** ("Where do you need a kit?") + **date pill**.
 - **Map** full-bleed with kit-bag markers, clustering, recenter FAB; selecting a marker shows a mini spot card (image 13).
-- **Draggable bottom sheet:** heading "N spots in {city}", then **dynamic sections** (config-driven, mirror Bounce's home):
+- **Draggable bottom sheet:** heading "N spots in {city}", then **dynamic sections** (config-driven, mirror the reference design's home):
   - "Traveller's choice" carousel of spot cards (plum ribbon, rating pill, discount pill, "Open 24h", "from €X/day") — images 14–15.
   - "How Rebound works" carousel (3 cards w/ dot indicators) — images 16–18.
   - **Delivery promo** card ("Travel light — get a rescue kit delivered", "New" badge, CTA) — image 19.
@@ -329,12 +329,12 @@ Plus modal/stack flows: **Booking flow**, **Spot detail**, **Auth sheet**, **How
 ### 8.4 Location search
 - Bottom sheet (image 4): rounded search input + "Use current location" row + "Popular locations" list (seed: Lisbon, London, Paris, Madrid, Barcelona, Amsterdam, Rome…). Google Places backed.
 
-### 8.5 Booking flow (the core funnel) — mirrors Bounce step-for-step
+### 8.5 Booking flow (the core funnel) — mirrors luggage-storage platforms step-for-step
 Top **segmented progress bar**, back/close circular buttons, sticky bottom CTA throughout.
 
 1. **When do you need it?** — quick chips "Today" / "Other days" (mirror image 5) → opens calendar.
 2. **Pick date & time** — calendar with **range selection** (rounded indigo band), month nav, **Delivery time** + **Return time** dropdowns, sticky "Apply" (mirror images 6–9).
-3. **Choose your kit / tier** — replaces Bounce's "What will you store?". Show **Tier cards 1–4** (Essentials / Comfort / Premium / Luxury) with hero image, contents summary ("Basic shoes · everyday outfit · hygiene kit · carry bag"), brand positioning, price/day + deposit. Single-select (or quantity stepper for multiple people), mirroring the stepper pattern (images 10–11). Tapping a tier can expand to show **included items + variations** (sizes: clothing S–XXL, shoe size, etc.) and **sponsored-brand** labels.
+3. **Choose your kit / tier** — replaces the reference design's "What will you store?". Show **Tier cards 1–4** (Essentials / Comfort / Premium / Luxury) with hero image, contents summary ("Basic shoes · everyday outfit · hygiene kit · carry bag"), brand positioning, price/day + deposit. Single-select (or quantity stepper for multiple people), mirroring the stepper pattern (images 10–11). Tapping a tier can expand to show **included items + variations** (sizes: clothing S–XXL, shoe size, etc.) and **sponsored-brand** labels.
 4. **Fulfilment** — choose **Pick up at a spot** (map/list) **or** **Delivery to address** (Places). For spot: pick the spot → **Spot detail**. For delivery: address + live-tracking promise.
 5. **Review & extras** — price breakdown (rental × days, deposit, optional **Kit Protection** toggle, apply **wallet credit**), notes field, variation summary.
 6. **Auth gate** (if not signed in) — auth sheet (image 22).
@@ -361,7 +361,7 @@ Top **segmented progress bar**, back/close circular buttons, sticky bottom CTA t
 - For delivery/active reservations: **map with live agent location**, ETA, status timeline, and **in-app chat** (user ↔ agent ↔ admin loop). Real-time via Convex subscriptions.
 
 ### 8.10 Handover & return
-- **Handover:** show booking **QR**; agent/spot scans to mark `picked_up`/`active` (Bounce shows QR + certified tags, image 18).
+- **Handover:** show booking **QR**; agent/spot scans to mark `picked_up`/`active` (luggage-storage platforms shows QR + certified tags, image 18).
 - **Return:** "Start return" → choose return spot or schedule pickup → QR scan on receipt → `returned` → deposit released → review request.
 
 ### 8.11 Profile (mirror images 3, 23)
@@ -451,14 +451,14 @@ Show the full **price breakdown** to the customer at review/checkout; show **dep
 
 ### 13.2 Seed (confirmed markets)
 - **Regions:** **Lisbon** (EUR, locales EN/PT) and **London** (GBP, locale EN). Plus popular-location list (Paris, Madrid, Barcelona, Amsterdam, Rome, Tokyo) for search realism.
-- **Spots:** ~15–25 per region across types (café, shop, hotel, locker, operated), realistic geo on the map, hours, photos (use royalty-free/placeholder assets — never copy Bounce's), ratings + reviews, some with discounts/"new"/"traveller's choice".
+- **Spots:** ~15–25 per region across types (café, shop, hotel, locker, operated), realistic geo on the map, hours, photos (use royalty-free/placeholder assets — never copy the reference design's), ratings + reviews, some with discounts/"new"/"traveller's choice".
 - **Tiers 1–4:** Essentials / Comfort / Premium / Luxury, each with `kitItems` (bag, outfit, footwear, hygiene kit) and **brand positioning** ascending; mark several items **sponsored** and attach demo **brands** (use clearly fictional or generic brand names to avoid trademark issues in the public PoC — e.g. "Núa Basics", "Vesta", "Lumen Care"; you may note "stand-ins for partners like Zara/Nivea" in internal copy only).
 - **Demo users:** 1 customer (signed-in demo), 1 admin, 1 merchant, 1 spot_owner, 1 agent — with a one-tap login for the demo.
 - **Reservations:** a few across states (confirmed, active w/ live agent, returned, completed-with-review) so Bookings, tracking, and Admin all show real content.
 - **Physical kits** seeded so handover/return scans work.
 
 ### 13.3 Demo script (acceptance for "the application is impressive")
-A reviewer can, from the seeded demo: open the app → see the indigo Bounce-like home + map → search Lisbon → run the booking funnel → pick Tier 2 → choose delivery → hit auth → one-tap demo login → pay (test) → see confirmation + QR → watch a live agent move on the map + chat → see it in Bookings → open Admin web and watch the same reservation update + release the deposit → open Merchant portal and see the sponsored-item analytics. **This full loop must work.**
+A reviewer can, from the seeded demo: open the app → see the indigo luggage-storage platforms-like home + map → search Lisbon → run the booking funnel → pick Tier 2 → choose delivery → hit auth → one-tap demo login → pay (test) → see confirmation + QR → watch a live agent move on the map + chat → see it in Bookings → open Admin web and watch the same reservation update + release the deposit → open Merchant portal and see the sponsored-item analytics. **This full loop must work.**
 
 
 ---
@@ -476,7 +476,7 @@ A reviewer can, from the seeded demo: open the app → see the indigo Bounce-lik
 **Phase 1 — Customer app, browse & funnel (no payment)**
 - Design tokens + signature components (§5.4). Splash, top bar, Home (map + bottom sheet + dynamic sections), location search, Spot detail, How-it-works modal.
 - Booking funnel (date-range, time, tier select, fulfilment) producing a **price quote** (no charge).
-- **Done when:** a guest can browse Lisbon/London and reach a priced review screen that matches the Bounce feel.
+- **Done when:** a guest can browse Lisbon/London and reach a priced review screen that matches the luggage-storage platforms feel.
 
 **Phase 2 — Customer auth, payment, confirmation, notifications**
 - Auth sheet gate, Stripe (test) + PayPal, deposit hold, Kit Protection, wallet credit, confirmation + QR, push opt-in + Expo push + Resend email.
@@ -502,7 +502,7 @@ A reviewer can, from the seeded demo: open the app → see the indigo Bounce-lik
 ---
 
 ## 15. Acceptance criteria & definition of done (per surface)
-- **Visual parity:** matches the Bounce screenshots' layout, colour, radius, typography, sticky-CTA and progress-bar patterns (without copying Bounce's IP/photography/logo).
+- **Visual parity:** matches the luggage-storage platforms screenshots' layout, colour, radius, typography, sticky-CTA and progress-bar patterns (without copying the reference design's IP/photography/logo).
 - **End-to-end:** the §13.3 loop passes on the `demo` deployment.
 - **Real-time:** tracking + chat update without refresh (Convex subscriptions).
 - **Money correctness:** integer minor units, deposit hold/capture/release verified in Stripe test dashboard, full price breakdown shown.
@@ -512,7 +512,7 @@ A reviewer can, from the seeded demo: open the app → see the indigo Bounce-lik
 
 ## 16. Non-functional requirements
 - Mobile: 60fps lists/maps, optimistic UI on quotes, skeletons, offline-tolerant.
-- A11y: dynamic type, sufficient contrast (watch indigo-on-indigo), screen-reader labels, large tap targets (Bounce uses big pills — keep it).
+- A11y: dynamic type, sufficient contrast (watch indigo-on-indigo), screen-reader labels, large tap targets (luggage-storage platforms uses big pills — keep it).
 - Security/privacy: least-privilege Convex functions, role checks server-side, PII minimisation, GDPR-friendly (PT/UK markets), clear ToS/Privacy.
 - Performance budgets and error monitoring (Sentry) wired but quiet in demo.
 
@@ -523,14 +523,14 @@ A reviewer can, from the seeded demo: open the app → see the indigo Bounce-lik
 - Subscription/"travel insurance bundle" tier; B2B/corporate travel accounts.
 - Whether to expose a light web view for spot owners vs Partner-app-only.
 
-## 18. Appendix — terminology map (Bounce → Rebound)
-| Bounce | Rebound |
+## 18. Appendix — terminology map (luggage-storage platforms → Rebound)
+| luggage-storage platforms | Rebound |
 |--------|---------|
 | Store your bags | Get a rescue kit |
 | Storage point / locker / café (provider) | **Spot** (dispensing & return point) |
 | "What will you store?" (sizes) | "Choose your kit" (**Tiers 1–4**) |
 | Bag protection €10 000 | **Kit Protection** |
-| Bounce Delivery (send bags ahead) | **Rebound Delivery** (kit delivered to you) |
+| luggage-storage platforms Delivery (send bags ahead) | **Rebound Delivery** (kit delivered to you) |
 | Traveller's choice | Traveller's choice (kept) |
 | Reserve this locker | **Reserve this spot** |
 | Refer & earn $5 | Refer & earn €5 (kept) |
@@ -552,7 +552,7 @@ Shared design system. You want pixel parity across customer/partner/admin with t
 
 One person, one PoC, fast iteration. For a solo dev building a showcase, atomic commits across "schema + customer app + admin" in a single PR is just faster, and turbo only rebuilds what changed.
 
-Where separate repos genuinely win — and might suit you if any of these are true: you'll have different teams/contractors per app, very different release cadences, you want to sell/open-source just one app cleanly, or you want hard access boundaries (e.g. agent app devs can't see admin code). For a Bounce-style Uber/Uber-Eats setup, though, the industry default is a monorepo precisely because the apps share a backend and design language.
+Where separate repos genuinely win — and might suit you if any of these are true: you'll have different teams/contractors per app, very different release cadences, you want to sell/open-source just one app cleanly, or you want hard access boundaries (e.g. agent app devs can't see admin code). For a shared-backend marketplace setup, though, the industry default is a monorepo precisely because the apps share a backend and design language.
 
 If you'd rather go per-app repos, the main thing to decide is how the shared backend types + UI tokens get distributed (published npm package vs git submodule). Tell me your preference and I'll adjust that one section of the PRD — it's a small, localized change.
 

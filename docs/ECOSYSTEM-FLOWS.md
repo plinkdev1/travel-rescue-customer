@@ -13,7 +13,7 @@ fulfilment)**, **E11 (fee/payout engine)** and **E12 (ratings & provider choice)
 |------|-----|-------|--------------|
 | **Spot** (fixed) | Partner | handover, intake, storage | dispense sealed kits, take returns, hold inventory |
 | **Agent** (flexible) | Partner | handover, intake, delivery, pickup | a person who can also move kits |
-| **Driver** (ride-hailing) | **Driver app** | delivery, pickup | Uber/Bolt-style legs to/from the customer |
+| **Driver** (ride-hailing) | **Driver app** | delivery, pickup | ride-hailing-style legs to/from the customer |
 | **Servicer** (maintenance) | **Servicer app** | servicing | inspect → launder / repair / recycle / return-to-brand |
 
 A provider chooses its **type + capabilities** at signup; capabilities gate which payouts it can
@@ -80,7 +80,7 @@ Fees & payouts** edits every rate with %/flat toggles and shows the live ledger.
 ## 5. Ratings & customer choice (E12)
 
 - The customer **chooses** where to collect / return / be delivered (like picking a restaurant on
-  Uber Eats) — spots/agents are ranked by distance, rating, availability.
+  on-demand marketplaces) — spots/agents are ranked by distance, rating, availability.
 - **Separate rating dimensions:** spots/agents, **drivers**, and **servicers** are rated
   independently (`reviews.subjectType` ∈ spot | agent | driver | servicer | experience), and each
   provider carries `providerProfile.ratingAvg/ratingCount`.
@@ -94,4 +94,4 @@ Fees & payouts** edits every rate with %/flat toggles and shows the live ledger.
 5. **Driver** (Expo) — ride-hailing-style delivery/pickup legs, navigation, live broadcast, earnings. *(new repo)*
 
 All five are **white-labelled** from `tenants.theme` and talk to the one canonical Convex backend,
-so the whole thing ports cleanly into a host app (e.g. a luggage-storage platforms/Uber vertical) as a widget set.
+so the whole thing ports cleanly into a host app (e.g. a luggage-storage platforms/ride-hailing platforms vertical) as a widget set.

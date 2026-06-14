@@ -1,7 +1,7 @@
 # CONTEXT — Travel Rescue
 
 Product vision and the decisions/trade-offs behind it, distilled from the PRD
-(`demodocs/Rebound_PRD.md`). The PRD is the source of intent; this is the
+(`demodocs/PRD.md`). The PRD is the source of intent; this is the
 working summary.
 
 ## Vision
@@ -23,7 +23,7 @@ luggage-storage platforms runs a **luggage-storage** marketplace on existing loc
 **mirror image**: the same partner network becomes **dispensing/return points**
 and customers **receive** a kit. Same network shape, opposite direction of value.
 That makes Travel Rescue a **natural new vertical** for a luggage-storage platforms-style network and a
-credible **acquisition/companion** story for luggage-storage platforms, Nannybag, Stasher, Radical Storage.
+credible **acquisition/companion** story for the wider luggage-storage category.
 
 ## Two objectives (both must be served)
 
@@ -34,7 +34,7 @@ credible **acquisition/companion** story for luggage-storage platforms, Nannybag
    (PRD §13.3) is the acceptance bar: browse → funnel → pay (test) → confirm + QR
    → live agent tracking + chat → Bookings → Admin releases deposit → Merchant analytics.
 
-## Personas & surfaces (Uber/Uber-Eats model, one backend)
+## Personas & surfaces (one-backend, many-apps marketplace model, one backend)
 
 - **Customer** (traveller) — Expo app. *Built first.*
 - **Agent / spot staff** — Expo Partner app (on-location, scanner-first, live location).

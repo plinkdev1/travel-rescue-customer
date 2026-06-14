@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.28.0] — 2026-06-14
+
+Complete competitor-brand sweep (E.4) — zero third-party brand names.
+
+### Changed
+- Removed **every** third-party brand reference from the repo: deleted all competitor reference screenshots
+  from `demodocs/`, renamed the spec to `demodocs/PRD.md`, and replaced all competitor/positioning brand
+  names (luggage-storage rivals, ride-hailing / delivery brands, short-stay-rental brands) in
+  README / CONTEXT / PRD / flow docs with generic descriptors. Legitimate integrations we actually use
+  (Stripe, PayPal, Convex, Google Maps, Expo, Resend) are kept. 84 tests green.
+
 ## [0.27.0] — 2026-06-14
 
 Renting-spot hosts (Phase F backend) — the "lost phone too" play.

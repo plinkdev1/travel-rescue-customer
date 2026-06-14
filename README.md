@@ -50,7 +50,7 @@ minutes. They use the kit, then return it.
 
 luggage-storage platforms uses existing local infrastructure to let you *drop bags off*; Travel Rescue uses the
 **same network shape, reversed**, to *hand kits out* — a natural new vertical and a credible
-strategic companion for luggage-storage platforms, Nannybag, Stasher, and Radical Storage.
+strategic companion for the wider luggage-storage category.
 
 The platform is **multi-tenant and white-label from day one**: the luggage-rescue vertical
 ships live and seeded, while a clothing brand, a pure-logistics client, or a re-skinned
@@ -66,7 +66,7 @@ partner can all be expressed through tenant config — no code fork required.
 | **Servicer** | Maintenance (launder / repair / recycle) | Expo (mobile) | `travel-rescue-servicer` | Satellite client |
 | **Driver** | Ride-hailing delivery / pickup legs | Expo (mobile) | `travel-rescue-driver` | Satellite client |
 
-All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-party economy
+All five talk to **one Convex backend** (one-backend, many-apps marketplace model). The multi-party economy
 (handler ≠ returner, drivers, servicers, configurable fees/payouts) is specced in
 [`docs/ECOSYSTEM-FLOWS.md`](./docs/ECOSYSTEM-FLOWS.md).
 
