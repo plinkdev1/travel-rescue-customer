@@ -10,6 +10,7 @@ import { Body, Button, Card, Heading, StickyFooter } from "../components/ui";
 import { ChoiceSection } from "../components/ChoiceSection";
 import { formatMoney } from "../lib/format";
 import { useAppStore } from "../store/appStore";
+import { useMe } from "../lib/session";
 
 const DAY = 24 * 60 * 60 * 1000;
 const startOfDay = (n: number) => {
@@ -136,7 +137,7 @@ export default function Book() {
   const [endAt, setEndAt] = useState(() => startOfDay(Date.now() + 3 * DAY));
   const [tierId, setTierId] = useState<string | undefined>(params.tierId ?? draft.tierId);
   const effectiveSpotId = params.spotId ?? draft.spotId;
-  const me = useQuery(api.users.getDemoCustomer, {});
+  const me = useMe();
   const createReservation = useMutation(api.reservations.createReservation);
   const [quantity, setQuantity] = useState(draft.quantity ?? 1);
   const [waiver, setWaiver] = useState(draft.waiver ?? false);

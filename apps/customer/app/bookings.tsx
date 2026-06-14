@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
+import { useMe } from "../lib/session";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
@@ -44,7 +45,7 @@ export default function Bookings() {
   const t = useTheme();
   const { t: tr } = useT();
   const router = useRouter();
-  const demo = useQuery(api.users.getDemoCustomer, {});
+  const demo = useMe();
   const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
 
   return (

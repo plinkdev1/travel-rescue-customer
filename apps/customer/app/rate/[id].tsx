@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
 import { api, type Id } from "../../lib/api";
 import { useTheme } from "../../theme/theme";
+import { useMe } from "../../lib/session";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Button, Card, Heading } from "../../components/ui";
 
@@ -34,7 +35,7 @@ export default function Rate() {
   const t = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const me = useQuery(api.users.getDemoCustomer, {});
+  const me = useMe();
   const parties = useQuery(
     api.reviews.rateableForReservation,
     me ? { reservationId: id as Id<"reservations">, userId: me._id } : "skip",

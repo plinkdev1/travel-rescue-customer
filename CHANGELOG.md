@@ -3,6 +3,16 @@
 All notable changes to **Rebound — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.24.0] — 2026-06-14
+
+Customer app fully session-aware.
+
+### Changed
+- The remaining customer screens (**Bookings, Booking funnel, Track, Rate**) now resolve identity through
+  `useMe()` (the `auth.currentUser` session, falling back to the demo traveller pre-sign-in) instead of
+  querying the demo customer directly. A signed-in (admin-provisioned) customer now runs the whole app as
+  themselves; the one-tap demo keeps the data-rich sandbox.
+
 ## [0.23.0] — 2026-06-14
 
 Reviews moderation (Phase 4).

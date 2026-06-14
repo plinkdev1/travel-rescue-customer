@@ -5,6 +5,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
 import { api, type Id } from "../../lib/api";
 import { useTheme } from "../../theme/theme";
+import { useMe } from "../../lib/session";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Card, Heading, IconButton, Pill } from "../../components/ui";
 import MapView from "../../components/Map/MapView";
@@ -89,7 +90,7 @@ export default function Track() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tracking = useQuery(api.reservations.tracking, { reservationId: id as Id<"reservations"> });
-  const me = useQuery(api.users.getDemoCustomer, {});
+  const me = useMe();
   const chat = useQuery(api.chat.byReservation, { reservationId: id as Id<"reservations"> });
   const send = useMutation(api.chat.send);
   const [msg, setMsg] = useState("");
