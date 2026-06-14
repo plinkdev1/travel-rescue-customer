@@ -82,6 +82,27 @@ async function main() {
       console.warn(`  ✗ ${name}:`, e.message);
     }
   }
+
+  // Host walk-in (Phase F) — inject a real demo-host session into the persisted store.
+  try {
+    const host = convexRun("auth:signInDemo", { role: "host" });
+    await page.goto(`${base}/signin`, { waitUntil: "networkidle", timeout: 60000 });
+    await page.evaluate(
+      ([token]) =>
+        localStorage.setItem(
+          "rebound-partner",
+          JSON.stringify({ state: { onboardingComplete: true, mapsProvider: "google", locale: "en", sessionToken: token }, version: 0 }),
+        ),
+      [host.token],
+    );
+    await page.goto(`${base}/walkin`, { waitUntil: "networkidle", timeout: 60000 });
+    await page.waitForTimeout(2800);
+    await page.screenshot({ path: path.join(outDir, "08-walkin.png") });
+    console.log("  ✓ 08-walkin (host)");
+  } catch (e) {
+    console.warn("  ✗ 08-walkin:", e.message);
+  }
+
   await browser.close();
   server.close();
   console.log(`Done → ${outDir}`);

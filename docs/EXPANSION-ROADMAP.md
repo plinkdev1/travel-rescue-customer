@@ -14,7 +14,7 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 
 ## Phase E — De-brand & white-label hardening
 - ✅ **E.1 Canonical repo de-brand** (2026-06-14) — user-facing brand → "Travel Rescue", competitor refs → generic "luggage-storage platforms", host refs → "host partners", discount code → TRAVEL10, across seed/i18n/theme/app strings/docs. (Internal `@rebound/*` scope + demo `@rebound.app` emails deferred to E.3.)
-- ⏳ E.2 Satellite de-brand (admin, partner, servicer, driver) — same, per repo.
+- 🔄 E.2 Satellite de-brand — ✅ partner (2026-06-14); ⏳ admin, servicer, driver.
 - ⏳ E.3 Internal `@rebound/*` package scope → `@travel-rescue/*` (contained to canonical monorepo; needs reinstall + lock regen). *Internal-only; lower priority.*
 - ⏳ E.4 Remove/neutralise Bounce reference imagery in `demodocs/` (replace with own captures).
 
@@ -22,7 +22,7 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 - ✅ F.1 Schema + roles (2026-06-14) — `host` user role (RBAC) + `host` provider type + `host` spot type + `cash` settlement source. Seeded a host partner ("Alfama Stay Host") + their 24h rescue-point spot.
 - ✅ F.2 Walk-in / phone-less flow (2026-06-14) — `host.createWalkInReservation` (host-driven; creates a guest identity, confirmed reservation, pickup **code**, host-collected `cash` payment) + `host.myHostInfo`. 3 tests.
 - ✅ F.3 Host economics (2026-06-14) — host is recorded as **handler/returner**, so they earn the existing handler/returner cut via the fee engine + payout ledger (no new fee rule; platform still nets commission).
-- ⏳ F.4 Surfacing — host walk-in screen in the provider app + "rented by a host" in admin; customer-app host points already appear via `spots.nearby`.
+- 🔄 F.4 Surfacing — ✅ host walk-in screen in the provider app (partner v0.6.0: "Rent to a walk-in" + pickup code); ⏳ "rented by a host" label in admin. Customer-app host points already appear via `spots.nearby`.
 - ⏳ F.5 README narrative: "every short-stay host can be a rescue point" (white-label, no brand).
 
 ## Phase G — Provider apps deepening (payments/fees parity)
