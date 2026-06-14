@@ -1,4 +1,4 @@
-# Run the whole Rebound system locally (sandbox)
+# Run the whole Travel Rescue system locally (sandbox)
 
 Five apps + one backend, all sharing the same data. Book in the customer app and it shows up
 live in Admin, the Partner queue, the Driver legs, and the Servicer queue — one Convex backend,

@@ -151,7 +151,7 @@ export default function Profile() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center", marginTop: 16 }}>
-          Rebound · App version 0.25.0
+          Travel Rescue · App version 0.26.0
         </Body>
       </ScrollView>
     </View>

@@ -93,15 +93,15 @@ describe("customer read API", () => {
     expect(quote.rentalMinor).toBe(tier2.dailyPriceMinor * 5);
     expect(quote.totalMinor).toBe(quote.rentalMinor - quote.discountMinor + quote.waiverMinor);
 
-    // REBOUND10 (10% off) is seeded + enabled.
+    // TRAVEL10 (10% off) is seeded + enabled.
     const withCode = await t.query(api.reservations.priceQuote, {
       tierId: tier2._id,
       startAt: start,
       endAt: start + 5 * DAY,
       quantity: 1,
-      discountCode: "REBOUND10",
+      discountCode: "TRAVEL10",
     });
-    expect(withCode.appliedCode?.code).toBe("REBOUND10");
+    expect(withCode.appliedCode?.code).toBe("TRAVEL10");
     expect(withCode.discountMinor).toBeGreaterThan(0);
     expect(withCode.totalMinor).toBeLessThan(quote.totalMinor);
 
@@ -129,7 +129,7 @@ describe("customer read API", () => {
     expect(tours.every((tour) => tour.repeatable)).toBe(true);
     expect(tours[0].steps.length).toBeGreaterThan(0);
 
-    const ok = await t.query(api.content.validateDiscount, { code: "REBOUND10" });
+    const ok = await t.query(api.content.validateDiscount, { code: "TRAVEL10" });
     expect(ok.valid).toBe(true);
     const bad = await t.query(api.content.validateDiscount, { code: "NOPE" });
     expect(bad.valid).toBe(false);
@@ -171,7 +171,7 @@ describe("customer read API", () => {
       quantity: 1,
       fulfillmentMode: "spot_pickup",
       spotId: spots[0]._id,
-      discountCode: "REBOUND10",
+      discountCode: "TRAVEL10",
     });
     expect(out.reservationId).toBeTruthy();
     expect(out.testMode).toBe(true);

@@ -20,7 +20,7 @@ Run from where you unzipped each ZIP (folder contains `package.json`, `app/`, �
 cd travel-rescue-servicer
 git init -b claude/funny-pascal-w7i21n
 git add -A
-git commit -m "v0.1.0 — Rebound Servicer (maintenance) app"
+git commit -m "v0.1.0 — Travel Rescue Servicer (maintenance) app"
 git remote add origin https://github.com/plinkdev1/travel-rescue-servicer.git
 git push -u origin claude/funny-pascal-w7i21n
 # mirror to main (matches the rest of the ecosystem's flow)
@@ -30,7 +30,7 @@ git branch main && git push -u origin main
 cd ../travel-rescue-driver
 git init -b claude/funny-pascal-w7i21n
 git add -A
-git commit -m "v0.1.0 — Rebound Driver app"
+git commit -m "v0.1.0 — Travel Rescue Driver app"
 git remote add origin https://github.com/plinkdev1/travel-rescue-driver.git
 git push -u origin claude/funny-pascal-w7i21n
 git branch main && git push -u origin main

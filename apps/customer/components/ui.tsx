@@ -1,5 +1,5 @@
 /**
- * Themed primitives derived from the Bounce reference: heavy grotesk headings,
+ * Themed primitives derived from the luggage-storage platforms reference: heavy grotesk headings,
  * pill buttons + chips, 20px cards, soft shadows, lavender surfaces. Every
  * component pulls colours/type/radii from the runtime theme so white-label
  * tenants reskin them automatically.

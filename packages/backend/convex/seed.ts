@@ -1,5 +1,5 @@
 /**
- * Demo seed (PRD §13). Populates a fully-alive Rebound tenant across two
+ * Demo seed (PRD §13). Populates a fully-alive Travel Rescue tenant across two
  * regions — Lisbon (EUR) and London (GBP) — so every surface is clickable
  * without manual onboarding.
  *
@@ -147,7 +147,7 @@ export const run = internalMutation({
 
     // --- Tenant -----------------------------------------------------------
     const tenantId = await ctx.db.insert("tenants", {
-      name: "Rebound",
+      name: "Travel Rescue",
       slug: "rebound",
       brandMode: "standalone",
       theme: {
@@ -380,7 +380,7 @@ export const run = internalMutation({
             ownerUserId: i % 3 === 0 ? spotOwnerId : undefined,
             name: s.name,
             type: s.type,
-            description: `${s.name} — a Rebound rescue-kit pickup & return point.`,
+            description: `${s.name} — a Travel Rescue rescue-kit pickup & return point.`,
             photos: [],
             photoUrls: [`https://picsum.photos/seed/${encodeURIComponent(s.name)}/600/400`],
             geo,
@@ -665,7 +665,7 @@ export const run = internalMutation({
 
     // --- Guided tours (replayable, driver.js-style) ----------------------
     await ctx.db.insert("tours", {
-      tenantId, app: "customer", key: "getting_started", title: "Getting started", description: "A quick tour of Rebound.", repeatable: true, active: true, sortOrder: 0,
+      tenantId, app: "customer", key: "getting_started", title: "Getting started", description: "A quick tour of Travel Rescue.", repeatable: true, active: true, sortOrder: 0,
       steps: [
         { target: "home-search", title: "Find a spot", body: "Search a city or use your location to find nearby rescue-kit spots.", placement: "bottom", order: 0, route: "/home" },
         { target: "home-map", title: "Explore the map", body: "Tap a marker to preview a spot, its rating and price.", placement: "top", order: 1, route: "/home" },
@@ -741,13 +741,13 @@ export const run = internalMutation({
     });
 
     // --- Discount code + referral ----------------------------------------
-    await ctx.db.insert("discountCodes", { tenantId, code: "REBOUND10", kind: "percent", value: 10, provider: "lemonsqueezy", maxRedemptions: 1000, redeemedCount: 42, active: true });
+    await ctx.db.insert("discountCodes", { tenantId, code: "TRAVEL10", kind: "percent", value: 10, provider: "lemonsqueezy", maxRedemptions: 1000, redeemedCount: 42, active: true });
     await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "credited", provider: "lemonsqueezy", createdAt: t - 3 * DAY });
     // Extra monetisation data for the Admin "Monetization" tab (LS capabilities).
     await ctx.db.insert("discountCodes", { tenantId, code: "WELCOME15", kind: "percent", value: 15, provider: "lemonsqueezy", maxRedemptions: 500, redeemedCount: 118, active: true });
     await ctx.db.insert("discountCodes", { tenantId, code: "SUMMER5", kind: "fixed", value: 500, currency: "EUR", provider: "lemonsqueezy", maxRedemptions: 300, redeemedCount: 64, active: true });
     await ctx.db.insert("referrals", { tenantId, referrerUserId: customerId, refereeUserId: agentId, code: "REBOUND-CUSTOMER", rewardMinor: 500, currency: "EUR", status: "pending", provider: "lemonsqueezy", createdAt: t - DAY });
-    await ctx.db.insert("subscriptions", { tenantId, userId: customerId, provider: "lemonsqueezy", plan: "Rebound+ Monthly", status: "active", currentPeriodEnd: t + 20 * DAY, createdAt: t - 10 * DAY });
+    await ctx.db.insert("subscriptions", { tenantId, userId: customerId, provider: "lemonsqueezy", plan: "Travel Rescue+ Monthly", status: "active", currentPeriodEnd: t + 20 * DAY, createdAt: t - 10 * DAY });
     await ctx.db.insert("subscriptions", { tenantId, userId: spotOwnerId, provider: "lemonsqueezy", plan: "Spot Partner Pro", status: "trialing", currentPeriodEnd: t + 5 * DAY, createdAt: t - 2 * DAY });
 
     return {

@@ -1,6 +1,6 @@
 /**
- * Rebound design tokens — derived from the Bounce reference screens (PRD §5).
- * These are the *base* (standalone Rebound) values; white-label tenants override
+ * Travel Rescue design tokens — derived from the luggage-storage platforms reference screens (PRD §5).
+ * These are the *base* (standalone Travel Rescue) values; white-label tenants override
  * a subset via `tenants.theme.tokens`. Consumed by RN (customer/partner) and the
  * Next.js admin (as the Tailwind preset source).
  */

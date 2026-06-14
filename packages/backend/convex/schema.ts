@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 /**
- * Rebound — canonical Convex schema (PRD §6).
+ * Travel Rescue — canonical Convex schema (PRD §6).
  *
  * Conventions (PRD §4.1 / §6):
  * - Money is stored as integer **minor units** (cents) in fields suffixed
@@ -133,7 +133,7 @@ export default defineSchema({
   // Tenancy, identity & addresses
   // -------------------------------------------------------------------------
 
-  /** A brand / white-label instance. Standalone = Rebound; whitelabel = re-skinned per partner. */
+  /** A brand / white-label instance. Standalone = Travel Rescue; whitelabel = re-skinned per partner. */
   tenants: defineTable({
     name: v.string(),
     slug: v.string(),

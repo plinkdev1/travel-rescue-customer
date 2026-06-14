@@ -1,7 +1,7 @@
 /**
  * Runtime theme resolution (epic E1 — complete white-label).
  *
- * `@rebound/ui` ships the *default* Rebound tokens; a tenant overrides any subset
+ * `@rebound/ui` ships the *default* Travel Rescue tokens; a tenant overrides any subset
  * via `tenants.theme` (flat "group/key" colour tokens + fonts + button shape +
  * brand assets). Apps call `resolveTheme(tenant.theme)` at boot and feed the
  * result into their ThemeProvider, so a client reskins every app with zero code.

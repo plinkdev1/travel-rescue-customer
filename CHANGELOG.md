@@ -1,7 +1,19 @@
 # Changelog
 
-All notable changes to **Rebound — Customer (canonical)**. Format follows
+All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
+
+## [0.26.0] — 2026-06-14
+
+De-brand → **Travel Rescue** (white-label hardening, canonical repo).
+
+### Changed
+- Product/brand renamed across all user-facing strings, seed, i18n (16 locales), theme, app titles and docs:
+  the codename is gone, the platform is **Travel Rescue**. Third-party competitor references → generic
+  "luggage-storage platforms"; short-stay host references → "host partners". Demo discount code → `TRAVEL10`.
+- Internal-only identifiers (`@rebound/*` package scope, demo `@rebound.app` emails, tenant slug) are
+  intentionally deferred (tracked in `docs/EXPANSION-ROADMAP.md` E.3) — not user-facing.
+- Added **`docs/EXPANSION-ROADMAP.md`** — the status-tracked plan for the full platform expansion. 81 tests green.
 
 ## [0.25.0] — 2026-06-14
 
@@ -125,7 +137,7 @@ Lean, downloadable release archive.
 
 ### Fixed
 - `make-release.sh` no longer sweeps the **local Convex dev DB/binary** (`.convex/`, `*.sqlite3`, ~23 MB)
-  into the ZIP, and excludes `demodocs/` (Bounce reference imagery — also per the no-Bounce-IP rule) and
+  into the ZIP, and excludes `demodocs/` (luggage-storage platforms reference imagery — also per the no-luggage-storage platforms-IP rule) and
   `docs/screenshots/`. The delivered customer ZIP drops **38 MB → ~0.3 MB** so it downloads reliably; the
   full repo (incl. screenshots) still lives on GitHub. Added `.convex/` + `*.sqlite3` to `.gitignore`.
 
@@ -361,7 +373,7 @@ the full three-app ecosystem is now live end-to-end on one Convex backend.
 
 ## [0.3.0] — 2026-06-13
 
-Customer Expo app — Phase 1 browse & funnel at Bounce design parity, running live
+Customer Expo app — Phase 1 browse & funnel at luggage-storage platforms design parity, running live
 against the seeded backend, with real UI screenshots committed to the repo.
 
 ### Added
@@ -370,7 +382,7 @@ against the seeded backend, with real UI screenshots committed to the repo.
     (colours / type / button shape / logos); brand reskins with zero code edits.
   - **Onboarding** carousel (E2, content-driven) + boot gate.
   - **Map home**: real Leaflet/OSM map with themed kit-bag markers, floating search, draggable
-    bottom sheet, traveller's-choice cards, "How Rebound works".
+    bottom sheet, traveller's-choice cards, "How Travel Rescue works".
   - **Spot detail** (hero, open status, "booking includes", reviews) → **booking funnel**
     (calendar range, tier select, live `priceQuote` review w/ Kit Protection + discount code).
   - **Bookings** + **Profile** (demo-mode via `users.getDemoCustomer`; wallet, refer & earn).
@@ -438,7 +450,7 @@ Phase 0 — backend foundation & ecosystem architecture (offline-verified).
 - **Pure, tested engines**: reservation state machine (§6.3), pricing (§12), money, geo,
   **payments provider model** (Lemon Squeezy = Merchant of Record; single-active-provider rule),
   **RBAC** (permission catalogue + role resolution).
-- **Shared packages**: `@rebound/ui` (Bounce-parity design tokens), `@rebound/i18n` (EN canonical),
+- **Shared packages**: `@rebound/ui` (luggage-storage platforms-parity design tokens), `@rebound/i18n` (EN canonical),
   `@rebound/config`.
 - **Demo seed** — Lisbon (EUR) + London (GBP): tenant w/ LS MoR + theme + enabled countries,
   4 tiers, 5 fictional brands, catalogue, ~24 spots, 5 demo users, 4 reservations across the

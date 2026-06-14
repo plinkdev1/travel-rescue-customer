@@ -102,7 +102,7 @@ export default function Settings() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center" }}>
-          Rebound · App version 0.11.0
+          Travel Rescue · App version 0.11.0
         </Body>
       </ScrollView>
     </View>

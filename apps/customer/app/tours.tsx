@@ -33,7 +33,7 @@ export default function Tours() {
       <PageHeader title="Guided tours" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <Body size="bodyLg" style={{ marginBottom: 16 }}>
-          Short walkthroughs of how Rebound works. Replay any of them, any time.
+          Short walkthroughs of how Travel Rescue works. Replay any of them, any time.
         </Body>
         <View style={{ gap: 14 }}>
           {(tours ?? []).map((tour) => (

@@ -1,8 +1,8 @@
 # HANDOFF — start here (new session)
 
-You are picking up **Rebound**, a 3-repo product ecosystem already underway. This doc
+You are picking up **Travel Rescue**, a 3-repo product ecosystem already underway. This doc
 gets a fresh Claude Code session productive in minutes. Read it, then `CLAUDE.md`,
-`ROADMAP.md`, `CONTEXT.md`, and the screens in `demodocs/` (Bounce parity is the bar).
+`ROADMAP.md`, `CONTEXT.md`, and the screens in `demodocs/` (luggage-storage platforms parity is the bar).
 
 ## Why a new session (historical)
 
@@ -76,7 +76,7 @@ npx convex run seed:run                               # populates Lisbon + Londo
 - Payments: **exactly one** active provider per tenant (LS=MoR default); never two → no dup payouts.
 - RBAC enforced server-side (`lib/rbac.ts`, `requirePermission`).
 - White-label: apps read brand from `tenants.theme` at runtime; `@rebound/ui` = defaults.
-- Fictional brand stand-ins only; mirror Bounce feel, never its logo/photography/IP.
+- Fictional brand stand-ins only; mirror luggage-storage platforms feel, never its logo/photography/IP.
 
 ## Build order
 

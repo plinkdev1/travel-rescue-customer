@@ -1,4 +1,4 @@
-# Rebound — Ecosystem flows & money model (critical spec)
+# Travel Rescue — Ecosystem flows & money model (critical spec)
 
 This is the source-of-truth narrative for **how the multi-party rescue-kit economy works**
 and where every fee is configured. It backs epics **E10 (provider taxonomy & multi-party
@@ -94,4 +94,4 @@ Fees & payouts** edits every rate with %/flat toggles and shows the live ledger.
 5. **Driver** (Expo) — ride-hailing-style delivery/pickup legs, navigation, live broadcast, earnings. *(new repo)*
 
 All five are **white-labelled** from `tenants.theme` and talk to the one canonical Convex backend,
-so the whole thing ports cleanly into a host app (e.g. a Bounce/Uber vertical) as a widget set.
+so the whole thing ports cleanly into a host app (e.g. a luggage-storage platforms/Uber vertical) as a widget set.

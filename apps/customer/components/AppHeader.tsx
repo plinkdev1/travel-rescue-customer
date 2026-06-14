@@ -1,5 +1,5 @@
 /**
- * Top app chrome. The customer surface uses Bounce's solid-indigo header with a
+ * Top app chrome. The customer surface uses the reference design's solid-indigo header with a
  * wordmark and a row of circular nav buttons (search / delivery / bookings /
  * profile), the active one filled darker. `FunnelTopBar` is the flow-screen
  * header: circular back + close above a segmented progress bar.

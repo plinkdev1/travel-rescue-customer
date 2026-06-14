@@ -1,8 +1,8 @@
 <div align="center">
 
-# Rebound — Customer App & Platform Backend
+# Travel Rescue — Customer App & Platform Backend
 
-### *Bounce holds your bags. Rebound gets you back on your feet when they're gone.*
+### *luggage-storage platforms holds your bags. Travel Rescue gets you back on your feet when they're gone.*
 
 On-demand rental of pre-packed **emergency "rescue kit" bags** for travellers who lose
 access to their belongings — the strategic inverse of a luggage-storage network.
@@ -43,14 +43,14 @@ access to their belongings — the strategic inverse of a luggage-storage networ
 ## Overview
 
 Travellers regularly lose access to their belongings mid-trip — theft, mugging, lost or
-delayed luggage, being stranded. **Rebound** lets them open the app, find a nearby **spot**
+delayed luggage, being stranded. **Travel Rescue** lets them open the app, find a nearby **spot**
 (partner café/shop/hotel/locker, or an operated point) or request **delivery**, pick a
 **tier** of essentials (clothes, footwear, hygiene, a bag), and be back on their feet in
 minutes. They use the kit, then return it.
 
-Bounce uses existing local infrastructure to let you *drop bags off*; Rebound uses the
+luggage-storage platforms uses existing local infrastructure to let you *drop bags off*; Travel Rescue uses the
 **same network shape, reversed**, to *hand kits out* — a natural new vertical and a credible
-strategic companion for Bounce, Nannybag, Stasher, and Radical Storage.
+strategic companion for luggage-storage platforms, Nannybag, Stasher, and Radical Storage.
 
 The platform is **multi-tenant and white-label from day one**: the luggage-rescue vertical
 ships live and seeded, while a clothing brand, a pure-logistics client, or a re-skinned
@@ -75,7 +75,7 @@ All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-part
 **Customer experience**
 - 🗺️ Map-first discovery with custom kit-bag markers, clustering, and a draggable bottom sheet
 - 🧳 Tiered rescue kits (Essentials → Luxury) with per-item variations & sponsored-brand placement
-- 📅 Bounce-parity booking funnel: date-range calendar, tier select, pickup **or** live-tracked delivery
+- 📅 luggage-storage platforms-parity booking funnel: date-range calendar, tier select, pickup **or** live-tracked delivery
 - 💳 Price quote → checkout → refundable deposit → confirmation + QR handover
 - 📍 Live agent tracking + in-app chat, returns, ratings & reviews
 - 🔔 Push + email + in-app notifications · ♻️ favourites · 🎁 refer & earn
@@ -109,7 +109,7 @@ All five talk to **one Convex backend** (Uber / Uber-Eats model). The multi-part
 | **16 languages (switcher)** | **Home · Español** | **Home · 日本語** |
 | <img src="./docs/screenshots/16-languages.png" width="240" /> | <img src="./docs/screenshots/17-home-es.png" width="240" /> | <img src="./docs/screenshots/18-home-ja.png" width="240" /> |
 
-Design tokens (the Bounce-adjacent indigo system) live in
+Design tokens (the luggage-storage platforms-adjacent indigo system) live in
 [`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts); a tenant overrides any subset via
 `tenants.theme` at runtime.
 
@@ -171,7 +171,7 @@ packages/backend/     Convex project — canonical schema, functions, auth, seed
 packages/ui/          @rebound/ui — design tokens
 packages/i18n/        @rebound/i18n — EN canonical catalogue
 packages/config/      shared tsconfig base
-demodocs/             PRD + Bounce reference screenshots (source of truth)
+demodocs/             PRD + luggage-storage platforms reference screenshots (source of truth)
 ```
 
 ## Data model highlights
@@ -185,7 +185,7 @@ demodocs/             PRD + Bounce reference screenshots (source of truth)
 
 Every app reads its brand from `tenants.theme` at runtime — colour tokens, typography,
 **button shape**, and brand assets (wordmark / icon / **splash** / **favicon**).
-`@rebound/ui` holds the standalone Rebound defaults; a white-label tenant overrides a subset.
+`@rebound/ui` holds the standalone Travel Rescue defaults; a white-label tenant overrides a subset.
 **Fork → set a theme → ship a new brand**, no code changes.
 
 ## Payments — Merchant of Record
@@ -258,4 +258,4 @@ MoR payments, integrations, geofencing, Maps/Waze) are folded into each phase.
 ## License
 
 Proprietary — © 2026. Brand stand-ins in the public PoC are fictional; no third-party
-trademarks or Bounce IP are used.
+trademarks or luggage-storage platforms IP are used.

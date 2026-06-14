@@ -1,4 +1,4 @@
-# ROADMAP — Rebound
+# ROADMAP — Travel Rescue
 
 Approved plan for the three-repo ecosystem. Customer app is built **fully**
 (Phases 0–3 + customer polish) before the satellites (admin, partner). Each
@@ -57,7 +57,7 @@ acceptance.
 - ✅ Backend read API: `regions.list`, `catalogue.listTiers`+contents, `spots.nearby` (distance/walk/availability/open-now), `reservations.priceQuote`, `content.onboarding/tours`, `reviews.listForSubject`.
 - ✅ Home (real Leaflet map + bottom sheet + dynamic sections), location switch, Spot detail, How-it-works.
 - ✅ Booking funnel (calendar → tier → live price quote review). **Guided-tours page (E3)** + Maps/Waze setting (E7).
-  *Done:* a guest browses Lisbon/London → priced review at Bounce parity; onboarding + tours replayable. Screenshots in `docs/screenshots/`.
+  *Done:* a guest browses Lisbon/London → priced review at luggage-storage platforms parity; onboarding + tours replayable. Screenshots in `docs/screenshots/`.
 - ⏳ Native (react-native-maps) map + on-device build (web export is the current demo surface).
 
 ## Phase 2 — Customer: auth, payments, confirmation, notifications 🟣

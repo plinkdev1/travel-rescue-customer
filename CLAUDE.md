@@ -1,11 +1,11 @@
-# CLAUDE.md — Rebound (customer / canonical repo)
+# CLAUDE.md — Travel Rescue (customer / canonical repo)
 
 Guidance for working in this repo. Keep it tight; this captures only what isn't
 obvious from the code.
 
 ## What this is
 
-Rebound is the **inverse of Bounce**: on-demand rental of pre-packed emergency
+Travel Rescue is the **inverse of luggage-storage platforms**: on-demand rental of pre-packed emergency
 "rescue kit" bags for travellers who lose access to their belongings. This is
 the **canonical repo** of a three-repo system — it **owns and deploys the Convex
 backend** and **publishes the shared contract** (`@rebound/api`) that the
@@ -16,7 +16,7 @@ satellite repos consume.
 - `plinkdev1/travel-rescue-admin` — Next.js admin + merchant web (satellite).
 
 Full product context is in `CONTEXT.md`; the plan is in `ROADMAP.md`; the source
-of truth for spec + design parity is `demodocs/` (PRD + Bounce reference screens).
+of truth for spec + design parity is `demodocs/` (PRD + luggage-storage platforms reference screens).
 
 ## Stack
 
@@ -37,7 +37,7 @@ packages/api/         @rebound/api — generated Convex API + typed client (publ
 packages/ui/          @rebound/ui — design tokens + cross-platform primitives
 packages/i18n/        @rebound/i18n — EN-canonical locale catalogues
 packages/config/      shared tsconfig / eslint / theme presets
-demodocs/             PRD + Bounce reference screenshots (source of truth)
+demodocs/             PRD + luggage-storage platforms reference screenshots (source of truth)
 ```
 
 ## Run / test / build
@@ -80,7 +80,7 @@ point the apps at it via `EXPO_PUBLIC_CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL`.
 - **Integrations / keys:** all third-party keys live in the `integrations` table (Admin tab), encrypted, read server-side only. **Never hard-code keys**; document placeholders in `.env.example`.
 - **White-label:** `tenants.theme` (colours/type/buttonStyle/logos) overrides `@rebound/ui` token defaults at runtime — apps read theme from the backend, never hard-code brand.
 - **Maps/Waze:** user setting → directions deep-link target.
-- **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No Bounce logo/photography/trademarked copy — mirror feel only.
+- **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No luggage-storage platforms logo/photography/trademarked copy — mirror feel only.
 
 ## Git workflow (current: yolo while building)
 
@@ -99,4 +99,4 @@ point the apps at it via `EXPO_PUBLIC_CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL`.
 - The domain schema's money/status semantics and the **reservation state machine transitions**.
 - The **multi-repo + customer-owns-Convex** topology and the `@rebound/api` contract boundary.
 - The **single-active-payment-provider** rule (no dual providers → no duplicate payouts).
-- No-Bounce-IP rule; keys-in-`integrations`-not-code / test-keys-only rule.
+- No-luggage-storage platforms-IP rule; keys-in-`integrations`-not-code / test-keys-only rule.

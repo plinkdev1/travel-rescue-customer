@@ -303,7 +303,7 @@ export default function Book() {
                   value={code}
                   onChangeText={setCode}
                   autoCapitalize="characters"
-                  placeholder="REBOUND10"
+                  placeholder="TRAVEL10"
                   placeholderTextColor={t.colors.text.secondary}
                   style={{
                     flex: 1,

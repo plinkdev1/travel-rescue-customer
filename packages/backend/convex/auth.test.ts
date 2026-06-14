@@ -28,7 +28,7 @@ describe("auth (E: Convex Auth groundfloor)", () => {
   test("email sign-in logs in an EXISTING account; unknown email is rejected (no self-signup)", async () => {
     const t = await seeded();
     // The seeded customer can sign in.
-    const out = await t.mutation(api.auth.signInWithEmail, { email: "Demo.Customer@Rebound.app" });
+    const out = await t.mutation(api.auth.signInWithEmail, { email: "demo.customer@rebound.app" });
     expect(out.token).toMatch(/^sess_/);
     expect(out.user.email).toBe("demo.customer@rebound.app");
     const me = await t.query(api.auth.currentUser, { token: out.token });

@@ -17,7 +17,7 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: defaultTheme,
-  brandName: "Rebound",
+  brandName: "Travel Rescue",
   loading: true,
 });
 
@@ -28,7 +28,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [data],
   );
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, brandName: data?.brandName ?? "Rebound", loading: data === undefined }),
+    () => ({ theme, brandName: data?.brandName ?? "Travel Rescue", loading: data === undefined }),
     [theme, data],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

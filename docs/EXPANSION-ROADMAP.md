@@ -1,0 +1,52 @@
+# Travel Rescue — Expansion Roadmap (status-tracked)
+
+This is the live work-tracker for the platform expansion requested 2026-06-14.
+Status keys: ✅ done · 🔄 in progress (with start time) · ⏳ queued. Each repo's
+README links here; per-repo status is mirrored in that repo's README "Roadmap".
+
+> **Naming (de-brand) decisions** — applied platform-wide:
+> - Product/platform name **"Travel Rescue"** — the on-demand travel rescue-kit platform (replaces the prior internal codename).
+> - Third-party competitor references → generic **"luggage-storage platforms / networks"**.
+> - Short-stay rental hosts → **"host partners" / "renting-spot hosts"** (never a third-party brand name).
+> - Item brands in the PoC stay fictional stand-ins (Núa Basics, Vesta, Lumen Care) — allowed.
+
+---
+
+## Phase E — De-brand & white-label hardening
+- ✅ **E.1 Canonical repo de-brand** (2026-06-14) — user-facing brand → "Travel Rescue", competitor refs → generic "luggage-storage platforms", host refs → "host partners", discount code → TRAVEL10, across seed/i18n/theme/app strings/docs. (Internal `@rebound/*` scope + demo `@rebound.app` emails deferred to E.3.)
+- ⏳ E.2 Satellite de-brand (admin, partner, servicer, driver) — same, per repo.
+- ⏳ E.3 Internal `@rebound/*` package scope → `@travel-rescue/*` (contained to canonical monorepo; needs reinstall + lock regen). *Internal-only; lower priority.*
+- ⏳ E.4 Remove/neutralise Bounce reference imagery in `demodocs/` (replace with own captures).
+
+## Phase F — New feature: P2P renting-spot hosts (the "lost phone too" play)
+- ⏳ F.1 Schema + roles: `host` provider type; spots can be `host`-operated; host onboarding.
+- ⏳ F.2 Walk-in / phone-less flow: a host can rent a kit to a traveller on the spot (no app/phone needed) via a host-initiated reservation + printed/SMS code.
+- ⏳ F.3 Host economics in the fee engine (host handover/return cut) + admin config.
+- ⏳ F.4 Surfacing in customer app + provider app(s) + admin; seed a few host spots.
+- ⏳ F.5 README narrative: "every short-stay host can be a rescue point" (white-label, no brand).
+
+## Phase G — Provider apps deepening (payments/fees parity)
+- ⏳ G.1 Verify + surface each provider's **earnings from the real payout ledger** (handler/returner/delivery/pickup/storage/servicer/host) consistent with customer pricing + admin fee config (single source: `lib/fees.ts`).
+- ⏳ G.2 Per-capability rate preview in each provider app (what they earn per role) read from tenant `feeConfig`.
+- ⏳ G.3 Driver app generalisation — vehicle/engine type + service-type config (delivery / pickup / ride / luggage) so the same app serves any ride/delivery vertical; capabilities + pay tiers from config.
+
+## Phase H — Documentation (B2B-grade, per repo)
+- ⏳ H.1 Showcase READMEs refreshed across all repos (overview, ecosystem, features, screenshots, architecture, getting-started, scripts, **roadmap status**).
+- ⏳ H.2 **B2B setup guide** + **30/60/90-day operator playbook** per the product.
+- ⏳ H.3 **Brandable marketing one-pager** (standalone HTML, rebrandable via a config block).
+- ⏳ H.4 **Vertical-adaptability note** in each README — explicit that the platform adapts on-demand (under contract) to other multi-sided marketplaces (ride-hailing, sharing, delivery, rentals) without leaking the full playbook.
+
+## Phase I — New repos/apps (delivered as ZIPs for manual push)
+- ⏳ I.1 **`travel-rescue-website`** — brandable marketing landing site (design reference: luggage-storage marketplace sites), rebrandable in code + docs.
+- ⏳ I.2 **`travel-rescue-operator-toolkit`** — B2B client toolkit SPA (Revenue Estimator, Data Importer/Converter, Operator Handbook Generator), white-label via a branding config.
+- ⏳ I.3 **`travel-rescue-ecosystem`** — distribution snapshot README repo (the five+ apps, architecture, business model, white-label, docs map, roadmap, FAQ) — like a showcase hub.
+- ⏳ I.4 **`travel-rescue-internal-ops`** — creators'/internal ops repo (runbooks, release process, support SOPs, incident response, internal dashboards spec).
+
+## Reference review (from the dog-ID ecosystem, to fold in here)
+- Ecosystem hub README pattern (badges, five-app matrix, ASCII architecture, business-model table, white-label section, docs map, roadmap, FAQ, "distribution snapshot").
+- Operator toolkit pattern (client-side SPA: revenue estimator → P&L; CSV→admin/marketplace importer; handbook generator; `branding.config.ts`).
+- Internal-ops + ecosystem repos as separate distribution/ops surfaces.
+
+---
+
+_Last updated: 2026-06-14._

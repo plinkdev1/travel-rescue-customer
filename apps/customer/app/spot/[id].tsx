@@ -67,7 +67,7 @@ export default function SpotDetail() {
             </Body>
             <Body>({spot.ratingCount})</Body>
           </View>
-          <Body size="bodyLg">{spot.description ?? `${spot.name} — a Rebound rescue-kit pickup & return point.`}</Body>
+          <Body size="bodyLg">{spot.description ?? `${spot.name} — a Travel Rescue rescue-kit pickup & return point.`}</Body>
 
           {spot.onlineBookingRequired ? (
             <Card style={{ backgroundColor: t.colors.surface.lavender, flexDirection: "row", gap: 10, alignItems: "center" }}>

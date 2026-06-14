@@ -3,7 +3,7 @@
  * unit-tested offline and reused by the backend, Admin (fee config) and payout
  * generation.
  *
- * Rebound's fulfilment is multi-party and the **handler ≠ returner** (a traveller
+ * Travel Rescue's fulfilment is multi-party and the **handler ≠ returner** (a traveller
  * collects a sealed kit in city A and returns the used kit in city B). Each role
  * earns a configurable cut of the rental; the platform keeps the remainder:
  *

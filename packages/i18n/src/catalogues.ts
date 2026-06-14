@@ -1,5 +1,5 @@
 /**
- * Rebound UI string catalogues. EN is canonical; every other locale mirrors its
+ * Travel Rescue UI string catalogues. EN is canonical; every other locale mirrors its
  * shape. Interpolation tokens: {count}, {city}, {provider}, {version}, {amount}.
  * Translations are PoC-grade starters — tenants/clients refine them like any other
  * content. Add a locale by adding one object here + an entry in `locales` (index).
@@ -23,7 +23,7 @@ export type Catalogue = {
 const en: Catalogue = {
   continue: "Continue", skip: "Skip", getStarted: "Get started", save: "Save", cancel: "Cancel", seeAll: "See all", gotIt: "Got it",
   navSearch: "Search", navDelivery: "Delivery", navBookings: "Bookings", navProfile: "Profile",
-  homeSpotsIn: "{count} spots in {city}", homeSearch: "Where do you need a kit?", homeHowItWorks: "How Rebound works", homeTravellersChoice: "Traveller's choice", open24h: "Open 24h", openNow: "Open", closed: "Closed",
+  homeSpotsIn: "{count} spots in {city}", homeSearch: "Where do you need a kit?", homeHowItWorks: "How Travel Rescue works", homeTravellersChoice: "Traveller's choice", open24h: "Open 24h", openNow: "Open", closed: "Closed",
   chooseKit: "Choose your kit", reviewConfirm: "Review & confirm", reserve: "Reserve", totalDueNow: "Total due now", refundableDeposit: "Refundable deposit", kitProtection: "Kit Protection",
   yourBookings: "Your bookings", noBookings: "No bookings yet", track: "Track your kit", rate: "Rate your trip", progress: "Progress", chat: "Chat",
   howWasTrip: "How was your trip?", submitRating: "Submit rating", thanks: "Thank you!",
@@ -37,7 +37,7 @@ const en: Catalogue = {
 const es: Catalogue = {
   continue: "Continuar", skip: "Omitir", getStarted: "Empezar", save: "Guardar", cancel: "Cancelar", seeAll: "Ver todo", gotIt: "Entendido",
   navSearch: "Buscar", navDelivery: "Entrega", navBookings: "Reservas", navProfile: "Perfil",
-  homeSpotsIn: "{count} puntos en {city}", homeSearch: "¿Dónde necesitas un kit?", homeHowItWorks: "Cómo funciona Rebound", homeTravellersChoice: "Elección del viajero", open24h: "Abierto 24h", openNow: "Abierto", closed: "Cerrado",
+  homeSpotsIn: "{count} puntos en {city}", homeSearch: "¿Dónde necesitas un kit?", homeHowItWorks: "Cómo funciona Travel Rescue", homeTravellersChoice: "Elección del viajero", open24h: "Abierto 24h", openNow: "Abierto", closed: "Cerrado",
   chooseKit: "Elige tu kit", reviewConfirm: "Revisar y confirmar", reserve: "Reservar", totalDueNow: "Total a pagar", refundableDeposit: "Depósito reembolsable", kitProtection: "Protección del kit",
   yourBookings: "Tus reservas", noBookings: "Aún no hay reservas", track: "Sigue tu kit", rate: "Valora tu viaje", progress: "Progreso", chat: "Chat",
   howWasTrip: "¿Qué tal tu viaje?", submitRating: "Enviar valoración", thanks: "¡Gracias!",
@@ -51,7 +51,7 @@ const es: Catalogue = {
 const ptPT: Catalogue = {
   continue: "Continuar", skip: "Ignorar", getStarted: "Começar", save: "Guardar", cancel: "Cancelar", seeAll: "Ver tudo", gotIt: "Entendi",
   navSearch: "Procurar", navDelivery: "Entrega", navBookings: "Reservas", navProfile: "Perfil",
-  homeSpotsIn: "{count} pontos em {city}", homeSearch: "Onde precisas de um kit?", homeHowItWorks: "Como funciona a Rebound", homeTravellersChoice: "Escolha do viajante", open24h: "Aberto 24h", openNow: "Aberto", closed: "Fechado",
+  homeSpotsIn: "{count} pontos em {city}", homeSearch: "Onde precisas de um kit?", homeHowItWorks: "Como funciona a Travel Rescue", homeTravellersChoice: "Escolha do viajante", open24h: "Aberto 24h", openNow: "Aberto", closed: "Fechado",
   chooseKit: "Escolhe o teu kit", reviewConfirm: "Rever e confirmar", reserve: "Reservar", totalDueNow: "Total a pagar", refundableDeposit: "Depósito reembolsável", kitProtection: "Proteção do kit",
   yourBookings: "As tuas reservas", noBookings: "Ainda sem reservas", track: "Segue o teu kit", rate: "Avalia a tua viagem", progress: "Progresso", chat: "Chat",
   howWasTrip: "Como foi a tua viagem?", submitRating: "Enviar avaliação", thanks: "Obrigado!",
@@ -63,7 +63,7 @@ const ptPT: Catalogue = {
 const ptBR: Catalogue = {
   ...ptPT,
   skip: "Pular", getStarted: "Começar", settings: "Configurações", save: "Salvar",
-  homeSearch: "Onde você precisa de um kit?", homeHowItWorks: "Como a Rebound funciona", chooseKit: "Escolha seu kit", yourBookings: "Suas reservas",
+  homeSearch: "Onde você precisa de um kit?", homeHowItWorks: "Como a Travel Rescue funciona", chooseKit: "Escolha seu kit", yourBookings: "Suas reservas",
   track: "Acompanhe seu kit", rate: "Avalie sua viagem", howWasTrip: "Como foi sua viagem?", signInRegister: "Entre ou cadastre-se", signOut: "Sair",
   authTitle: "Entre para ver sua reserva", continueDemo: "Continuar como viajante demo", setupInAdmin: "Ative em Admin → Integrações", replayOnboarding: "Repetir introdução",
 };
@@ -71,7 +71,7 @@ const ptBR: Catalogue = {
 const fr: Catalogue = {
   continue: "Continuer", skip: "Passer", getStarted: "Commencer", save: "Enregistrer", cancel: "Annuler", seeAll: "Voir tout", gotIt: "Compris",
   navSearch: "Recherche", navDelivery: "Livraison", navBookings: "Réservations", navProfile: "Profil",
-  homeSpotsIn: "{count} points à {city}", homeSearch: "Où avez-vous besoin d'un kit ?", homeHowItWorks: "Comment fonctionne Rebound", homeTravellersChoice: "Choix des voyageurs", open24h: "Ouvert 24h", openNow: "Ouvert", closed: "Fermé",
+  homeSpotsIn: "{count} points à {city}", homeSearch: "Où avez-vous besoin d'un kit ?", homeHowItWorks: "Comment fonctionne Travel Rescue", homeTravellersChoice: "Choix des voyageurs", open24h: "Ouvert 24h", openNow: "Ouvert", closed: "Fermé",
   chooseKit: "Choisissez votre kit", reviewConfirm: "Vérifier et confirmer", reserve: "Réserver", totalDueNow: "Total à payer", refundableDeposit: "Caution remboursable", kitProtection: "Protection du kit",
   yourBookings: "Vos réservations", noBookings: "Aucune réservation", track: "Suivez votre kit", rate: "Évaluez votre trajet", progress: "Progression", chat: "Discussion",
   howWasTrip: "Comment s'est passé votre trajet ?", submitRating: "Envoyer l'avis", thanks: "Merci !",
@@ -83,7 +83,7 @@ const fr: Catalogue = {
 const de: Catalogue = {
   continue: "Weiter", skip: "Überspringen", getStarted: "Loslegen", save: "Speichern", cancel: "Abbrechen", seeAll: "Alle ansehen", gotIt: "Verstanden",
   navSearch: "Suche", navDelivery: "Lieferung", navBookings: "Buchungen", navProfile: "Profil",
-  homeSpotsIn: "{count} Stationen in {city}", homeSearch: "Wo brauchst du ein Kit?", homeHowItWorks: "So funktioniert Rebound", homeTravellersChoice: "Wahl der Reisenden", open24h: "24h geöffnet", openNow: "Geöffnet", closed: "Geschlossen",
+  homeSpotsIn: "{count} Stationen in {city}", homeSearch: "Wo brauchst du ein Kit?", homeHowItWorks: "So funktioniert Travel Rescue", homeTravellersChoice: "Wahl der Reisenden", open24h: "24h geöffnet", openNow: "Geöffnet", closed: "Geschlossen",
   chooseKit: "Wähle dein Kit", reviewConfirm: "Prüfen & bestätigen", reserve: "Reservieren", totalDueNow: "Jetzt fällig", refundableDeposit: "Erstattbare Kaution", kitProtection: "Kit-Schutz",
   yourBookings: "Deine Buchungen", noBookings: "Noch keine Buchungen", track: "Kit verfolgen", rate: "Reise bewerten", progress: "Fortschritt", chat: "Chat",
   howWasTrip: "Wie war deine Reise?", submitRating: "Bewertung senden", thanks: "Danke!",
@@ -95,7 +95,7 @@ const de: Catalogue = {
 const it: Catalogue = {
   continue: "Continua", skip: "Salta", getStarted: "Inizia", save: "Salva", cancel: "Annulla", seeAll: "Vedi tutto", gotIt: "Capito",
   navSearch: "Cerca", navDelivery: "Consegna", navBookings: "Prenotazioni", navProfile: "Profilo",
-  homeSpotsIn: "{count} punti a {city}", homeSearch: "Dove ti serve un kit?", homeHowItWorks: "Come funziona Rebound", homeTravellersChoice: "Scelta dei viaggiatori", open24h: "Aperto 24h", openNow: "Aperto", closed: "Chiuso",
+  homeSpotsIn: "{count} punti a {city}", homeSearch: "Dove ti serve un kit?", homeHowItWorks: "Come funziona Travel Rescue", homeTravellersChoice: "Scelta dei viaggiatori", open24h: "Aperto 24h", openNow: "Aperto", closed: "Chiuso",
   chooseKit: "Scegli il tuo kit", reviewConfirm: "Rivedi e conferma", reserve: "Prenota", totalDueNow: "Totale da pagare", refundableDeposit: "Cauzione rimborsabile", kitProtection: "Protezione kit",
   yourBookings: "Le tue prenotazioni", noBookings: "Ancora nessuna prenotazione", track: "Segui il tuo kit", rate: "Valuta il viaggio", progress: "Avanzamento", chat: "Chat",
   howWasTrip: "Com'è andato il viaggio?", submitRating: "Invia valutazione", thanks: "Grazie!",
@@ -107,7 +107,7 @@ const it: Catalogue = {
 const nl: Catalogue = {
   continue: "Doorgaan", skip: "Overslaan", getStarted: "Beginnen", save: "Opslaan", cancel: "Annuleren", seeAll: "Alles bekijken", gotIt: "Begrepen",
   navSearch: "Zoeken", navDelivery: "Bezorging", navBookings: "Boekingen", navProfile: "Profiel",
-  homeSpotsIn: "{count} punten in {city}", homeSearch: "Waar heb je een kit nodig?", homeHowItWorks: "Hoe Rebound werkt", homeTravellersChoice: "Keuze van reizigers", open24h: "24u open", openNow: "Open", closed: "Gesloten",
+  homeSpotsIn: "{count} punten in {city}", homeSearch: "Waar heb je een kit nodig?", homeHowItWorks: "Hoe Travel Rescue werkt", homeTravellersChoice: "Keuze van reizigers", open24h: "24u open", openNow: "Open", closed: "Gesloten",
   chooseKit: "Kies je kit", reviewConfirm: "Controleer & bevestig", reserve: "Reserveren", totalDueNow: "Nu te betalen", refundableDeposit: "Terugbetaalbare borg", kitProtection: "Kit-bescherming",
   yourBookings: "Je boekingen", noBookings: "Nog geen boekingen", track: "Volg je kit", rate: "Beoordeel je reis", progress: "Voortgang", chat: "Chat",
   howWasTrip: "Hoe was je reis?", submitRating: "Beoordeling versturen", thanks: "Bedankt!",
@@ -119,7 +119,7 @@ const nl: Catalogue = {
 const sv: Catalogue = {
   continue: "Fortsätt", skip: "Hoppa över", getStarted: "Kom igång", save: "Spara", cancel: "Avbryt", seeAll: "Visa allt", gotIt: "Uppfattat",
   navSearch: "Sök", navDelivery: "Leverans", navBookings: "Bokningar", navProfile: "Profil",
-  homeSpotsIn: "{count} platser i {city}", homeSearch: "Var behöver du ett kit?", homeHowItWorks: "Så funkar Rebound", homeTravellersChoice: "Resenärernas val", open24h: "Öppet dygnet runt", openNow: "Öppet", closed: "Stängt",
+  homeSpotsIn: "{count} platser i {city}", homeSearch: "Var behöver du ett kit?", homeHowItWorks: "Så funkar Travel Rescue", homeTravellersChoice: "Resenärernas val", open24h: "Öppet dygnet runt", openNow: "Öppet", closed: "Stängt",
   chooseKit: "Välj ditt kit", reviewConfirm: "Granska & bekräfta", reserve: "Boka", totalDueNow: "Att betala nu", refundableDeposit: "Återbetalbar deposition", kitProtection: "Kit-skydd",
   yourBookings: "Dina bokningar", noBookings: "Inga bokningar än", track: "Spåra ditt kit", rate: "Betygsätt resan", progress: "Förlopp", chat: "Chatt",
   howWasTrip: "Hur var resan?", submitRating: "Skicka betyg", thanks: "Tack!",
@@ -131,7 +131,7 @@ const sv: Catalogue = {
 const pl: Catalogue = {
   continue: "Dalej", skip: "Pomiń", getStarted: "Zaczynaj", save: "Zapisz", cancel: "Anuluj", seeAll: "Zobacz wszystko", gotIt: "Rozumiem",
   navSearch: "Szukaj", navDelivery: "Dostawa", navBookings: "Rezerwacje", navProfile: "Profil",
-  homeSpotsIn: "{count} punktów w {city}", homeSearch: "Gdzie potrzebujesz zestawu?", homeHowItWorks: "Jak działa Rebound", homeTravellersChoice: "Wybór podróżnych", open24h: "Otwarte 24h", openNow: "Otwarte", closed: "Zamknięte",
+  homeSpotsIn: "{count} punktów w {city}", homeSearch: "Gdzie potrzebujesz zestawu?", homeHowItWorks: "Jak działa Travel Rescue", homeTravellersChoice: "Wybór podróżnych", open24h: "Otwarte 24h", openNow: "Otwarte", closed: "Zamknięte",
   chooseKit: "Wybierz zestaw", reviewConfirm: "Sprawdź i potwierdź", reserve: "Rezerwuj", totalDueNow: "Do zapłaty", refundableDeposit: "Zwrotna kaucja", kitProtection: "Ochrona zestawu",
   yourBookings: "Twoje rezerwacje", noBookings: "Brak rezerwacji", track: "Śledź zestaw", rate: "Oceń podróż", progress: "Postęp", chat: "Czat",
   howWasTrip: "Jak minęła podróż?", submitRating: "Wyślij ocenę", thanks: "Dziękujemy!",
@@ -143,7 +143,7 @@ const pl: Catalogue = {
 const tr: Catalogue = {
   continue: "Devam", skip: "Atla", getStarted: "Başla", save: "Kaydet", cancel: "İptal", seeAll: "Tümünü gör", gotIt: "Anladım",
   navSearch: "Ara", navDelivery: "Teslimat", navBookings: "Rezervasyonlar", navProfile: "Profil",
-  homeSpotsIn: "{city} içinde {count} nokta", homeSearch: "Kiti nerede istiyorsun?", homeHowItWorks: "Rebound nasıl çalışır", homeTravellersChoice: "Gezgin tercihi", open24h: "24s açık", openNow: "Açık", closed: "Kapalı",
+  homeSpotsIn: "{city} içinde {count} nokta", homeSearch: "Kiti nerede istiyorsun?", homeHowItWorks: "Travel Rescue nasıl çalışır", homeTravellersChoice: "Gezgin tercihi", open24h: "24s açık", openNow: "Açık", closed: "Kapalı",
   chooseKit: "Kitini seç", reviewConfirm: "Gözden geçir ve onayla", reserve: "Rezerve et", totalDueNow: "Şimdi ödenecek", refundableDeposit: "İade edilebilir depozito", kitProtection: "Kit koruması",
   yourBookings: "Rezervasyonların", noBookings: "Henüz rezervasyon yok", track: "Kitini takip et", rate: "Yolculuğunu değerlendir", progress: "İlerleme", chat: "Sohbet",
   howWasTrip: "Yolculuğun nasıldı?", submitRating: "Değerlendir", thanks: "Teşekkürler!",
@@ -155,7 +155,7 @@ const tr: Catalogue = {
 const ru: Catalogue = {
   continue: "Продолжить", skip: "Пропустить", getStarted: "Начать", save: "Сохранить", cancel: "Отмена", seeAll: "Показать все", gotIt: "Понятно",
   navSearch: "Поиск", navDelivery: "Доставка", navBookings: "Брони", navProfile: "Профиль",
-  homeSpotsIn: "{count} точек в {city}", homeSearch: "Где нужен набор?", homeHowItWorks: "Как работает Rebound", homeTravellersChoice: "Выбор путешественников", open24h: "Круглосуточно", openNow: "Открыто", closed: "Закрыто",
+  homeSpotsIn: "{count} точек в {city}", homeSearch: "Где нужен набор?", homeHowItWorks: "Как работает Travel Rescue", homeTravellersChoice: "Выбор путешественников", open24h: "Круглосуточно", openNow: "Открыто", closed: "Закрыто",
   chooseKit: "Выберите набор", reviewConfirm: "Проверить и подтвердить", reserve: "Забронировать", totalDueNow: "К оплате", refundableDeposit: "Возвратный депозит", kitProtection: "Защита набора",
   yourBookings: "Ваши брони", noBookings: "Пока нет броней", track: "Отследить набор", rate: "Оцените поездку", progress: "Прогресс", chat: "Чат",
   howWasTrip: "Как прошла поездка?", submitRating: "Отправить оценку", thanks: "Спасибо!",
@@ -167,7 +167,7 @@ const ru: Catalogue = {
 const ar: Catalogue = {
   continue: "متابعة", skip: "تخطٍّ", getStarted: "ابدأ", save: "حفظ", cancel: "إلغاء", seeAll: "عرض الكل", gotIt: "فهمت",
   navSearch: "بحث", navDelivery: "توصيل", navBookings: "الحجوزات", navProfile: "الملف",
-  homeSpotsIn: "{count} نقطة في {city}", homeSearch: "أين تحتاج إلى حقيبة؟", homeHowItWorks: "كيف يعمل Rebound", homeTravellersChoice: "اختيار المسافرين", open24h: "مفتوح ٢٤ ساعة", openNow: "مفتوح", closed: "مغلق",
+  homeSpotsIn: "{count} نقطة في {city}", homeSearch: "أين تحتاج إلى حقيبة؟", homeHowItWorks: "كيف يعمل Travel Rescue", homeTravellersChoice: "اختيار المسافرين", open24h: "مفتوح ٢٤ ساعة", openNow: "مفتوح", closed: "مغلق",
   chooseKit: "اختر حقيبتك", reviewConfirm: "مراجعة وتأكيد", reserve: "احجز", totalDueNow: "المبلغ المستحق", refundableDeposit: "وديعة قابلة للاسترداد", kitProtection: "حماية الحقيبة",
   yourBookings: "حجوزاتك", noBookings: "لا حجوزات بعد", track: "تتبّع حقيبتك", rate: "قيّم رحلتك", progress: "التقدّم", chat: "محادثة",
   howWasTrip: "كيف كانت رحلتك؟", submitRating: "إرسال التقييم", thanks: "شكرًا!",
@@ -181,7 +181,7 @@ const ar: Catalogue = {
 const ja: Catalogue = {
   continue: "続ける", skip: "スキップ", getStarted: "はじめる", save: "保存", cancel: "キャンセル", seeAll: "すべて見る", gotIt: "了解",
   navSearch: "検索", navDelivery: "配達", navBookings: "予約", navProfile: "プロフィール",
-  homeSpotsIn: "{city}の{count}か所", homeSearch: "どこでキットが必要ですか？", homeHowItWorks: "Reboundの仕組み", homeTravellersChoice: "旅行者の選択", open24h: "24時間営業", openNow: "営業中", closed: "閉店",
+  homeSpotsIn: "{city}の{count}か所", homeSearch: "どこでキットが必要ですか？", homeHowItWorks: "Travel Rescueの仕組み", homeTravellersChoice: "旅行者の選択", open24h: "24時間営業", openNow: "営業中", closed: "閉店",
   chooseKit: "キットを選ぶ", reviewConfirm: "確認して予約", reserve: "予約する", totalDueNow: "お支払い合計", refundableDeposit: "返金可能なデポジット", kitProtection: "キット補償",
   yourBookings: "あなたの予約", noBookings: "予約はまだありません", track: "キットを追跡", rate: "旅行を評価", progress: "進行状況", chat: "チャット",
   howWasTrip: "旅行はいかがでしたか？", submitRating: "評価を送信", thanks: "ありがとう！",
@@ -195,7 +195,7 @@ const ja: Catalogue = {
 const ko: Catalogue = {
   continue: "계속", skip: "건너뛰기", getStarted: "시작하기", save: "저장", cancel: "취소", seeAll: "모두 보기", gotIt: "확인",
   navSearch: "검색", navDelivery: "배송", navBookings: "예약", navProfile: "프로필",
-  homeSpotsIn: "{city}의 {count}곳", homeSearch: "어디에서 키트가 필요하세요?", homeHowItWorks: "Rebound 이용 방법", homeTravellersChoice: "여행자의 선택", open24h: "24시간 영업", openNow: "영업 중", closed: "영업 종료",
+  homeSpotsIn: "{city}의 {count}곳", homeSearch: "어디에서 키트가 필요하세요?", homeHowItWorks: "Travel Rescue 이용 방법", homeTravellersChoice: "여행자의 선택", open24h: "24시간 영업", openNow: "영업 중", closed: "영업 종료",
   chooseKit: "키트 선택", reviewConfirm: "확인 및 예약", reserve: "예약하기", totalDueNow: "결제 금액", refundableDeposit: "환불 가능 보증금", kitProtection: "키트 보호",
   yourBookings: "내 예약", noBookings: "아직 예약이 없습니다", track: "키트 추적", rate: "여행 평가", progress: "진행 상황", chat: "채팅",
   howWasTrip: "여행은 어떠셨나요?", submitRating: "평가 제출", thanks: "감사합니다!",
@@ -207,7 +207,7 @@ const ko: Catalogue = {
 const zh: Catalogue = {
   continue: "继续", skip: "跳过", getStarted: "开始", save: "保存", cancel: "取消", seeAll: "查看全部", gotIt: "知道了",
   navSearch: "搜索", navDelivery: "配送", navBookings: "预订", navProfile: "我的",
-  homeSpotsIn: "{city}的{count}个地点", homeSearch: "你在哪里需要套装？", homeHowItWorks: "Rebound 如何运作", homeTravellersChoice: "旅行者之选", open24h: "24小时营业", openNow: "营业中", closed: "已关闭",
+  homeSpotsIn: "{city}的{count}个地点", homeSearch: "你在哪里需要套装？", homeHowItWorks: "Travel Rescue 如何运作", homeTravellersChoice: "旅行者之选", open24h: "24小时营业", openNow: "营业中", closed: "已关闭",
   chooseKit: "选择你的套装", reviewConfirm: "确认并预订", reserve: "预订", totalDueNow: "现需支付", refundableDeposit: "可退押金", kitProtection: "套装保障",
   yourBookings: "你的预订", noBookings: "暂无预订", track: "追踪套装", rate: "评价行程", progress: "进度", chat: "聊天",
   howWasTrip: "你的行程如何？", submitRating: "提交评价", thanks: "谢谢！",
