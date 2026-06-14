@@ -3,6 +3,15 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.29.1] — 2026-06-14
+
+Phase H — B2B setup guide.
+
+### Added
+- **`docs/SETUP.md`** — a "stand up your own white-label tenant" guide (clone → brand → single payment
+  provider → keys in Admin → markets/fees/supply → deploy → go-live checklist), linked from the README.
+  Complements `docs/RUN-LOCAL.md` (dev) and the ecosystem's 30/60/90 Launch Playbook.
+
 ## [0.29.0] — 2026-06-14
 
 Phase G — driver generalization (dispatch engine) + provider earnings parity verified.

@@ -33,7 +33,7 @@ async function main() {
   const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
-  const shots = [["Revenue estimator", "01-revenue"], ["Data importer", "02-data"], ["Ops handbook", "03-handbook"]];
+  const shots = [["Revenue estimator", "01-revenue"], ["Data importer", "02-data"], ["Ops handbook", "03-handbook"], ["Theme studio", "04-theme"]];
   await page.goto(base, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForTimeout(1500);
   for (const [label, name] of shots) {

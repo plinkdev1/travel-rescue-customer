@@ -41,8 +41,8 @@ async function main() {
   // Section shots via scrollIntoView on the section anchors.
   const sections = [
     ["how-it-works", "02-how-it-works"],
-    ["delivery", "03-delivery"],
-    ["kits", "04-why-us"],
+    ["kits", "03-kits"],
+    ["delivery", "04-delivery"],
     ["cities", "05-cities"],
     ["faq", "06-faq"],
   ];

@@ -205,6 +205,11 @@ server-side via `requirePermission` — see [`lib/rbac.ts`](./packages/backend/c
 
 ## Getting started
 
+> **Standing up your own white-label tenant (B2B)?** Follow [`docs/SETUP.md`](docs/SETUP.md) — clone → brand →
+> single payment provider → keys in Admin → markets/fees → deploy. For the rollout cadence, see the
+> **30/60/90 Launch Playbook** in the `travel-rescue-ecosystem` bundle. To run the whole 5-app system locally,
+> see [`docs/RUN-LOCAL.md`](docs/RUN-LOCAL.md).
+
 ```bash
 # 1. Install
 pnpm install
