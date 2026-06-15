@@ -14,6 +14,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireActor } from "./lib/adminAuth";
+import { resolveTenant } from "./lib/tenant";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { assertKitTransition, assertHopAllowedAtTier, isBadIntegrity, type Hop, type KitState, type SealIntegrity } from "./lib/custody";
@@ -316,6 +317,33 @@ export const qcComplete = mutation({
 });
 
 /* ── Read API ────────────────────────────────────────────────────────────── */
+
+/** Recent custody events across the tenant — the Admin seal-evidence audit trail. */
+export const custodyAudit = query({
+  args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()), limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const t = await resolveTenant(ctx, args);
+    const events = (await ctx.db.query("custodyEvents").collect()).filter((e) => e.tenantId === t._id);
+    events.sort((a, b) => b.createdAt - a.createdAt);
+    const out = [];
+    for (const e of events.slice(0, args.limit ?? 60)) {
+      const node = e.nodeId ? await ctx.db.get(e.nodeId) : null;
+      const actor = e.actorUserId ? await ctx.db.get(e.actorUserId) : null;
+      out.push({
+        _id: e._id,
+        hop: e.hop,
+        sealIntegrity: e.sealIntegrity,
+        sealNumberSeen: e.sealNumberSeen ?? null,
+        nodeName: node?.name ?? null,
+        nodeTrustTier: node?.trustTier ?? null,
+        actorName: actor?.name ?? null,
+        hasPhotos: e.photoIds.length > 0,
+        at: e.createdAt,
+      });
+    }
+    return out;
+  },
+});
 
 /** The custody/seal timeline for a reservation (customer "track" + admin audit). */
 export const custodyTimeline = query({

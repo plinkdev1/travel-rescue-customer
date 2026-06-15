@@ -3,6 +3,20 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.39.0] — 2026-06-15
+
+Revision v2 — Phase R10: admin v2 (nodes / catalogue / custody / protection / deployment) — backend API.
+
+### Added
+- **`nodes.create` / `update` / `migrate`** (RBAC `spots:manage`) — node & trust CRUD enforcing the
+  `nodeConfigValid` invariant (a sealed-only node may hold only sealed-safe roles); `migrate` is the
+  admin-triggered, idempotent spots→nodes backfill.
+- **`pricing.listSkus`** + **`pricing.componentPricing`** + **`pricing.setComponentPricing`** (`catalogue:manage`)
+  — tenant catalogue + per-component rent/buyout/deposit/replacement editor (money validated as integer minor units).
+- **`fulfilment.custodyAudit`** — tenant-wide seal-evidence trail; **`protection.listAll`** — open + decided claims
+  enriched for the console. `adminV2.test.ts` (4). **130 tests**, typecheck clean.
+- (Satellite `travel-rescue-admin` ships the five matching console pages in its own repo.)
+
 ## [0.38.0] — 2026-06-15
 
 Revision v2 — Phase R9: partner app v2 (node-operator station) — backend enablement.

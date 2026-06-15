@@ -93,3 +93,35 @@ export const listOpen = query({
       .collect();
   },
 });
+
+/** All claims for the tenant (open + decided), enriched for the Admin console. */
+export const listAll = query({
+  args: { actorUserId: v.id("users") },
+  handler: async (ctx, { actorUserId }) => {
+    const actor = await requireActor(ctx, actorUserId, PERMISSIONS.PAYOUTS_MANAGE);
+    const claims = await ctx.db
+      .query("protectionClaims")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .collect();
+    claims.sort((a, b) => b.createdAt - a.createdAt);
+    const out = [];
+    for (const c of claims) {
+      const user = await ctx.db.get(c.userId);
+      const r = await ctx.db.get(c.reservationId);
+      const tier = r ? await ctx.db.get(r.tierId) : null;
+      out.push({
+        _id: c._id,
+        type: c.type,
+        status: c.status,
+        amountClaimedMinor: c.amountClaimedMinor,
+        payoutMinor: c.payoutMinor ?? null,
+        currency: r?.currency ?? "EUR",
+        customerName: user?.name ?? "Traveller",
+        tierName: tier?.name ?? "Rescue kit",
+        evidenceCount: c.evidencePhotoIds.length,
+        createdAt: c.createdAt,
+      });
+    }
+    return out;
+  },
+});
