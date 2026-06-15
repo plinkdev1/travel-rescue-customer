@@ -871,6 +871,45 @@ export const run = internalMutation({
         providerProfile: { ...ownerDoc.providerProfile, capabilities: [...ownerDoc.providerProfile.capabilities, "assembler", "qc_inspector"], homeNodeId: hubNodeId },
       });
     }
+    // The servicer is the v2 QC inspector — home them at the trusted QC hub.
+    const servicerDoc = await ctx.db.get(servicerId);
+    if (servicerDoc?.providerProfile) {
+      await ctx.db.patch(servicerId, {
+        providerProfile: { ...servicerDoc.providerProfile, capabilities: [...servicerDoc.providerProfile.capabilities, "qc_inspector"], homeNodeId: hubNodeId },
+      });
+    }
+
+    // A sealed return already received at the trusted hub — powers the servicer QC
+    // queue + the admin custody audit with a short seal-evidence trail.
+    if (v2Tier1) {
+      const qcKitId = await ctx.db.insert("physicalKits", {
+        tenantId, tierId: v2Tier1._id, skuId: seedSku?._id ?? undefined, currentNodeId: hubNodeId,
+        qrCode: `KIT-QC-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, state: "received_sealed",
+        outboundSeal: { number: "SEED-OUT-9", appliedAt: t - 4 * DAY },
+        returnSeal: { number: "SEED-RET-9", appliedByCustomer: true, appliedAt: t - DAY },
+        manifestSnapshot: [{ name: `${v2Tier1.name} kit` }],
+      });
+      const qcResId = await ctx.db.insert("reservations", {
+        tenantId, userId: customerId, tierId: v2Tier1._id, serviceRegionId: lisbonId,
+        fulfillmentMode: "spot_pickup", startAt: t - 4 * DAY, endAt: t - DAY, variationSelections: [],
+        quantity: 1, rentalMinor: 2400, depositMinor: 6000, waiverMinor: 0, discountMinor: 0, creditAppliedMinor: 0,
+        totalMinor: 4500, currency: "EUR", status: "returned_sealed", physicalKitId: qcKitId,
+        qrCode: "RBND-QC", paymentIntentId: "pi_demo_qc", fulfilmentModeV2: "order_ahead",
+        skuId: seedSku?._id ?? undefined, returnNodeId: hubNodeId, returnCustodyOk: true,
+        timeline: buildTimeline(["confirmed", "assigned_kit", "staged", "dispensed", "active", "return_initiated", "returned_sealed"], t - 4 * DAY),
+        createdAt: t - 4 * DAY,
+      });
+      await ctx.db.patch(qcKitId, { assignedReservationId: qcResId });
+      const ev = (hop: string, nodeId: Id<"nodes"> | undefined, seal: string, offsetDays: number) =>
+        ctx.db.insert("custodyEvents", {
+          tenantId, physicalKitId: qcKitId, reservationId: qcResId, hop: hop as never, nodeId,
+          sealNumberSeen: seal, sealIntegrity: "ok", photoIds: [], createdAt: t - offsetDays * DAY,
+        });
+      await ev("hub_sealed", hubNodeId, "SEED-OUT-9", 4);
+      if (dispenseNode) await ev("dispensed", dispenseNode._id, "SEED-OUT-9", 3.5);
+      await ev("customer_resealed", undefined, "SEED-RET-9", 1.2);
+      await ev("received_at_node", hubNodeId, "SEED-RET-9", 1);
+    }
 
     return {
       tenantId,
@@ -882,7 +921,7 @@ export const run = internalMutation({
         spotsLondon: londonSpots.length,
         users: 7,
         providers: 2,
-        reservations: 5,
+        reservations: 6,
         physicalKits: 24,
         serviceJobs: 1,
         countries: 4,

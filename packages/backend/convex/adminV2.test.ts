@@ -89,13 +89,14 @@ describe("admin v2 — nodes / pricing / custody audit (R10)", () => {
   test("custody audit surfaces seal events tenant-wide", async () => {
     const t = convexTest(schema, modules);
     const f = await setup(t);
-    expect(await t.query(api.fulfilment.custodyAudit, {})).toEqual([]);
+    const before = (await t.query(api.fulfilment.custodyAudit, {})).length; // seed lays a short trail
 
     const { jobId } = await t.mutation(api.fulfilment.enqueueAssembly, { actorUserId: f.ownerId, skuId: f.skuId, hubNodeId: f.hubId, type: "to_stock" });
     await t.mutation(api.fulfilment.seal, { actorUserId: f.ownerId, jobId, sealNumber: "AUDIT-1", manifest: [{ name: "kit" }] });
 
     const audit = await t.query(api.fulfilment.custodyAudit, {});
-    expect(audit.length).toBeGreaterThanOrEqual(1);
+    expect(audit.length).toBe(before + 1);
+    // newest first — the seal we just applied
     expect(audit[0]).toMatchObject({ hop: "hub_sealed", sealIntegrity: "ok", sealNumberSeen: "AUDIT-1" });
     expect(audit[0].nodeTrustTier).toBe("trusted");
   });

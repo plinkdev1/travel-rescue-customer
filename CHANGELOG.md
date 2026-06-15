@@ -3,6 +3,17 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.40.0] — 2026-06-15
+
+Revision v2 — Phase R11: satellites + ecosystem (seed enablement).
+
+### Added
+- Seed: the demo **servicer** is homed at the trusted QC hub (`qc_inspector`), and a **`returned_sealed`**
+  reservation lands a `received_sealed` kit at the hub with a short seeded **custody trail** — so the servicer
+  QC queue and the admin custody audit demo with real data. `seed.test` updated (6 reservations). **130 tests**.
+- Satellite v2 apps ship in their own repos (manual-ZIP): **servicer** v0.6.0 (QC inspector), **driver** v0.6.0
+  (sealed-custody courier), **ecosystem** v0.6.0 (v2 flow doc + VERSIONS/README refresh).
+
 ## [0.39.0] — 2026-06-15
 
 Revision v2 — Phase R10: admin v2 (nodes / catalogue / custody / protection / deployment) — backend API.

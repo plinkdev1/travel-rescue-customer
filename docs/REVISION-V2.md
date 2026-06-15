@@ -22,8 +22,8 @@ only after the whole ecosystem is done + signed off.
 | **R8** | Customer app v2 — Build-your-kit (tier→size→mode, per-component rent/keep + buyout, protection), live modular quote, custody/seal timeline on tracking | ✅ done (124 tests) |
 | **R9** | Partner app v2 — node-role-aware station (sealed dispense/receive + no-open; trusted assemble/seal/stage/QC), seal scan; backend `nodeContext`/`nodeWork` + seed home-nodes | ✅ done (126 tests) |
 | **R10** | Admin v2 — nodes/trust CRUD, catalogue + component pricing, custody audit, protection claims, deployment/feature flags; backend admin API | ✅ done (130 tests) |
-| R11 | Satellites + ecosystem — servicer→QC, driver→courier; flow docs; screenshots; bundle refresh | ⏳ next |
-| **R12** | **Open-core split (LAST)** — private `travel-rescue-backend` + sandbox/prod, demo public client, editions (Community/Lite/Premium), licences, secret-scan | ⏳ |
+| **R11** | Satellites + ecosystem — servicer→QC, driver→courier; seed enablement; ecosystem v2 flow doc + VERSIONS refresh (screenshots deferred) | ✅ done (130 tests) |
+| **R12** | **Open-core split (LAST)** — private `travel-rescue-backend` + sandbox/prod, demo public client, editions (Community/Lite/Premium), licences, secret-scan | ⏳ next |
 
 ## R1 — what shipped
 - `nodes` table: `trustTier` (`trusted` may open contents · `sealed_only` never opens), `roles[]`
@@ -130,3 +130,18 @@ only after the whole ecosystem is done + signed off.
   (seal trail with integrity flags), **Protection claims** (adjudicate → capped wallet payout), and **Deployment**
   (shape A/B/C + feature flags, with the protection-never-insurance invariant surfaced). Sidebar nav + icons + i18n.
   Typecheck + `next build` clean (22 routes).
+
+## R11 — what shipped
+- Backend (this repo): seed enablement so the satellite v2 personas demo with real work — the demo **servicer** is
+  homed at the trusted QC hub (`qc_inspector`), and a **`returned_sealed`** reservation lands a `received_sealed`
+  kit at the hub with a short seeded **custody trail** (powers the servicer QC queue + the admin custody audit).
+  seed.test updated (6 reservations). **130 tests**.
+- Satellites (manual-ZIP repos, delivered as versioned ZIPs + push commands):
+  - **`travel-rescue-servicer` v0.6.0** — `app/qc.tsx`, the **QC inspector** console (open sealed returns at a
+    trusted `qc_hub` → pass/release-deposit or fail/flag), built on `fulfilment.nodeWork` + `qcOpen`/`qcComplete`.
+  - **`travel-rescue-driver` v0.6.0** — the leg screen reframed as a **sealed-custody courier**: never-open notice
+    + a **seal-intact** confirmation that gates leg completion.
+  - **`travel-rescue-ecosystem` v0.6.0** — new **`docs/REVISION-V2.md`** (ecosystem map of the revision) + refreshed
+    `VERSIONS.md` and README test badge (130 tests, current versions).
+- Deferred to a focused pass: regenerating the **screenshot galleries** + the full `repos/` source re-snapshot in
+  the ecosystem bundle (needs a live seeded backend + Playwright across every app).

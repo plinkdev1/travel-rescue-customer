@@ -12,7 +12,7 @@ describe("demo seed", () => {
 
     expect(result.counts.tiers).toBe(4);
     expect(result.counts.users).toBe(7);
-    expect(result.counts.reservations).toBe(5);
+    expect(result.counts.reservations).toBe(6);
 
     await t.run(async (ctx) => {
       // One tenant, two active regions.
@@ -32,7 +32,7 @@ describe("demo seed", () => {
       // Reservations cover the key lifecycle states.
       const reservations = await ctx.db.query("reservations").collect();
       const statuses = reservations.map((r) => r.status).sort();
-      expect(statuses).toEqual(["active", "completed", "confirmed", "returned", "staged"]);
+      expect(statuses).toEqual(["active", "completed", "confirmed", "returned", "returned_sealed", "staged"]);
 
       // The active reservation has a live agent location + a chat thread.
       const active = reservations.find((r) => r.status === "active")!;
