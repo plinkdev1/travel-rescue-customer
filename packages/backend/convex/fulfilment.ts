@@ -19,6 +19,7 @@ import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { assertKitTransition, assertHopAllowedAtTier, isBadIntegrity, type Hop, type KitState, type SealIntegrity } from "./lib/custody";
 import { canDispense, canReceiveReturn, canOpenContents, type NodeRole } from "./lib/nodes";
+import { settleReservationParties } from "./payouts";
 
 async function logCustody(
   ctx: { db: any },
@@ -64,6 +65,12 @@ async function advanceReservation(
     timeline: [...r.timeline, { status: next, at: Date.now(), byUserId, note }],
     ...extra,
   });
+  // Settlement automation: when a reservation completes, auto-generate the
+  // multi-party payouts via the fee engine. Idempotent (settleReservationParties
+  // skips roles already paid), so the Admin "settle" action stays a safe no-op.
+  if (next === "completed") {
+    await settleReservationParties(ctx, r);
+  }
 }
 
 async function setKitState(ctx: { db: any }, kit: Doc<"physicalKits">, to: KitState, extra: Record<string, unknown> = {}): Promise<void> {

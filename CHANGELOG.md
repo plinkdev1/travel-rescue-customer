@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.47.0] — 2026-06-15
+
+Backend — **Settlement automation**: completing a reservation now auto-generates the multi-party payouts through the fee engine (`fulfilment.advanceReservation` → `settleReservationParties` on the `completed` transition), idempotently — the Admin "settle" action stays a safe manual trigger. +1 test (142 total); typecheck clean. (Stock/capacity allocation re-scoped as its own feature — capacity is read-only today.)
+
 ## [0.46.0] — 2026-06-15
 
 Backend — **Chat moderation & dispute hardening**: a reservation-chat **state-gate** (locked → open → readonly, `lib/chatState`) enforced in `chat.send`; a **dispute re-opens** a closed chat; a **reports** queue (`reports.report/listOpen/resolve`, staff-gated + audited) with a **hidden** flag on chat messages (withheld from participants, kept for staff). New `reports` table + `chatMessages.hidden`. +6 tests (141 total); typecheck clean.

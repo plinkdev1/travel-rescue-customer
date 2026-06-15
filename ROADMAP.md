@@ -82,12 +82,14 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 ### C. Money integrity & concurrency
 - ✅ Snapshot-at-event pricing frozen on the reservation; ✅ single fee helper (`lib/fees.ts`) +
   `payouts` ledger.
-- 🔄 **Write-time stock/capacity guard** — re-check node stock/capacity at allocation to prevent
-  over-dispensing the same kit (concurrency-safe).
+- ⏳ **Stock/capacity allocation + guard** — capacity is **read-only** today (shown, never decremented
+  at booking/dispense). Needs an allocation flow (decrement on assign, restore on cancel) with a
+  write-time over-allocation guard — larger than a guard, so scoped as its own feature.
 - ✅ **Chat state gate** — reservation-chat state machine (locked → open → readonly) enforced in
   `chat.send` (`lib/chatState`), alongside the block-guard.
-- ⏳ **Settlement automation** 🌐 — auto-generate payouts on completion + settlement statuses (ledger +
-  internal-ops view exist; cron/automation is the gap).
+- ✅ **Settlement automation** 🌐 — completing a reservation auto-generates the multi-party payouts via
+  the fee engine (`fulfilment.advanceReservation` → `settleReservationParties`, idempotent); the Admin
+  "settle" action remains a safe manual trigger.
 - 🔄 **Provider earnings preview** 🟠🟢🔴 — per-capability rate preview read from tenant `feeConfig`.
 
 ### D. Platform quality & ops
