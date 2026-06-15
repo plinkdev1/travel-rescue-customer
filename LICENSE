@@ -1,0 +1,60 @@
+Travel Rescue — Proprietary Software License
+
+Copyright © 2026 [Developer]. All rights reserved.
+
+This repository and all of its contents — source code, configuration,
+documentation, designs, and associated materials (the "Software") — were
+developed by [Developer] ("Licensor") and delivered to [Client] ("Licensee")
+under the engagement between the parties.
+
+1. Ownership of intellectual property.
+   All right, title, and interest in and to the Software, including all
+   intellectual-property rights, are and remain the exclusive property of
+   [Developer]. This license transfers no ownership.
+
+2. License grant to [Client].
+   Subject to this license, [Developer] grants [Client] a perpetual,
+   irrevocable, worldwide, royalty-free, non-exclusive license to use, host,
+   run, modify, create derivative works of, and deploy the Software for
+   [Client]'s own business purposes, including operating it as a commercial
+   service for [Client]'s end users.
+
+3. Your deployment and your data.
+   [Client]'s own deployment, configuration, tenant content, branding,
+   end-user and customer data, and third-party account credentials are owned
+   by [Client]. Nothing in this license grants [Developer] any rights in
+   [Client]'s data.
+
+4. Restrictions.
+   Except as granted above, [Client] shall not redistribute or resell the
+   Software's source code as a stand-alone development template or competing
+   toolkit, nor remove this notice, without [Developer]'s prior written
+   consent. (Exclusivity, resale, and white-label resale rights, if any, are
+   as set out in the parties' separate agreement.)
+
+5. Third-party components.
+   The Software includes open-source components licensed by their respective
+   authors under their own terms, and integrates third-party services (e.g.
+   Convex, Lemon Squeezy / Stripe, Google Maps, Resend, Expo). Use of those
+   components and services is governed by their respective licenses and terms.
+
+6. No warranty.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+7. Limitation of liability.
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, [Developer] SHALL NOT BE LIABLE FOR
+   ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM THE
+   SOFTWARE. ANY LIABILITY IS LIMITED AS SET OUT IN THE PARTIES' SEPARATE
+   SERVICES AGREEMENT.
+
+8. Support.
+   This license does not include maintenance, support, or updates. Ongoing
+   support is available only under a separate, optional agreement. See
+   docs/OWNERSHIP.md.
+
+— — —
+This document is a plain-language template provided for convenience and is not
+legal advice. The parties should have it reviewed by counsel and aligned with
+their signed agreement before relying on it.

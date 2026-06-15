@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.42.0] — 2026-06-15
+
+Licensing & ownership: proprietary **LICENSE** (vendor-retained IP + perpetual client license), **docs/OWNERSHIP.md** handover statement, and a README “Ownership & license” section. Placeholders ([Developer]/[Client]) to fill at handover.
+
 ## [0.41.0] — 2026-06-15
 
 Revision v2 — Phase R11: walkthrough video (`docs/videos/customer-walkthrough.webm`) + README section.
