@@ -22,7 +22,7 @@ describe("safety — block-guard", () => {
       const customer = (await ctx.db.query("users").collect()).find((u: any) => u.isDemo && u.roles.includes("customer"));
       const other = (await ctx.db.query("users").collect()).find((u: any) => u._id !== customer._id);
       const res = (await ctx.db.query("reservations").withIndex("by_user", (q: any) => q.eq("userId", customer._id)).collect())[0];
-      await ctx.db.patch(res._id, { agentId: other._id });
+      await ctx.db.patch(res._id, { agentId: other._id, status: "confirmed" });
       return { customerId: customer._id, otherId: other._id, reservationId: res._id };
     });
 

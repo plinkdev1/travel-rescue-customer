@@ -70,11 +70,10 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   🔄 internal trust boundary — read **all** `integrations` secrets via an `internalQuery` only, add an
   **internal-only first-admin bootstrap** (not client-callable).
 - ✅ **Block-guard** 🌐 — a block in either direction stops chat (`safety.ts` + `lib/safety`, enforced in `chat.send`).
-- 🔄 **Report → moderation** — reviews moderation exists; extend to a general report queue + a
-  **hidden/withheld flag** on messages & reviews (withheld from participants, visible to staff,
-  dropped from aggregates).
-- 🔄 **Dispute handling** — present in the state machine; add **dispute re-open** of a closed
-  reservation chat so both sides resolve on the record.
+- ✅ **Report → moderation** — `reports.report/listOpen/resolve` (staff-gated, audited) + a **hidden**
+  flag on chat messages (withheld from participants, kept for staff); reviews already had one.
+- ✅ **Dispute handling** — a `disputed` reservation **re-opens** its closed chat so both sides resolve
+  on the record (`lib/chatState`).
 - 🔄 **Edge guards** 🌐 — ✅ per-identifier **auth rate-throttle** (`lib/authThrottle`, on email/staff sign-in);
   ⏳ **CAPTCHA (Turnstile)** on the auth surface.
 - ✅ **GDPR** 🌐 — account-deletion **cascade** + anonymised tombstone (keeps the financial ledger) +
@@ -85,7 +84,8 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   `payouts` ledger.
 - 🔄 **Write-time stock/capacity guard** — re-check node stock/capacity at allocation to prevent
   over-dispensing the same kit (concurrency-safe).
-- 🔄 **Chat state gate** — reservation-chat state machine (locked → open → readonly) + block-guard on sends.
+- ✅ **Chat state gate** — reservation-chat state machine (locked → open → readonly) enforced in
+  `chat.send` (`lib/chatState`), alongside the block-guard.
 - ⏳ **Settlement automation** 🌐 — auto-generate payouts on completion + settlement statuses (ledger +
   internal-ops view exist; cron/automation is the gap).
 - 🔄 **Provider earnings preview** 🟠🟢🔴 — per-capability rate preview read from tenant `feeConfig`.

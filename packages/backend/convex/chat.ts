@@ -7,6 +7,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { isBlockedBetween } from "./lib/safety";
+import { chatState } from "./lib/chatState";
 
 async function threadFor(ctx: any, reservationId: Id<"reservations">) {
   return await ctx.db
@@ -18,8 +19,10 @@ async function threadFor(ctx: any, reservationId: Id<"reservations">) {
 export const byReservation = query({
   args: { reservationId: v.id("reservations") },
   handler: async (ctx, { reservationId }) => {
+    const reservation = await ctx.db.get(reservationId);
+    const state = chatState(reservation?.status ?? "pending_payment");
     const thread = await threadFor(ctx, reservationId);
-    if (!thread) return { threadId: null, messages: [] as any[] };
+    if (!thread) return { threadId: null, state, messages: [] as any[] };
     const docs = await ctx.db
       .query("chatMessages")
       .withIndex("by_thread_created", (q) => q.eq("threadId", thread._id))
@@ -30,13 +33,15 @@ export const byReservation = query({
       const sender = await ctx.db.get(m.senderUserId);
       messages.push({
         _id: m._id,
-        body: m.body,
+        // Moderation: hidden bodies are withheld from participants (staff read elsewhere).
+        body: m.hidden ? "[removed by a moderator]" : m.body,
+        hidden: !!m.hidden,
         senderUserId: m.senderUserId,
         senderName: sender?.name ?? "User",
         createdAt: m.createdAt,
       });
     }
-    return { threadId: thread._id, messages };
+    return { threadId: thread._id, state, messages };
   },
 });
 
@@ -64,6 +69,11 @@ export const send = mutation({
         throw new ConvexError({ code: "BLOCKED", reason: "messaging is blocked between these users" });
       }
     }
+    // State-gate: chat opens at confirmation, closes when the reservation ends
+    // (a dispute re-opens it). See lib/chatState.
+    const state = chatState(reservation.status);
+    if (state === "locked") throw new ConvexError({ code: "CHAT_LOCKED", reason: "chat opens once the reservation is confirmed" });
+    if (state === "readonly") throw new ConvexError({ code: "CHAT_READONLY", reason: "this reservation is closed" });
 
     let thread = await threadFor(ctx, args.reservationId);
     if (!thread) {

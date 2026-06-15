@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.46.0] — 2026-06-15
+
+Backend — **Chat moderation & dispute hardening**: a reservation-chat **state-gate** (locked → open → readonly, `lib/chatState`) enforced in `chat.send`; a **dispute re-opens** a closed chat; a **reports** queue (`reports.report/listOpen/resolve`, staff-gated + audited) with a **hidden** flag on chat messages (withheld from participants, kept for staff). New `reports` table + `chatMessages.hidden`. +6 tests (141 total); typecheck clean.
+
 ## [0.45.0] — 2026-06-15
 
 Backend — **Trust, Safety & Compliance hardening** (standards backlog): user-to-user **block-guard** (`safety.ts` + `lib/safety`, enforced in `chat.send`), per-identifier **auth rate-throttle** (`lib/authThrottle`, on email/staff sign-in), and **GDPR** self-service **data export + account erasure** (`privacy.ts` — cascade-delete of personal rows, authored-chat scrub, anonymised tombstone that preserves the financial ledger). New `blocks` + `authAttempts` tables. +5 tests (135 total); typecheck clean.

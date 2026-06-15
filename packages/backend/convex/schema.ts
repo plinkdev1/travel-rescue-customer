@@ -903,6 +903,8 @@ export default defineSchema({
     body: v.string(),
     attachments: v.array(v.id("_storage")),
     readBy: v.array(v.id("users")),
+    // Moderation: a hidden message's body is withheld from participants (staff still see it).
+    hidden: v.optional(v.boolean()),
     createdAt: v.number(),
   })
     .index("by_thread", ["threadId"])
@@ -1224,6 +1226,27 @@ export default defineSchema({
     key: v.string(),
     at: v.number(),
   }).index("by_key", ["key"]),
+
+  /**
+   * User reports for moderation (chat message / review / user). Staff action them
+   * (reports.resolve → hide the target or dismiss). Append-only audit on resolve.
+   */
+  reports: defineTable({
+    tenantId: v.id("tenants"),
+    reporterUserId: v.id("users"),
+    subjectType: v.union(v.literal("chat_message"), v.literal("review"), v.literal("user")),
+    subjectId: v.string(),
+    reservationId: v.optional(v.id("reservations")),
+    reason: v.string(),
+    note: v.optional(v.string()),
+    status: v.union(v.literal("open"), v.literal("actioned"), v.literal("dismissed")),
+    handledByUserId: v.optional(v.id("users")),
+    handledAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_tenant_status", ["tenantId", "status"])
+    .index("by_subject", ["subjectType", "subjectId"])
+    .index("by_reporter", ["reporterUserId"]),
 
   /** Liveness probe + a target for the smoke test. */
   healthcheck: defineTable({
