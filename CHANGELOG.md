@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.44.0] — 2026-06-15
+
+Docs: **ROADMAP.md** realigned against the reference engineering standard — adds a **Standards & hardening backlog** (trust/safety/compliance suite, settlement automation, e2e tests, docs standard) on top of the go-live items, with markers calibrated from a code scan. Now the canonical register every repo README points to.
+
 ## [0.43.0] — 2026-06-15
 
 Docs: **ROADMAP.md** rewritten to reflect real status — original plan (Phases 0–11 / E1–E12) **and** the v2 Revision (R1–R12) are shipped; remaining work is **productionization** (real auth, real payment capture, native builds, hardening), not features. **EXPANSION-ROADMAP.md** gets a status banner (superseded; Phase H docs ✅).

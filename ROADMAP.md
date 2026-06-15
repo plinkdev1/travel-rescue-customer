@@ -1,91 +1,122 @@
 # ROADMAP / STATUS — Travel Rescue
 
-Status of the whole ecosystem (canonical repo owns the plan). Last updated **2026-06-15**.
+Canonical status register for the whole ecosystem (the customer repo owns the plan; every other
+repo's README "Status & roadmap" points here). Last updated **2026-06-15**.
 
-**Status:** ✅ done · 🔄 partial · ⏳ not started
+**Marker:** ✅ done/have · 🔄 partial · ⏳ to build
 **Repos:** 🟣 customer · 🔵 admin · 🟠 partner · 🟢 servicer · 🔴 driver · 🌐 all
 
-> **TL;DR — where we stand.** The original product plan (Phases 0–11 + epics E1–E12) is **built and
-> demoable**, and a full **v2 Revision (R1–R12)** was built on top of it — node/trust model, sealed
-> custody chain, modular rent/keep pricing, Kit Protection, feature flags, plus walkthrough videos,
-> licensing/ownership docs, and a public mocked demo. **130 backend tests pass.** Every surface runs
-> on a live local Convex deployment with seed data and a shareable web export.
+> **TL;DR — where we stand.** The product plan (Phases 0–11 + epics E1–E12) is **built and demoable**,
+> and a full **v2 Revision (R1–R12)** was built on top — node/trust model, sealed custody chain,
+> modular rent/keep pricing, Kit Protection, feature flags — plus walkthrough videos, licensing/
+> ownership docs, and a public mocked demo. **34 backend test files / ~130 assertions pass.** Every
+> surface runs on a live local Convex deployment with seed data.
 >
-> **What's genuinely left is "go-live" wiring, not new features** — see
-> [What remains](#what-remains--productionization). In feature terms the product is complete; to
-> launch commercially it needs real auth, real payment capture, native app builds, and hardening.
+> **In feature terms it's complete.** What's left is two things: (1) **go-live wiring** — real auth,
+> real payment capture, native app builds; and (2) **raising it to the engineering standard** of our
+> sibling ecosystem — a trust/safety/compliance suite (block-guard, CAPTCHA, auth-throttle, GDPR
+> cascade+export), settlement automation, e2e tests, and the docs standard. Full list below.
 
 ---
 
 ## ✅ Shipped — original platform (Phases 0–11, epics E1–E12)
 
-- **Backend & engines** 🌐 — full Convex schema (tenancy/theming, catalogue, reservations, payments,
-  integrations, countries, roles, tours, onboarding, subscriptions, discounts, referrals, geofence);
-  pure tested engines: reservation state machine, pricing, money, geo, **payments provider model
-  (single active provider, E5)**, **RBAC (E4)**, **fees/payouts (E11)**. Live anonymous deploy + seed.
-- **Customer app** 🟣 — onboarding (E2), guided tours (E3), theme from tenant (E1), live Leaflet map +
-  spots, spot detail, booking funnel + live quote, bookings, profile, notifications, in-app chat +
-  tracking screen, Maps/Waze setting (E7), rate flows (E12). 16-language catalogues (RTL).
-- **Admin & Merchant console** 🔵 — overview KPIs, reservations, providers, **fees & payouts**,
-  **payments provider selector (E5)**, **integrations/keys tab (E6)**, **white-label editor (E1)**,
-  brand portal, **markets/countries (E8)**, **roles (E4)**, users, reviews, monetization, audit.
-- **Partner app** 🟠 — queue, accept/fulfil via the reservation state machine, QR handover/return,
-  earnings, settings, **walk-in / host "lost-phone-too" flow (Phase F)**.
-- **Servicer app** 🟢 & **Driver app** 🔴 — inspection/quality-outcome queue + earnings; delivery/pickup
-  legs, navigate, per-leg earnings.
+- **Backend & engines** 🌐 — full Convex schema; pure tested engines: reservation state machine,
+  pricing, money, geo, **single-active payments provider model (E5)**, **RBAC (E4)**, **fees/payouts
+  (E11)**. Live anonymous deploy + seed (Lisbon EUR + London GBP).
+- **Customer app** 🟣 — onboarding, guided tours, theme-from-tenant, live map + spots, booking funnel
+  + live quote, bookings, profile, notifications, in-app chat + tracking, Maps/Waze (E7), ratings (E12),
+  16-language catalogues (RTL).
+- **Admin & merchant console** 🔵 — overview, reservations, providers, fees & payouts, payments
+  provider selector (E5), integrations/keys (E6), white-label editor (E1), brand portal, markets (E8),
+  roles (E4), users, reviews, monetization, audit.
+- **Partner / Servicer / Driver** 🟠🟢🔴 — queue + QR handover/return + earnings + walk-in host flow;
+  inspection/quality-outcome queue; delivery/pickup legs + navigate + per-leg earnings.
 - **Multi-party economy (E10/E11)** 🌐 — handler ≠ returner across regions, driver legs, servicer
   quality gate, `lib/fees.ts` split + `payouts` ledger, provider directory.
-- **Expansion (Phases E–I)** 🌐 — de-brand/white-label hardening, P2P renting-spot hosts, B2B setup
-  guides + 30/60/90-day playbook + marketing one-pager, and the satellite repos: **website**,
-  **operator-toolkit**, **internal-ops**, and the **ecosystem** bundle.
+- **Expansion (E–I)** 🌐 — de-brand/white-label hardening, P2P renting-spot hosts, B2B setup guides +
+  30/60/90-day playbook + marketing one-pager, and the website / operator-toolkit / internal-ops /
+  ecosystem repos.
 
 ## ✅ Shipped — v2 Revision (R1–R12)
 
-A node + trust model with a sealed custody chain and modular pricing, layered onto the above.
-
-- **R1–R3 · Node & trust + seal lifecycle** — `nodes` (supersede spots): trust tiers (`trusted` may
-  open · `sealed_only` never opens), roles, capacity; seal/custody state machine + `custodyEvents`
-  evidence chain; reservation lifecycle extended (`assigned_kit`/`staged`/`dispensed`/
-  `returned_sealed`/`qc`).
-- **R4 · Sealed-custody fulfilment** — assemble → seal → stage → dispense → openByCustomer →
-  return → receive → QC, each hop writing a custody event; trusted-only opening enforced.
-- **R5 · Protection + Brand Drop + UGC** — Kit Protection as a **self-funded discretionary guarantee
-  (never insurance)**; Brand Drop items; post-rescue UGC share + reward.
-- **R6 · Feature flags + deployment shapes A/B/C** — flip the supply topology + modes with no code change.
-- **R7 · Seed v2** — nodes, kit SKUs, component pricing, protection plan, pre-sealed stock, feature config.
-- **R8 · Customer v2** — **Build-your-kit** (tier · size · mode, per-component rent/keep + auto-buyout,
-  Kit Protection) + **custody & seal timeline** on tracking.
-- **R9 · Partner v2** — node-operator **station** (sealed dispense/receive, the never-open rule).
-- **R10 · Admin v2** — **Nodes & trust**, **Catalogue & pricing**, **Custody audit**, **Protection
-  claims**, **Deployment & features** consoles.
-- **R11 · Satellites v2 + media** — servicer = **QC inspector**, driver = **sealed-custody courier**;
-  **walkthrough videos** for all surfaces (`docs/videos/`).
-- **R12 · Packaging** — **licensing & ownership** docs across every repo (vendor-retained IP +
-  perpetual client license); the **public mocked demo** (`travel-rescue-public-demo`).
+Node + trust model, sealed custody chain, modular pricing, layered on the above. **R1–R3** nodes
+(trust tiers: `trusted` may open · `sealed_only` never opens) + seal/custody state machine +
+`custodyEvents`; **R4** sealed fulfilment (assemble→seal→stage→dispense→open→return→receive→QC);
+**R5** Kit Protection (self-funded discretionary guarantee, never insurance) + Brand Drop + UGC;
+**R6** feature flags + deployment shapes A/B/C; **R7** seed v2; **R8** customer Build-your-kit +
+custody timeline; **R9** partner node-operator station; **R10** admin v2 consoles (nodes, catalogue,
+custody audit, protection claims, deployment); **R11** servicer QC + driver sealed-courier +
+walkthrough videos; **R12** licensing/ownership docs + the public mocked demo.
 
 ---
 
-## What remains — productionization
+## 🔭 Standards & hardening backlog
 
-These are **go-live** items, not feature gaps. The product demos end-to-end today; this is the work to
-run it commercially with real money and on real devices.
+Mapped against our reference engineering standard (the sibling-ecosystem technical reference). This is
+the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code scan.
 
-- ⏳ **Real authentication** 🌐 — wire **Convex Auth** (Google / Apple / Facebook / email) to replace
-  the current **demo-mode login** (`auth.signInDemo` / `signInWithEmail`). The actor/session plumbing
-  and RBAC already exist; this swaps the identity provider in.
-- ⏳ **Real payment capture** 🌐 — connect **Lemon Squeezy** (MoR) / Stripe / PayPal live checkout +
-  **deposit hold / capture / release** to replace the demo "reserve". The single-active-provider model,
-  adapters, fees, and payout ledger are already built; this is real-key integration + webhooks.
-- ⏳ **Native mobile builds** 🟣🟠🟢🔴 — EAS/native packaging with `react-native-maps` and app-store
-  delivery. Today the apps ship as **web exports** (the shareable demo surface).
-- 🔄 **Settlement automation** 🌐 — auto-generate payouts on reservation completion + settlement
-  statuses (the ledger + internal-ops settlements view exist; automation/cron is the gap).
-- 🔄 **Provider earnings preview** 🟠🟢🔴 — per-capability rate preview in each app read from tenant
-  `feeConfig` (earnings already surface from the ledger).
-- ⏳ **Production hardening** 🌐 — perf/a11y pass, Sentry, deeper live i18n switching, and the deferred
-  internal-only rename (`@rebound/*` scope · `rebound-*` storage keys · tenant slug).
+### A. Go-live wiring (highest impact)
+- ⏳ **Real authentication** 🌐 — Convex Auth (Password / OAuth / Email-OTP / Anonymous) **+ guest→account
+  data migration**, replacing the current demo login (`auth.signInDemo`/`signInWithEmail`). Sessions +
+  RBAC already exist.
+- ⏳ **Real payment capture** 🌐 — live Lemon Squeezy (MoR) / Stripe / PayPal checkout + **deposit
+  hold/capture/release**, replacing the demo reserve. The single-provider model, adapters, fees and
+  payout ledger are built; needs real keys + **idempotent, signature-verified webhooks** (dedup-guard).
+- ⏳ **Native mobile builds** 🟣🟠🟢🔴 — EAS + `react-native-maps` + app-store delivery (today: web exports).
+
+### B. Trust, safety & compliance (raise to standard)
+- ✅ Append-only `auditLogs` + audit at privileged sites; ✅ secret handling (`lib/secret.ts`);
+  🔄 internal trust boundary — read **all** `integrations` secrets via an `internalQuery` only, add an
+  **internal-only first-admin bootstrap** (not client-callable).
+- ⏳ **Block-guard** 🌐 — no booking/chat between users where either blocked the other (none today).
+- 🔄 **Report → moderation** — reviews moderation exists; extend to a general report queue + a
+  **hidden/withheld flag** on messages & reviews (withheld from participants, visible to staff,
+  dropped from aggregates).
+- 🔄 **Dispute handling** — present in the state machine; add **dispute re-open** of a closed
+  reservation chat so both sides resolve on the record.
+- ⏳ **Edge guards** 🌐 — **CAPTCHA (Turnstile)** on the auth surface + **per-IP auth rate-throttle**
+  (neither today).
+- ⏳ **GDPR** 🌐 — account-deletion **cascade** across all owned rows + one-click **data export**
+  (neither today).
+
+### C. Money integrity & concurrency
+- ✅ Snapshot-at-event pricing frozen on the reservation; ✅ single fee helper (`lib/fees.ts`) +
+  `payouts` ledger.
+- 🔄 **Write-time stock/capacity guard** — re-check node stock/capacity at allocation to prevent
+  over-dispensing the same kit (concurrency-safe).
+- 🔄 **Chat state gate** — reservation-chat state machine (locked → open → readonly) + block-guard on sends.
+- ⏳ **Settlement automation** 🌐 — auto-generate payouts on completion + settlement statuses (ledger +
+  internal-ops view exist; cron/automation is the gap).
+- 🔄 **Provider earnings preview** 🟠🟢🔴 — per-capability rate preview read from tenant `feeConfig`.
+
+### D. Platform quality & ops
+- ✅ Operator-tunable settings (feature flags + config + `feeConfig`, no deploy); ✅ demo-mode fallback
+  for external deps (the public mocked demo proves it); ✅ i18n (16 locales + RTL) + white-label + Theme Studio.
+- 🔄 **internal-ops** — wire live `metrics.read` end-to-end + a **staff auth gate**; optional **AI
+  Insights chat** (answers over a metrics bundle assembled under the caller's RBAC).
+- ⏳ **Testing** — add **Playwright e2e** + a cross-surface **smoke-test** script (today: 34 backend
+  vitest/convex-test files + typecheck).
+- ⏳ **Docs standard** — a master **`TECHNICAL-REFERENCE.md`**, per-satellite **`BACKEND-CONTRACT.md`**,
+  and **COMPLIANCE / BACKUP / TESTING** companions.
+
+---
+
+## Per-repo status
+
+| Repo | Ver | State | Roadmap |
+|---|---|---|---|
+| 🟣 customer | 0.44.0 | feature-complete PoC (owns backend) | **this file (canonical)** |
+| 🔵 admin | 0.14.0 | feature-complete PoC | README → this file |
+| 🟠 partner | 0.9.0 | feature-complete PoC | README → this file |
+| 🟢 servicer | 0.8.0 | feature-complete PoC | README → this file |
+| 🔴 driver | 0.8.0 | feature-complete PoC | README → this file |
+| 🌐 website | 0.5.0 | complete (static) | README → this file |
+| 🌐 operator-toolkit | 0.4.0 | complete (client-only) | README → this file |
+| 🌐 internal-ops | 0.5.0 | complete; live metrics 🔄 | README → this file |
+| 🌐 ecosystem | 0.8.0 | aggregate bundle | README → this file |
 
 ## Release & presentation (E9) — ✅ ongoing
 
-Semver per repo; `CHANGELOG.md` current; every push bumps the version + produces a delivered ZIP
-(`scripts/make-release.sh`); showcase-grade READMEs + screenshots + walkthrough videos across all repos.
+Semver per repo; `CHANGELOG.md` current; every push bumps the version + produces a delivered ZIP;
+showcase READMEs + screenshots + walkthrough videos across all repos.
