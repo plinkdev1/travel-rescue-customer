@@ -17,7 +17,7 @@ import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { assertKitTransition, assertHopAllowedAtTier, isBadIntegrity, type Hop, type KitState, type SealIntegrity } from "./lib/custody";
-import { canDispense, canReceiveReturn } from "./lib/nodes";
+import { canDispense, canReceiveReturn, canOpenContents, type NodeRole } from "./lib/nodes";
 
 async function logCustody(
   ctx: { db: any },
@@ -333,5 +333,138 @@ export const custodyTimeline = query({
       at: e.createdAt,
       hasPhotos: e.photoIds.length > 0,
     }));
+  },
+});
+
+/* ── Partner / node-operator read API (R9) ───────────────────────────────────
+ * The partner app is node-role-aware: a `sealed_only` node may dispense + receive
+ * sealed units but NEVER open them; a `trusted` hub may also assemble + QC. These
+ * queries resolve the agent's home node and surface only the work it's allowed to
+ * do — the same trust rules the mutations enforce (lib/nodes), shown in the UI.
+ */
+
+async function nodeOfAgent(ctx: { db: any }, agentId: Id<"users">): Promise<Doc<"nodes"> | null> {
+  const u = await ctx.db.get(agentId);
+  const nodeId = u?.providerProfile?.homeNodeId as Id<"nodes"> | undefined;
+  if (!nodeId) return null;
+  return (await ctx.db.get(nodeId)) ?? null;
+}
+
+function nodeCaps(node: Doc<"nodes">) {
+  const roles = node.roles as NodeRole[];
+  const trusted = node.trustTier === "trusted";
+  return {
+    open: canOpenContents(node.trustTier), // the cardinal rule — sealed_only can never open
+    dispense: canDispense(roles),
+    receive: canReceiveReturn(roles),
+    assemble: trusted && roles.includes("assembly_hub"),
+    qc: trusted && roles.includes("qc_hub"),
+    concierge: roles.includes("concierge"),
+  };
+}
+
+/** The agent's home node + what it's allowed to do — drives the partner v2 station UI. */
+export const nodeContext = query({
+  args: { agentId: v.id("users") },
+  handler: async (ctx, { agentId }) => {
+    const node = await nodeOfAgent(ctx, agentId);
+    if (!node) return { node: null, can: null };
+    return {
+      node: { _id: node._id, name: node.name, type: node.type, trustTier: node.trustTier, roles: node.roles },
+      can: nodeCaps(node),
+    };
+  },
+});
+
+async function resItemView(ctx: { db: any }, r: Doc<"reservations">, kit: Doc<"physicalKits"> | null) {
+  const tier = await ctx.db.get(r.tierId);
+  const customer = await ctx.db.get(r.userId);
+  return {
+    reservationId: r._id,
+    status: r.status,
+    tierName: tier?.name ?? "Rescue kit",
+    customerName: customer?.name ?? "Traveller",
+    outboundSeal: kit?.outboundSeal?.number ?? null,
+    returnSeal: kit?.returnSeal?.number ?? null,
+    kitState: kit?.state ?? null,
+  };
+}
+
+/** Categorised fulfilment work at the agent's node — role-gated (sealed vs trusted). */
+export const nodeWork = query({
+  args: { agentId: v.id("users") },
+  handler: async (ctx, { agentId }) => {
+    const node = await nodeOfAgent(ctx, agentId);
+    if (!node) return { node: null, can: null, toAssemble: [], toDispense: [], toReceive: [], toQc: [], inQc: [] };
+    const caps = nodeCaps(node);
+
+    // Kits currently located at this node (index-friendly via by_node).
+    const kitsHere = await ctx.db
+      .query("physicalKits")
+      .withIndex("by_node", (q: any) => q.eq("currentNodeId", node._id))
+      .collect();
+
+    // toDispense — sealed units staged here whose reservation awaits handover.
+    const toDispense: any[] = [];
+    if (caps.dispense) {
+      for (const kit of kitsHere) {
+        if (kit.state !== "sealed_staged" || !kit.assignedReservationId) continue;
+        const r = await ctx.db.get(kit.assignedReservationId);
+        if (r && r.status === "staged") toDispense.push(await resItemView(ctx, r, kit));
+      }
+    }
+
+    // toQc — sealed returns received here, awaiting open at QC (trusted qc_hub only).
+    // inQc — already opened, awaiting the pass/fail decision (qcComplete).
+    const toQc: any[] = [];
+    const inQc: any[] = [];
+    if (caps.qc) {
+      for (const kit of kitsHere) {
+        if (!kit.assignedReservationId) continue;
+        if (kit.state === "received_sealed") {
+          const r = await ctx.db.get(kit.assignedReservationId);
+          if (r) toQc.push(await resItemView(ctx, r, kit));
+        } else if (kit.state === "in_qc") {
+          const r = await ctx.db.get(kit.assignedReservationId);
+          if (r) inQc.push(await resItemView(ctx, r, kit));
+        }
+      }
+    }
+
+    // toReceive — sealed returns in flight to the network (customer picked the drop).
+    const toReceive: any[] = [];
+    if (caps.receive) {
+      const returning = await ctx.db
+        .query("reservations")
+        .withIndex("by_tenant_status", (q: any) => q.eq("tenantId", node.tenantId).eq("status", "returned_sealed"))
+        .collect();
+      for (const r of returning) {
+        const kit = r.physicalKitId ? await ctx.db.get(r.physicalKitId) : null;
+        toReceive.push(await resItemView(ctx, r, kit));
+      }
+    }
+
+    // toAssemble — open assembly jobs at this hub (trusted assembly_hub only).
+    const toAssemble: any[] = [];
+    if (caps.assemble) {
+      const jobs = (
+        await ctx.db.query("assemblyJobs").withIndex("by_hub", (q: any) => q.eq("hubNodeId", node._id)).collect()
+      ).filter((j: Doc<"assemblyJobs">) => j.status === "queued" || j.status === "assembling" || j.status === "sealed");
+      for (const j of jobs) {
+        const sku = await ctx.db.get(j.skuId);
+        const tier = sku ? await ctx.db.get(sku.tierId) : null;
+        toAssemble.push({
+          jobId: j._id,
+          status: j.status,
+          type: j.type,
+          tierName: tier?.name ?? "Kit",
+          sizeCode: sku?.sizeCode ?? null,
+          sealNumber: j.sealNumber ?? null,
+          reservationId: j.reservationId ?? null,
+        });
+      }
+    }
+
+    return { node: { _id: node._id, name: node.name, trustTier: node.trustTier }, can: caps, toAssemble, toDispense, toReceive, toQc, inQc };
   },
 });

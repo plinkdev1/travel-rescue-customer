@@ -3,6 +3,21 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.38.0] — 2026-06-15
+
+Revision v2 — Phase R9: partner app v2 (node-operator station) — backend enablement.
+
+### Added
+- **`fulfilment.nodeContext`** — resolves an agent's home node + the actions it's allowed to perform
+  (open / dispense / receive / assemble / qc / concierge), applying the same `lib/nodes` trust rules the
+  mutations enforce (a `sealed_only` node can never open).
+- **`fulfilment.nodeWork`** — role-gated fulfilment work lists at the agent's node (`toAssemble` / `toDispense`
+  / `toReceive` / `toQc` / `inQc`), index-driven via `physicalKits.by_node` + `reservations.by_tenant_status`.
+- Seed: homes the demo **agent** at a sealed dispense point (caps `dispenser`/`receiver`) and the demo **spot
+  owner** at the trusted hub (caps `assembler`/`qc_inspector`), and adds a **staged** reservation so the
+  partner station has a real hand-over item. `partnerNode.test.ts` (2). **126 tests**, typecheck clean.
+- (Satellite `travel-rescue-partner` ships the matching node-operator station UI + seal scan in its own repo.)
+
 ## [0.37.0] — 2026-06-15
 
 Revision v2 — Phase R8: customer app v2 (Build-your-kit + custody timeline).

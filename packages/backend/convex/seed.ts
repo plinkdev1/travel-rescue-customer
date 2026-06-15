@@ -800,7 +800,7 @@ export const run = internalMutation({
         isPlatformOwned: s.type === "operated", legacySpotId: s._id,
       });
     }
-    await ctx.db.insert("nodes", {
+    const hubNodeId = await ctx.db.insert("nodes", {
       tenantId, serviceRegionId: lisbonId, name: "Lisbon Rescue Hub", type: "warehouse", trustTier: "trusted",
       roles: ["assembly_hub", "qc_hub", "concierge"], geo: lisbon, geohash: encodeGeohash(lisbon.lat, lisbon.lng),
       addressFormatted: "Operations Hub · Lisbon", hours: { open24h: true, days: [] }, status: "active",
@@ -829,14 +829,47 @@ export const run = internalMutation({
     const dispenseNode = v2Nodes.find((n) => n.trustTier === "sealed_only" && n.roles.includes("dispense_point"));
     const v2Tier1 = v2Tiers[0];
     const seedSku = v2Tier1 ? await ctx.db.query("kitSkus").withIndex("by_tier", (q) => q.eq("tierId", v2Tier1._id)).first() : null;
+    let firstSeedKitId: Id<"physicalKits"> | null = null;
     if (dispenseNode && v2Tier1) {
       for (let i = 0; i < 3; i++) {
-        await ctx.db.insert("physicalKits", {
+        const kid = await ctx.db.insert("physicalKits", {
           tenantId, tierId: v2Tier1._id, skuId: seedSku?._id ?? undefined, currentNodeId: dispenseNode._id,
           qrCode: `KIT-SEED-${i}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, state: "sealed_staged",
           outboundSeal: { number: `SEED-SEAL-${i}`, appliedAt: t }, manifestSnapshot: [{ name: `${v2Tier1.name} kit` }],
         });
+        if (i === 0) firstSeedKitId = kid;
       }
+    }
+
+    // A v2 reservation already staged at the dispense node — gives the partner app's
+    // node-operator station a real "to hand over" item to demo (instant fulfilment).
+    if (dispenseNode && firstSeedKitId && v2Tier1) {
+      const stagedResId = await ctx.db.insert("reservations", {
+        tenantId, userId: customerId, tierId: v2Tier1._id, serviceRegionId: lisbonId,
+        fulfillmentMode: "spot_pickup", startAt: t, endAt: t + 3 * DAY, variationSelections: [],
+        quantity: 1, rentalMinor: 2400, depositMinor: 6000, waiverMinor: 0, discountMinor: 0, creditAppliedMinor: 0,
+        totalMinor: 4500, currency: "EUR", status: "staged", physicalKitId: firstSeedKitId,
+        qrCode: "RBND-STAGED", paymentIntentId: "pi_demo_staged",
+        fulfilmentModeV2: "instant", skuId: seedSku?._id ?? undefined, dispenseNodeId: dispenseNode._id,
+        timeline: buildTimeline(["confirmed", "staged"], t - DAY), createdAt: t - DAY,
+      });
+      await ctx.db.patch(firstSeedKitId, { assignedReservationId: stagedResId });
+    }
+
+    // Home the demo node-staff so the partner app resolves their station + role caps:
+    // the agent at a sealed dispense/return point (never opens); the spot owner at the
+    // trusted hub (assemble / QC). Capabilities must match the node role + trust tier.
+    const agentDoc = await ctx.db.get(agentId);
+    if (dispenseNode && agentDoc?.providerProfile) {
+      await ctx.db.patch(agentId, {
+        providerProfile: { ...agentDoc.providerProfile, capabilities: [...agentDoc.providerProfile.capabilities, "dispenser", "receiver"], homeNodeId: dispenseNode._id },
+      });
+    }
+    const ownerDoc = await ctx.db.get(spotOwnerId);
+    if (ownerDoc?.providerProfile) {
+      await ctx.db.patch(spotOwnerId, {
+        providerProfile: { ...ownerDoc.providerProfile, capabilities: [...ownerDoc.providerProfile.capabilities, "assembler", "qc_inspector"], homeNodeId: hubNodeId },
+      });
     }
 
     return {
@@ -849,7 +882,7 @@ export const run = internalMutation({
         spotsLondon: londonSpots.length,
         users: 7,
         providers: 2,
-        reservations: 4,
+        reservations: 5,
         physicalKits: 24,
         serviceJobs: 1,
         countries: 4,

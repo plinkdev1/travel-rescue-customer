@@ -20,8 +20,8 @@ only after the whole ecosystem is done + signed off.
 | **R6** | Feature flags / deployment shapes A/B/C (per-tenant config) | ✅ done (121 tests) |
 | **R7** | Seed v2 — hubs, SKUs, component pricing, brand drop, protection plan, sealed stock, feature config | ✅ done (122 tests) — **backend logic-complete** |
 | **R8** | Customer app v2 — Build-your-kit (tier→size→mode, per-component rent/keep + buyout, protection), live modular quote, custody/seal timeline on tracking | ✅ done (124 tests) |
-| R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ next |
-| R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ |
+| **R9** | Partner app v2 — node-role-aware station (sealed dispense/receive + no-open; trusted assemble/seal/stage/QC), seal scan; backend `nodeContext`/`nodeWork` + seed home-nodes | ✅ done (126 tests) |
+| R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ next |
 | R11 | Satellites + ecosystem — servicer→QC, driver→courier; flow docs; screenshots; bundle refresh | ⏳ |
 | **R12** | **Open-core split (LAST)** — private `travel-rescue-backend` + sandbox/prod, demo public client, editions (Community/Lite/Premium), licences, secret-scan | ⏳ |
 
@@ -105,3 +105,16 @@ only after the whole ecosystem is done + signed off.
   nothing for legacy reservations with no custody events); v2 statuses added to the tracking labels; a
   **Build your kit** CTA on the home sheet.
 - Tests: `pricingV2.test.ts` (2). Backend **124 tests**, app typecheck + web export clean.
+
+## R9 — what shipped
+- Backend (this repo): **`fulfilment.ts`** gains the node-operator read API — **`nodeContext`** (resolves the
+  agent's home node + what it's allowed to do: open / dispense / receive / assemble / qc / concierge, using the
+  same `lib/nodes` trust rules the mutations enforce) and **`nodeWork`** (role-gated work lists at the node:
+  `toAssemble` / `toDispense` / `toReceive` / `toQc` / `inQc`). Seed now homes the demo agent at a sealed
+  dispense point (caps dispenser/receiver) and the spot owner at the trusted hub (assembler/qc_inspector), plus
+  a **staged** reservation so the station has real handover work. `partnerNode.test.ts` (2). **126 tests**.
+- Partner app (satellite `travel-rescue-partner`): new **`app/station.tsx`** — a node-role-aware console that
+  shows the node's trust tier + roles, enforces the **never-open** rule visually for `sealed_only` nodes, and
+  surfaces only permitted work (hand over / receive with seal scan; assemble→seal→stage; open-at-QC; QC
+  pass/fail). New **`components/SealScan.tsx`** (tamper-evident seal capture; the backend re-checks + blocks on
+  mismatch). "Station" added to the nav; v2 status labels. Pushed on `claude/funny-pascal-w7i21n`.
