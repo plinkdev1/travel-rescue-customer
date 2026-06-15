@@ -10,6 +10,15 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 > - Short-stay rental hosts → **"host partners" / "renting-spot hosts"** (never a third-party brand name).
 > - Item brands in the PoC stay fictional stand-ins (Núa Basics, Vesta, Lumen Care) — allowed.
 
+> ### ⚠️ Status update — 2026-06-15
+> This 2026-06-14 file tracks the **expansion** phases (E–I) only and is now **superseded** by the
+> full status in **[`../ROADMAP.md`](../ROADMAP.md)**, which adds the entire **v2 Revision (R1–R12)**
+> (node/trust model, sealed custody chain, modular rent/keep pricing, Kit Protection, feature flags)
+> plus walkthrough videos, licensing/ownership docs, and the public mocked demo. Net change since this
+> file was written: **Phase H (docs) is ✅ done**, Phase I repos advanced well past the versions noted
+> below, and Phase G is 🔄 partial. Genuine remaining work (real auth, real payment capture, native
+> builds, hardening) lives in `../ROADMAP.md` → **"What remains"**.
+
 ---
 
 ## Phase E — De-brand & white-label hardening
@@ -30,11 +39,11 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 - ⏳ G.2 Per-capability rate preview in each provider app (what they earn per role) read from tenant `feeConfig`.
 - ⏳ G.3 Driver app generalisation — vehicle/engine type + service-type config (delivery / pickup / ride / luggage) so the same app serves any ride/delivery vertical; capabilities + pay tiers from config.
 
-## Phase H — Documentation (B2B-grade, per repo)
-- ⏳ H.1 Showcase READMEs refreshed across all repos (overview, ecosystem, features, screenshots, architecture, getting-started, scripts, **roadmap status**).
-- ⏳ H.2 **B2B setup guide** + **30/60/90-day operator playbook** per the product.
-- ⏳ H.3 **Brandable marketing one-pager** (standalone HTML, rebrandable via a config block).
-- ⏳ H.4 **Vertical-adaptability note** in each README — explicit that the platform adapts on-demand (under contract) to other multi-sided marketplaces (ride-hailing, sharing, delivery, rentals) without leaking the full playbook.
+## Phase H — Documentation (B2B-grade, per repo) — ✅ done
+- ✅ H.1 Showcase READMEs across all repos (overview, ecosystem, features, screenshots + **walkthrough videos**, architecture, getting-started, scripts, roadmap status).
+- ✅ H.2 **B2B setup guide** (`docs/SETUP.md` per repo) + **30/60/90-day operator playbook** (`ecosystem/docs/LAUNCH-PLAYBOOK.md`).
+- ✅ H.3 **Brandable marketing one-pager** (`ecosystem/marketing/onepager.html`, config-block rebrandable).
+- ✅ H.4 **Vertical-adaptability note** in the ecosystem docs (engine-family / business-model) — platform adapts on-demand to other multi-sided marketplaces without leaking the full playbook.
 
 ## Phase I — New repos/apps (delivered as ZIPs for manual push)
 > **2026-06-14 update:** new-repo READMEs upgraded to the house standard (shields badges + embedded screenshot galleries). Final versions: website v0.2.1 · operator-toolkit v0.1.1 · ecosystem v0.3.1 (complete bundle) · internal-ops v0.1.1.
@@ -51,4 +60,4 @@ README links here; per-repo status is mirrored in that repo's README "Roadmap".
 
 ---
 
-_Last updated: 2026-06-14._
+_Last updated: 2026-06-15 — superseded by `../ROADMAP.md` (adds v2 Revision R1–R12). See the banner up top._

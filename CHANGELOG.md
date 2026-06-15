@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.43.0] — 2026-06-15
+
+Docs: **ROADMAP.md** rewritten to reflect real status — original plan (Phases 0–11 / E1–E12) **and** the v2 Revision (R1–R12) are shipped; remaining work is **productionization** (real auth, real payment capture, native builds, hardening), not features. **EXPANSION-ROADMAP.md** gets a status banner (superseded; Phase H docs ✅).
+
 ## [0.42.0] — 2026-06-15
 
 Licensing & ownership: proprietary **LICENSE** (vendor-retained IP + perpetual client license), **docs/OWNERSHIP.md** handover statement, and a README “Ownership & license” section. Placeholders ([Developer]/[Client]) to fill at handover.
