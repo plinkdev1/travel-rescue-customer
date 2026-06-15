@@ -6,6 +6,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { isBlockedBetween } from "./lib/safety";
 
 async function threadFor(ctx: any, reservationId: Id<"reservations">) {
   return await ctx.db
@@ -55,6 +56,13 @@ export const send = mutation({
     ].filter(Boolean);
     if (!participants.includes(args.actorUserId)) {
       throw new ConvexError({ code: "FORBIDDEN", reason: "not a chat participant" });
+    }
+    // Block-guard: no messaging if either party blocked the other.
+    const others = participants.filter((p) => p && p !== args.actorUserId) as Id<"users">[];
+    for (const other of others) {
+      if (await isBlockedBetween(ctx, args.actorUserId, other)) {
+        throw new ConvexError({ code: "BLOCKED", reason: "messaging is blocked between these users" });
+      }
     }
 
     let thread = await threadFor(ctx, args.reservationId);

@@ -282,6 +282,9 @@ export default defineSchema({
     defaultPaymentMethodId: v.optional(v.string()),
     stripeCustomerId: v.optional(v.string()),
     isDemo: v.optional(v.boolean()),
+    // Set when the account is erased via privacy.deleteMyAccount (GDPR). The row is
+    // kept as an anonymised tombstone so financial reservations/payments stay intact.
+    deletedAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_tenant", ["tenantId"])
@@ -1201,6 +1204,26 @@ export default defineSchema({
   })
     .index("by_token", ["token"])
     .index("by_user", ["userId"]),
+
+  /**
+   * User-to-user blocks (safety). A block in EITHER direction stops new chat/contact
+   * between the two users — enforced server-side in chat.send via lib/safety.
+   */
+  blocks: defineTable({
+    tenantId: v.id("tenants"),
+    blockerId: v.id("users"),
+    blockedId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_blocker", ["blockerId"])
+    .index("by_blocked", ["blockedId"])
+    .index("by_pair", ["blockerId", "blockedId"]),
+
+  /** Sign-in attempt log for per-identifier rate limiting (lib/authThrottle). */
+  authAttempts: defineTable({
+    key: v.string(),
+    at: v.number(),
+  }).index("by_key", ["key"]),
 
   /** Liveness probe + a target for the smoke test. */
   healthcheck: defineTable({

@@ -16,6 +16,7 @@ import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
 import { permissionsForRoles } from "./lib/rbac";
+import { assertNotThrottled } from "./lib/authThrottle";
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
@@ -111,6 +112,7 @@ export const signInWithEmail = mutation({
     const t = await resolveTenant(ctx, args);
     const email = args.email.trim().toLowerCase();
     if (!email.includes("@")) throw new ConvexError({ code: "INVALID_EMAIL" });
+    await assertNotThrottled(ctx, `email:${t._id}:${email}`);
     const user = await ctx.db
       .query("users")
       .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
@@ -127,6 +129,7 @@ export const signInStaff = mutation({
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
     const email = args.email.trim().toLowerCase();
+    await assertNotThrottled(ctx, `staff:${t._id}:${email}`);
     const user = await ctx.db
       .query("users")
       .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))

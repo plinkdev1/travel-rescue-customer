@@ -69,16 +69,16 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 - ✅ Append-only `auditLogs` + audit at privileged sites; ✅ secret handling (`lib/secret.ts`);
   🔄 internal trust boundary — read **all** `integrations` secrets via an `internalQuery` only, add an
   **internal-only first-admin bootstrap** (not client-callable).
-- ⏳ **Block-guard** 🌐 — no booking/chat between users where either blocked the other (none today).
+- ✅ **Block-guard** 🌐 — a block in either direction stops chat (`safety.ts` + `lib/safety`, enforced in `chat.send`).
 - 🔄 **Report → moderation** — reviews moderation exists; extend to a general report queue + a
   **hidden/withheld flag** on messages & reviews (withheld from participants, visible to staff,
   dropped from aggregates).
 - 🔄 **Dispute handling** — present in the state machine; add **dispute re-open** of a closed
   reservation chat so both sides resolve on the record.
-- ⏳ **Edge guards** 🌐 — **CAPTCHA (Turnstile)** on the auth surface + **per-IP auth rate-throttle**
-  (neither today).
-- ⏳ **GDPR** 🌐 — account-deletion **cascade** across all owned rows + one-click **data export**
-  (neither today).
+- 🔄 **Edge guards** 🌐 — ✅ per-identifier **auth rate-throttle** (`lib/authThrottle`, on email/staff sign-in);
+  ⏳ **CAPTCHA (Turnstile)** on the auth surface.
+- ✅ **GDPR** 🌐 — account-deletion **cascade** + anonymised tombstone (keeps the financial ledger) +
+  one-click **data export** (`privacy.ts`, token-authenticated).
 
 ### C. Money integrity & concurrency
 - ✅ Snapshot-at-event pricing frozen on the reservation; ✅ single fee helper (`lib/fees.ts`) +

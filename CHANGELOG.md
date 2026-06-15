@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.45.0] — 2026-06-15
+
+Backend — **Trust, Safety & Compliance hardening** (standards backlog): user-to-user **block-guard** (`safety.ts` + `lib/safety`, enforced in `chat.send`), per-identifier **auth rate-throttle** (`lib/authThrottle`, on email/staff sign-in), and **GDPR** self-service **data export + account erasure** (`privacy.ts` — cascade-delete of personal rows, authored-chat scrub, anonymised tombstone that preserves the financial ledger). New `blocks` + `authAttempts` tables. +5 tests (135 total); typecheck clean.
+
 ## [0.44.0] — 2026-06-15
 
 Docs: **ROADMAP.md** realigned against the reference engineering standard — adds a **Standards & hardening backlog** (trust/safety/compliance suite, settlement automation, e2e tests, docs standard) on top of the go-live items, with markers calibrated from a code scan. Now the canonical register every repo README points to.
