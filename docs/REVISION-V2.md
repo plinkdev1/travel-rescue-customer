@@ -19,8 +19,8 @@ only after the whole ecosystem is done + signed off.
 | **R5** | Protection (discretionary guarantee) + Brand Drop + UGC | ✅ done (115 tests) |
 | **R6** | Feature flags / deployment shapes A/B/C (per-tenant config) | ✅ done (121 tests) |
 | **R7** | Seed v2 — hubs, SKUs, component pricing, brand drop, protection plan, sealed stock, feature config | ✅ done (122 tests) — **backend logic-complete** |
-| R8 | Customer app v2 — kit→size→variant, mode selector, per-component rent/keep + buyout, break-seal/return-seal photos, protection, Brand Drop, UGC, custody timeline | ⏳ next |
-| R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ |
+| **R8** | Customer app v2 — Build-your-kit (tier→size→mode, per-component rent/keep + buyout, protection), live modular quote, custody/seal timeline on tracking | ✅ done (124 tests) |
+| R9 | Partner app v2 — node-role-aware (sealed dispense/receive + no-open; trusted assembly/QC/concierge), seal scan | ⏳ next |
 | R10 | Admin v2 — nodes/trust, SKUs/assembly, QC, custody audit, protection claims, pricing config, flags | ⏳ |
 | R11 | Satellites + ecosystem — servicer→QC, driver→courier; flow docs; screenshots; bundle refresh | ⏳ |
 | **R12** | **Open-core split (LAST)** — private `travel-rescue-backend` + sandbox/prod, demo public client, editions (Community/Lite/Premium), licences, secret-scan | ⏳ |
@@ -78,3 +78,30 @@ only after the whole ecosystem is done + signed off.
 - **`brandDropItems`** + **`brandDrop.ts`** (`listForTenant`/`add`); `kitSkus.brandDropItemIds`; `brands.ugcOptIn`.
 - **`ugcShares`** + **`ugc.ts`** — `requestShare` (idempotent post-rescue prompt) + `recordShare` (one-time wallet reward).
 - Tests: `lib/protection.test.ts` (3) + `protectionUgc.test.ts` (3).
+
+## R6 — what shipped
+- `tenants.featureConfig` + **`lib/featureFlags.ts`** — `resolveFeatureConfig` (defaults + tenant overrides +
+  invariants: protection-never-insurance, fulfilment modes ∩ the deployment shape's base set, never empty) and
+  `modeEnabled`. Deployment shapes A/B/C select the base mode set; flipping the shape reconfigures the app with
+  no code change.
+- **`config.ts`** — `effective` query (read by every client) + `setFeatureConfig` mutation (`theme:manage`).
+- Tests: `lib/featureFlags.test.ts` (5) + `config.test.ts` (1).
+
+## R7 — what shipped
+- `seed.ts` now stands up the full v2 model: **spots→nodes migration + a trusted Lisbon hub**, **kit SKUs**
+  (S/M/L per tier) + **component pricing** (bag/clothing/footwear per tier), **Brand Drop** items, a **Kit
+  Protection plan** (`isInsurance:false`), **pre-sealed stock kits** staged for instant mode, and a resolved
+  **feature config** (shape A, all modes). `reset` clears every v2 table.
+- Tests: `seedV2.test.ts` (1) + updated `nodes.test.ts`. **Backend revision R1–R7 logic-complete.**
+
+## R8 — what shipped
+- Backend read-API for the app: **`pricing.ts`** — `quoteModular` (live modular quote: kit fee +
+  per-component daily + buyout auto-convert + deposit + protection) and `skusForTier`; **`fulfilment.ts`** gains
+  the **`custodyTimeline`** query (the seal/integrity trail for a reservation).
+- Customer app: **`app/kit.tsx`** — Build-your-kit (tier → size → fulfilment mode, day stepper, per-component
+  **rent/keep** with live buyout badges, **Kit Protection** toggle, full price + refundable-deposit breakdown).
+  Fulfilment modes are gated by `config.effective` (tenant deployment shape).
+- **`components/CustodyTimeline.tsx`** — renders the sealed-custody trail on the tracking screen (renders
+  nothing for legacy reservations with no custody events); v2 statuses added to the tracking labels; a
+  **Build your kit** CTA on the home sheet.
+- Tests: `pricingV2.test.ts` (2). Backend **124 tests**, app typecheck + web export clean.

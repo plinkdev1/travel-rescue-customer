@@ -167,6 +167,17 @@ export default function Home() {
               ))}
             </ScrollView>
 
+            <Pressable onPress={() => router.push("/kit")} style={{ marginTop: 20 }}>
+              <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: t.colors.brand.cta }}>
+                <Ionicons name="construct-outline" size={26} color={t.colors.brand.onPrimary} />
+                <View style={{ flex: 1 }}>
+                  <Heading level={3} color={t.colors.brand.onPrimary}>Build your kit</Heading>
+                  <Body size="bodySm" color={t.colors.brand.onPrimary}>Pick a tier &amp; size, rent or keep each piece, choose how you get it.</Body>
+                </View>
+                <Ionicons name="chevron-forward" size={22} color={t.colors.brand.onPrimary} />
+              </Card>
+            </Pressable>
+
             <Heading level={2} style={{ marginTop: 28, marginBottom: 14 }}>
               {tr("homeHowItWorks")}
             </Heading>

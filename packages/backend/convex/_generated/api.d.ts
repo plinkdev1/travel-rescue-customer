@@ -41,6 +41,7 @@ import type * as notifications from "../notifications.js";
 import type * as partner from "../partner.js";
 import type * as payments from "../payments.js";
 import type * as payouts from "../payouts.js";
+import type * as pricing from "../pricing.js";
 import type * as protection from "../protection.js";
 import type * as regions from "../regions.js";
 import type * as reservations from "../reservations.js";
@@ -92,6 +93,7 @@ declare const fullApi: ApiFromModules<{
   partner: typeof partner;
   payments: typeof payments;
   payouts: typeof payouts;
+  pricing: typeof pricing;
   protection: typeof protection;
   regions: typeof regions;
   reservations: typeof reservations;

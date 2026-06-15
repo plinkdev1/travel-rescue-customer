@@ -9,11 +9,15 @@ import { useMe } from "../../lib/session";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Card, Heading, IconButton, Pill } from "../../components/ui";
 import MapView from "../../components/Map/MapView";
+import { CustodyTimeline } from "../../components/CustodyTimeline";
 
 const STATUS_LABEL: Record<string, string> = {
   pending_payment: "Pending payment", confirmed: "Confirmed", dispatched: "Dispatched",
   picked_up: "Picked up", active: "In progress", return_initiated: "Return started",
   returned: "Returned", completed: "Completed", cancelled: "Cancelled", disputed: "Disputed",
+  // v2 sealed-custody states
+  assigned_kit: "Assembling", staged: "Staged", dispensed: "Dispensed",
+  returned_sealed: "Sealed return", qc: "In QC",
 };
 
 const DEPOSIT_LABEL: Record<string, string> = {
@@ -124,6 +128,9 @@ export default function Track() {
         </Card>
 
         <JourneyCard journey={tracking.journey} deposit={tracking.deposit} fulfillmentMode={tracking.fulfillmentMode} />
+
+        {/* v2 sealed-custody trail — renders only when custody events exist */}
+        <CustodyTimeline reservationId={id as Id<"reservations">} />
 
         <Card style={{ gap: 12 }}>
           <Heading level={3}>Progress</Heading>

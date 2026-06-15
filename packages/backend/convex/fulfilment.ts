@@ -11,7 +11,7 @@
  * Reservation + kit transitions go through the single-source state machines.
  */
 import { ConvexError, v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
@@ -312,5 +312,26 @@ export const qcComplete = mutation({
       await advanceReservation(ctx, r, "disputed", actor._id, "QC failed — damage/loss");
     }
     return { ok: true, passed: args.passed };
+  },
+});
+
+/* ── Read API ────────────────────────────────────────────────────────────── */
+
+/** The custody/seal timeline for a reservation (customer "track" + admin audit). */
+export const custodyTimeline = query({
+  args: { reservationId: v.id("reservations") },
+  handler: async (ctx, { reservationId }) => {
+    const events = await ctx.db
+      .query("custodyEvents")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .collect();
+    events.sort((a, b) => a.createdAt - b.createdAt);
+    return events.map((e) => ({
+      hop: e.hop,
+      sealIntegrity: e.sealIntegrity,
+      sealNumberSeen: e.sealNumberSeen ?? null,
+      at: e.createdAt,
+      hasPhotos: e.photoIds.length > 0,
+    }));
   },
 });

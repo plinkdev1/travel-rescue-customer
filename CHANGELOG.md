@@ -3,6 +3,20 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.37.0] — 2026-06-15
+
+Revision v2 — Phase R8: customer app v2 (Build-your-kit + custody timeline).
+
+### Added
+- **`pricing.ts`** — `quoteModular` (live modular quote: kit fee + per-component daily + buyout auto-convert +
+  refundable deposit + Kit Protection) and `skusForTier`; **`fulfilment.custodyTimeline`** query (the
+  seal/integrity trail for a reservation).
+- Customer app **`app/kit.tsx`** — Build-your-kit: tier → size → fulfilment mode (gated by the tenant's
+  deployment shape via `config.effective`), day stepper, per-component **rent/keep** with live buyout badges,
+  **Kit Protection** toggle, and a full price + deposit breakdown. **`components/CustodyTimeline.tsx`** on the
+  tracking screen (no-ops for legacy reservations), v2 status labels, and a **Build your kit** home CTA.
+- Tests: `pricingV2.test.ts` (2). **124 tests**, backend + app typecheck clean, web export OK.
+
 ## [0.36.0] — 2026-06-14
 
 Revision v2 — Phase R7: seed v2 (backend logic-complete).
