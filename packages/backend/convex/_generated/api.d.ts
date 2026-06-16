@@ -29,6 +29,7 @@ import type * as lib_dispatch from "../lib/dispatch.js";
 import type * as lib_featureFlags from "../lib/featureFlags.js";
 import type * as lib_fees from "../lib/fees.js";
 import type * as lib_geo from "../lib/geo.js";
+import type * as lib_inventory from "../lib/inventory.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_nodes from "../lib/nodes.js";
 import type * as lib_notify from "../lib/notify.js";
@@ -89,6 +90,7 @@ declare const fullApi: ApiFromModules<{
   "lib/featureFlags": typeof lib_featureFlags;
   "lib/fees": typeof lib_fees;
   "lib/geo": typeof lib_geo;
+  "lib/inventory": typeof lib_inventory;
   "lib/money": typeof lib_money;
   "lib/nodes": typeof lib_nodes;
   "lib/notify": typeof lib_notify;

@@ -15,6 +15,9 @@ import { assertTransition } from "./lib/reservationStateMachine";
 import { providerContext } from "./payments";
 import { runPaymentOp } from "./lib/paymentAdapter";
 import { notify } from "./lib/notify";
+import { requireActor } from "./lib/adminAuth";
+import { PERMISSIONS } from "./lib/rbac";
+import { decrementSpotCapacity, restoreSpotCapacity } from "./lib/inventory";
 
 const DEFAULT_WAIVER_MINOR = 1000;
 
@@ -241,6 +244,12 @@ export const createReservation = mutation({
       returnerUserId = rs?.ownerUserId ?? undefined;
     }
 
+    // Stock allocation: guarded decrement of the spot's tier capacity (concurrency-safe;
+    // throws NO_CAPACITY before anything is created if the tier is tracked + sold out).
+    if (args.fulfillmentMode === "spot_pickup" && args.spotId) {
+      await decrementSpotCapacity(ctx, args.spotId, args.tierId, quantity);
+    }
+
     // pending_payment → confirmed once the (test) charge succeeds.
     assertTransition("pending_payment", "confirmed");
     const reservationId = await ctx.db.insert("reservations", {
@@ -300,6 +309,28 @@ export const createReservation = mutation({
 /** Live tracking for a reservation: status, the assigned agent/driver's last
  *  location, destination, and party names. Powers the customer Track screen and
  *  updates in real time via Convex subscriptions (E12 / §13.3 loop). */
+/**
+ * Cancel a reservation (the owner, or staff with reservations:write). Only legal from
+ * pre-dispense states (enforced by the state machine), and restores spot stock.
+ */
+export const cancel = mutation({
+  args: { actorUserId: v.id("users"), reservationId: v.id("reservations") },
+  handler: async (ctx, { actorUserId, reservationId }) => {
+    const r = await ctx.db.get(reservationId);
+    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    if (r.userId !== actorUserId) await requireActor(ctx, actorUserId, PERMISSIONS.RESERVATIONS_WRITE);
+    const next = assertTransition(r.status, "cancelled"); // throws if not cancellable
+    await ctx.db.patch(reservationId, {
+      status: next,
+      timeline: [...r.timeline, { status: next, at: Date.now(), byUserId: actorUserId, note: "Cancelled" }],
+    });
+    if (r.fulfillmentMode === "spot_pickup" && r.spotId) {
+      await restoreSpotCapacity(ctx, r.spotId, r.tierId, r.quantity);
+    }
+    return { ok: true };
+  },
+});
+
 export const tracking = query({
   args: { reservationId: v.id("reservations") },
   handler: async (ctx, { reservationId }) => {

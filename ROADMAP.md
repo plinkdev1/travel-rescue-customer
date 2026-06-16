@@ -82,9 +82,9 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 ### C. Money integrity & concurrency
 - ✅ Snapshot-at-event pricing frozen on the reservation; ✅ single fee helper (`lib/fees.ts`) +
   `payouts` ledger.
-- ⏳ **Stock/capacity allocation + guard** — capacity is **read-only** today (shown, never decremented
-  at booking/dispense). Needs an allocation flow (decrement on assign, restore on cancel) with a
-  write-time over-allocation guard — larger than a guard, so scoped as its own feature.
+- ✅ **Stock/capacity allocation + guard** — booking decrements the spot's tier capacity with a
+  write-time **over-allocation guard** (`lib/inventory`, concurrency-safe); `reservations.cancel`
+  restores it. Tiers with no capacity entry stay untracked/unlimited (back-compat).
 - ✅ **Chat state gate** — reservation-chat state machine (locked → open → readonly) enforced in
   `chat.send` (`lib/chatState`), alongside the block-guard.
 - ✅ **Settlement automation** 🌐 — completing a reservation auto-generates the multi-party payouts via

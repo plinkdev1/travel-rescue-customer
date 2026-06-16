@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.52.0] — 2026-06-16
+
+Backend — **Stock allocation**: booking now decrements the spot's tier capacity with a write-time **over-allocation guard** (`lib/inventory`, concurrency-safe), and a new **`reservations.cancel`** (owner or staff, pre-dispense only) restores it. Tiers without a capacity entry stay untracked/unlimited (back-compat). +2 tests (148 total); typecheck clean.
+
 ## [0.51.0] — 2026-06-16
 
 Docs — **`docs/TECHNICAL-REFERENCE.md`**: the master technical definition of the ecosystem (Convex runtime model, identity/RBAC/trust boundary, money + modular pricing + settlement, the sealed custody/trust subsystem, the safety/compliance guards, realtime/i18n/white-label, cross-repo synchronisms, a reusable pattern catalog + glossary) — the engineering standard for the platform.
