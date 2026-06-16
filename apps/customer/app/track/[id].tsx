@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
@@ -97,7 +97,22 @@ export default function Track() {
   const me = useMe();
   const chat = useQuery(api.chat.byReservation, { reservationId: id as Id<"reservations"> });
   const send = useMutation(api.chat.send);
+  const report = useMutation(api.reports.report);
+  const block = useMutation(api.safety.block);
   const [msg, setMsg] = useState("");
+  const [reported, setReported] = useState<Record<string, boolean>>({});
+  const [blocked, setBlocked] = useState<Record<string, boolean>>({});
+  const chatState: string = (chat as any)?.state ?? "open";
+  const doReport = async (m: any) => {
+    if (!me) return;
+    await report({ reporterUserId: me._id, subjectType: "chat_message", subjectId: m._id, reason: "reported by user", reservationId: id as Id<"reservations"> });
+    setReported((p) => ({ ...p, [m._id]: true }));
+  };
+  const doBlock = async (uid: string) => {
+    if (!me) return;
+    await block({ actorUserId: me._id, targetUserId: uid as Id<"users"> });
+    setBlocked((p) => ({ ...p, [uid]: true }));
+  };
 
   if (tracking === undefined) return <View style={{ flex: 1, backgroundColor: t.colors.surface.lavender }} />;
 
@@ -145,13 +160,29 @@ export default function Track() {
 
         <View style={{ gap: 10 }}>
           <Heading level={3}>Chat</Heading>
-          <Card style={{ gap: 8 }}>
+          <Card style={{ gap: 10 }}>
             {chat && chat.messages.length > 0 ? (
               chat.messages.map((m: any) => {
                 const mine = m.senderUserId === me?._id;
                 return (
-                  <View key={m._id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: mine ? t.colors.brand.cta : t.colors.surface.muted, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
-                    <Body size="bodySm" color={mine ? "#FFFFFF" : t.colors.text.ink}>{m.body}</Body>
+                  <View key={m._id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", gap: 4 }}>
+                    <View style={{ backgroundColor: mine ? t.colors.brand.cta : t.colors.surface.muted, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, opacity: m.hidden ? 0.6 : 1 }}>
+                      <Body size="bodySm" color={mine ? "#FFFFFF" : t.colors.text.ink} style={m.hidden ? { fontStyle: "italic" } : undefined}>{m.body}</Body>
+                    </View>
+                    {!mine && !m.hidden ? (
+                      <View style={{ flexDirection: "row", gap: 14, paddingLeft: 4 }}>
+                        {reported[m._id] ? (
+                          <Body size="caption" color={t.colors.text.secondary}>Reported ✓</Body>
+                        ) : (
+                          <Pressable onPress={() => doReport(m)}><Body size="caption" color={t.colors.text.secondary}>Report</Body></Pressable>
+                        )}
+                        {blocked[m.senderUserId] ? (
+                          <Body size="caption" color="#9A2C2C">Blocked</Body>
+                        ) : (
+                          <Pressable onPress={() => doBlock(m.senderUserId)}><Body size="caption" color="#9A2C2C">Block</Body></Pressable>
+                        )}
+                      </View>
+                    ) : null}
                   </View>
                 );
               })
@@ -159,10 +190,16 @@ export default function Track() {
               <Body size="bodySm">No messages yet.</Body>
             )}
           </Card>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-            <TextInput value={msg} onChangeText={setMsg} placeholder="Message your agent…" placeholderTextColor={t.colors.text.secondary} style={{ flex: 1, height: 48, borderRadius: 999, paddingHorizontal: 16, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink }} />
-            <IconButton icon="send" onPress={sendMsg} bg={t.colors.brand.cta} color="#FFFFFF" />
-          </View>
+          {chatState === "open" ? (
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <TextInput value={msg} onChangeText={setMsg} placeholder="Message your agent…" placeholderTextColor={t.colors.text.secondary} style={{ flex: 1, height: 48, borderRadius: 999, paddingHorizontal: 16, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink }} />
+              <IconButton icon="send" onPress={sendMsg} bg={t.colors.brand.cta} color="#FFFFFF" />
+            </View>
+          ) : (
+            <Body size="bodySm" color={t.colors.text.secondary} style={{ textAlign: "center", paddingVertical: 8 }}>
+              {chatState === "locked" ? "Chat opens once your booking is confirmed." : "This booking is closed — chat is read-only."}
+            </Body>
+          )}
         </View>
       </ScrollView>
     </View>

@@ -1,8 +1,8 @@
-import React from "react";
-import { ScrollView, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
@@ -13,6 +13,7 @@ import { formatMoney } from "../lib/format";
 
 const TRACKABLE = ["confirmed", "dispatched", "picked_up", "active", "return_initiated"];
 const RATEABLE = ["returned", "completed"];
+const CANCELLABLE = ["pending_payment", "confirmed", "assigned_kit", "staged"];
 
 const STATUS_LABEL: Record<string, string> = {
   pending_payment: "Pending payment",
@@ -47,6 +48,16 @@ export default function Bookings() {
   const router = useRouter();
   const demo = useMe();
   const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
+  const cancelRes = useMutation(api.reservations.cancel);
+  const [cancelId, setCancelId] = useState<string | null>(null);
+  const doCancel = async (rid: string) => {
+    if (!demo) return;
+    try {
+      await cancelRes({ actorUserId: demo._id as any, reservationId: rid as any });
+    } finally {
+      setCancelId(null);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
@@ -97,6 +108,21 @@ export default function Bookings() {
                     <Button label={tr("track")} icon="navigate" variant="secondary" onPress={() => router.push(`/track/${r._id}`)} style={{ height: 46 }} />
                   ) : RATEABLE.includes(r.status) ? (
                     <Button label={tr("rate")} icon="star" variant="secondary" onPress={() => router.push(`/rate/${r._id}`)} style={{ height: 46 }} />
+                  ) : null}
+                  {CANCELLABLE.includes(r.status) ? (
+                    cancelId === r._id ? (
+                      <View style={{ gap: 8 }}>
+                        <Body size="bodySm" weight="700" color="#9A2C2C">Cancel this booking? Your deposit hold is released.</Body>
+                        <View style={{ flexDirection: "row", gap: 8 }}>
+                          <Button label="Yes, cancel" variant="secondary" onPress={() => doCancel(r._id)} style={{ flex: 1, height: 44 }} />
+                          <Button label="Keep" onPress={() => setCancelId(null)} style={{ flex: 1, height: 44 }} />
+                        </View>
+                      </View>
+                    ) : (
+                      <Pressable onPress={() => setCancelId(r._id)} style={{ alignSelf: "flex-start", paddingVertical: 4 }}>
+                        <Body weight="700" color="#9A2C2C">Cancel booking</Body>
+                      </Pressable>
+                    )
                   ) : null}
                 </Card>
               );

@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.53.0] — 2026-06-16
+
+Customer app — **UI for the new backend capabilities**: **Cancel booking** (bookings, pre-dispense only — restores stock); **GDPR** *Export my data* + *Delete account* (profile, when signed in); and **chat moderation** on the track screen — per-message **Report** / **Block**, the **state-gated composer** (locked → open → readonly), and withheld rendering of hidden messages. Verified: app typecheck clean + rendered against the live backend.
+
 ## [0.52.0] — 2026-06-16
 
 Backend — **Stock allocation**: booking now decrements the spot's tier capacity with a write-time **over-allocation guard** (`lib/inventory`, concurrency-safe), and a new **`reservations.cancel`** (owner or staff, pre-dispense only) restores it. Tiers without a capacity entry stay untracked/unlimited (back-compat). +2 tests (148 total); typecheck clean.

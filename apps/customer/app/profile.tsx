@@ -1,8 +1,8 @@
-import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, ScrollView, View, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
-import { useMutation } from "convex/react";
+import { useMutation, useConvex } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
@@ -42,6 +42,48 @@ export default function Profile() {
   const sessionToken = useAppStore((s) => s.sessionToken);
   const signOut = useAppStore((s) => s.signOut);
   const serverSignOut = useMutation(api.auth.signOut);
+  const convex = useConvex();
+  const deleteAccount = useMutation(api.privacy.deleteMyAccount);
+  const [busy, setBusy] = useState(false);
+  const [exportSummary, setExportSummary] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const exportMyData = async () => {
+    if (!sessionToken) return;
+    setBusy(true);
+    try {
+      const data: any = await convex.query(api.privacy.exportMyData, { token: sessionToken });
+      setExportSummary(
+        `${data.reservations.length} bookings · ${data.payments.length} payments · ${data.reviews.length} reviews · ${data.addresses.length} addresses`,
+      );
+      if (Platform.OS === "web") {
+        const doc = (globalThis as any).document;
+        const blob = new (globalThis as any).Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = (globalThis as any).URL.createObjectURL(blob);
+        const a = doc.createElement("a");
+        a.href = url;
+        a.download = "travel-rescue-my-data.json";
+        a.click();
+        (globalThis as any).URL.revokeObjectURL(url);
+      }
+    } catch {
+      setExportSummary("Couldn't export right now.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doDeleteAccount = async () => {
+    if (!sessionToken) return;
+    setBusy(true);
+    try {
+      await deleteAccount({ token: sessionToken });
+      signOut();
+      router.replace("/");
+    } finally {
+      setBusy(false);
+    }
+  };
   const doSignOut = async () => {
     if (sessionToken) {
       try {
@@ -136,6 +178,33 @@ export default function Profile() {
           </View>
         </Card>
 
+        {signedIn ? (
+          <Card style={{ marginTop: 14, gap: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Ionicons name="shield-checkmark-outline" size={20} color={t.colors.text.ink} />
+              <Heading level={3}>Privacy & data</Heading>
+            </View>
+            <Body size="bodySm">Download everything we hold about you, or permanently delete your account (GDPR).</Body>
+            <Button label={busy ? "Working…" : "Export my data"} icon="download-outline" variant="secondary" onPress={exportMyData} />
+            {exportSummary ? <Body size="bodySm" color={t.colors.text.secondary}>Exported: {exportSummary}</Body> : null}
+            {!confirmDelete ? (
+              <Pressable onPress={() => setConfirmDelete(true)} style={{ paddingVertical: 6 }}>
+                <Body weight="700" color="#9A2C2C">Delete my account</Body>
+              </Pressable>
+            ) : (
+              <View style={{ gap: 8, backgroundColor: "#FBE0E0", borderRadius: 12, padding: 12 }}>
+                <Body size="bodySm" color="#9A2C2C" weight="700">
+                  This permanently removes your personal data. Past bookings are kept anonymised for records. This can&apos;t be undone.
+                </Body>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <Button label="Delete forever" variant="secondary" onPress={doDeleteAccount} style={{ flex: 1 }} />
+                  <Button label="Keep" onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
+                </View>
+              </View>
+            )}
+          </Card>
+        ) : null}
+
         <View style={{ marginTop: 12 }}>
           <Row icon="language-outline" label={tr("language")} value={demo?.locale ?? "en"} onPress={() => router.push("/settings")} />
           <Row icon="navigate-circle-outline" label="Guided tours" onPress={() => router.push("/tours")} />
@@ -151,7 +220,7 @@ export default function Profile() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center", marginTop: 16 }}>
-          Travel Rescue · App version 0.26.0
+          Travel Rescue · App version 0.53.0
         </Body>
       </ScrollView>
     </View>
