@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.56.0] — 2026-06-16
+
+Backend — **internal-ops live metrics**: `metrics.opsSnapshot` returns the ops-console Snapshot shape from live data (per-tenant GMV-30d, take rate, active/30d reservations, SLA proxy, rating, deposit disputes, supply counts, market + provider). Public aggregate read for the PoC — gate behind staff auth before exposing the deployment publicly. +1 test (156 total); typecheck clean.
+
 ## [0.55.0] — 2026-06-16
 
 Backend — **Scaling round 2**: cursor **pagination** extended to payouts / reviews / users (`admin.list*Paged`); a **tenant-scoped geohash** index (`spots.by_tenant_geohash`) so `searchByRadius` scopes tenant at the index (no in-memory filter); and **windowed metrics** (`admin.metricsWindowed`, built-in `by_creation_time`) for dashboards. SCALING.md updated. +2 tests (155 total); typecheck clean.

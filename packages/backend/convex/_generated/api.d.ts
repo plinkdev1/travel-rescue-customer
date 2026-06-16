@@ -43,6 +43,7 @@ import type * as lib_safety from "../lib/safety.js";
 import type * as lib_secret from "../lib/secret.js";
 import type * as lib_tenant from "../lib/tenant.js";
 import type * as markets from "../markets.js";
+import type * as metrics from "../metrics.js";
 import type * as nodes from "../nodes.js";
 import type * as notifications from "../notifications.js";
 import type * as partner from "../partner.js";
@@ -105,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "lib/secret": typeof lib_secret;
   "lib/tenant": typeof lib_tenant;
   markets: typeof markets;
+  metrics: typeof metrics;
   nodes: typeof nodes;
   notifications: typeof notifications;
   partner: typeof partner;
