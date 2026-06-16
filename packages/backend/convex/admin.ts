@@ -6,6 +6,7 @@
  * too. Secrets (integrations) are encrypted at rest and never returned.
  */
 import { ConvexError, v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
@@ -147,6 +148,31 @@ export const listReservations = query({
       });
     }
     return out;
+  },
+});
+
+/** Paginated reservations (scale-ready; uses the by_tenant[_status] index + cursor). */
+export const listReservationsPaged = query({
+  args: { actorUserId: v.id("users"), status: v.optional(v.string()), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.RESERVATIONS_READ);
+    const base = args.status
+      ? ctx.db.query("reservations").withIndex("by_tenant_status", (q) => q.eq("tenantId", actor.tenantId).eq("status", args.status as any)).order("desc")
+      : ctx.db.query("reservations").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).order("desc");
+    const result = await base.paginate(args.paginationOpts);
+    const page = [];
+    for (const r of result.page) {
+      const tier = await ctx.db.get(r.tierId);
+      const region = await ctx.db.get(r.serviceRegionId);
+      const user = await ctx.db.get(r.userId);
+      page.push({
+        _id: r._id, status: r.status, fulfillmentMode: r.fulfillmentMode,
+        startAt: r.startAt, endAt: r.endAt, totalMinor: r.totalMinor, currency: r.currency,
+        customerName: user?.name ?? "—", tierName: tier?.name ?? "—", regionName: region?.name ?? "—",
+        createdAt: r.createdAt,
+      });
+    }
+    return { ...result, page };
   },
 });
 
@@ -669,6 +695,25 @@ export const listAuditLogs = query({
       out.push({ _id: r._id, action: r.action, entityType: r.entityType, entityId: r.entityId, actorName: u?.name ?? "system", metadata: r.metadata ?? null, createdAt: r.createdAt });
     }
     return out;
+  },
+});
+
+/** Paginated audit log (scale-ready; by_tenant index + cursor). */
+export const listAuditLogsPaged = query({
+  args: { actorUserId: v.id("users"), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.AUDIT_READ);
+    const result = await ctx.db
+      .query("auditLogs")
+      .withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId))
+      .order("desc")
+      .paginate(args.paginationOpts);
+    const page = [];
+    for (const r of result.page) {
+      const u = r.actorUserId ? await ctx.db.get(r.actorUserId) : null;
+      page.push({ _id: r._id, action: r.action, entityType: r.entityType, entityId: r.entityId, actorName: u?.name ?? "system", metadata: r.metadata ?? null, createdAt: r.createdAt });
+    }
+    return { ...result, page };
   },
 });
 

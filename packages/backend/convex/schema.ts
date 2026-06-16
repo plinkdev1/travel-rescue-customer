@@ -753,6 +753,7 @@ export default defineSchema({
     .index("by_spot", ["spotId"])
     .index("by_agent", ["agentId"])
     .index("by_status", ["status"])
+    .index("by_tenant", ["tenantId"])
     .index("by_tenant_status", ["tenantId", "status"])
     .index("by_tenant_region", ["tenantId", "serviceRegionId"])
     .index("by_qr", ["qrCode"]),

@@ -101,9 +101,15 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 - 🔄 **Testing** — ✅ backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
   on top of the 40-file vitest/convex-test suite (146 tests) + typecheck; ⏳ **Playwright app-level e2e**
   (needs the app web-export servers running).
+- ✅ **Market scaffolding** 🌐 — `markets.scaffoldMarket` (country + region + starter node topology in
+  one call) + the **[`docs/ADD-A-MARKET.md`](docs/ADD-A-MARKET.md)** runbook.
+- 🔄 **Scale-ready reads** 🌐 — ✅ cursor **pagination** (`admin.listReservationsPaged` /
+  `listAuditLogsPaged`) + a **geohash bounding-box** radius search (`spots.searchByRadius`), see
+  **[`docs/SCALING.md`](docs/SCALING.md)**; ⏳ extend pagination to the remaining admin lists +
+  windowed metrics reads as volume grows.
 - 🔄 **Docs standard** — ✅ master **[`docs/TECHNICAL-REFERENCE.md`](docs/TECHNICAL-REFERENCE.md)**
-  (runtime model, money/custody/safety logic, cross-repo synchronisms, pattern catalog, glossary);
-  ⏳ per-satellite **`BACKEND-CONTRACT.md`** + **COMPLIANCE / BACKUP** companions.
+  + **`ADD-A-MARKET.md`** + **`SCALING.md`**; ⏳ per-satellite **`BACKEND-CONTRACT.md`** +
+  **COMPLIANCE / BACKUP** companions.
 
 ---
 

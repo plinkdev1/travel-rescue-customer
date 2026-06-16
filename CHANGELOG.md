@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.54.0] — 2026-06-16
+
+Backend + docs — **Scaling & market onboarding**: **`markets.scaffoldMarket`** (enable country + create region + starter trusted-hub / sealed-point topology in one call); cursor **pagination** (`admin.listReservationsPaged` / `listAuditLogsPaged`, new `reservations.by_tenant` index); a **geohash bounding-box** radius search (`spots.searchByRadius` + `lib/geo` neighbours/cover). New runbooks **docs/ADD-A-MARKET.md** + **docs/SCALING.md**. +5 tests (153 total); typecheck clean.
+
 ## [0.53.0] — 2026-06-16
 
 Customer app — **UI for the new backend capabilities**: **Cancel booking** (bookings, pre-dispense only — restores stock); **GDPR** *Export my data* + *Delete account* (profile, when signed in); and **chat moderation** on the track screen — per-message **Report** / **Block**, the **state-gated composer** (locked → open → readonly), and withheld rendering of hidden messages. Verified: app typecheck clean + rendered against the live backend.

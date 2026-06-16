@@ -7,7 +7,8 @@
 import { ConvexError, v } from "convex/values";
 import { query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { distanceMeters, walkMinutes } from "./lib/geo";
+import { distanceMeters, walkMinutes, geohashesForRadius, geohashPrefixRange } from "./lib/geo";
+import { resolveTenant } from "./lib/tenant";
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 
@@ -191,5 +192,45 @@ export const get = query({
         : null,
       reviews,
     };
+  },
+});
+
+/**
+ * Scale-ready geo search: a bounding-box scan over the `by_geohash` index (center
+ * cell + 8 neighbours) instead of collecting a whole region. Returns active spots
+ * within `radiusMeters`, nearest first. Use this instead of `nearby` when supply
+ * grows large or spans regions. See docs/SCALING.md.
+ */
+export const searchByRadius = query({
+  args: {
+    center: geoArg,
+    radiusMeters: v.number(),
+    slug: v.optional(v.string()),
+    tenantId: v.optional(v.id("tenants")),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const tenant = await resolveTenant(ctx, { slug: args.slug, tenantId: args.tenantId });
+    const prefixes = geohashesForRadius(args.center.lat, args.center.lng, args.radiusMeters);
+    const seen = new Set<string>();
+    const candidates: Doc<"spots">[] = [];
+    for (const p of prefixes) {
+      const { start, end } = geohashPrefixRange(p);
+      const rows = await ctx.db
+        .query("spots")
+        .withIndex("by_geohash", (q) => q.gte("geohash", start).lt("geohash", end))
+        .collect();
+      for (const s of rows) {
+        if (s.tenantId !== tenant._id || s.status !== "active" || seen.has(s._id)) continue;
+        seen.add(s._id);
+        candidates.push(s);
+      }
+    }
+    const levels = await tierLevelMap(ctx, tenant._id);
+    const decorated = candidates
+      .map((s) => decorate(s, args.center, levels))
+      .filter((s) => s.distanceMeters <= args.radiusMeters);
+    decorated.sort((a, b) => a.distanceMeters - b.distanceMeters);
+    return decorated.slice(0, args.limit ?? 50);
   },
 });

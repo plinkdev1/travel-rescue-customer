@@ -66,3 +66,50 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
 export function walkMinutes(meters: number): number {
   return Math.max(1, Math.round(meters / 80));
 }
+
+// --- geohash neighbours + radius cover (for by_geohash range scans at scale) ---
+// Standard geohash adjacency (davetroy/geohash-js algorithm).
+const NEIGHBORS: Record<string, [string, string]> = {
+  n: ["p0r21436x8zb9dcf5h7kjnmqesgutwvy", "bc01fg45238967deuvhjyznpkmstqrwx"],
+  s: ["14365h7k9dcfesgujnmqp0r2twvyx8zb", "238967debc01fg45kmstqrwxuvhjyznp"],
+  e: ["bc01fg45238967deuvhjyznpkmstqrwx", "p0r21436x8zb9dcf5h7kjnmqesgutwvy"],
+  w: ["238967debc01fg45kmstqrwxuvhjyznp", "14365h7k9dcfesgujnmqp0r2twvyx8zb"],
+};
+const BORDERS: Record<string, [string, string]> = {
+  n: ["prxz", "bcfguvyz"], s: ["028b", "0145hjnp"], e: ["bcfguvyz", "prxz"], w: ["0145hjnp", "028b"],
+};
+
+function adjacent(hash: string, dir: "n" | "s" | "e" | "w"): string {
+  hash = hash.toLowerCase();
+  const last = hash.charAt(hash.length - 1);
+  let parent = hash.slice(0, -1);
+  const type = hash.length % 2; // 1 = odd length
+  if (BORDERS[dir][type].indexOf(last) !== -1 && parent !== "") parent = adjacent(parent, dir);
+  return parent + BASE32.charAt(NEIGHBORS[dir][type].indexOf(last));
+}
+
+/** The 8 neighbouring geohash cells of `hash` (same precision). */
+export function geohashNeighbors(hash: string): string[] {
+  const n = adjacent(hash, "n"), s = adjacent(hash, "s"), e = adjacent(hash, "e"), w = adjacent(hash, "w");
+  return [n, s, e, w, adjacent(n, "e"), adjacent(n, "w"), adjacent(s, "e"), adjacent(s, "w")];
+}
+
+function precisionForRadius(radiusMeters: number): number {
+  if (radiusMeters <= 76) return 7;
+  if (radiusMeters <= 610) return 6;
+  if (radiusMeters <= 2400) return 5;
+  if (radiusMeters <= 20000) return 4;
+  return 3;
+}
+
+/** Center cell + its 8 neighbours covering a radius — the prefixes to range-scan
+ *  on the `by_geohash` index for a bounding-box "spots near me" at scale. */
+export function geohashesForRadius(lat: number, lng: number, radiusMeters: number): string[] {
+  const center = encodeGeohash(lat, lng, precisionForRadius(radiusMeters));
+  return [center, ...geohashNeighbors(center)];
+}
+
+/** [start, end) range selecting all geohashes beginning with `prefix` ("~" > all base32). */
+export function geohashPrefixRange(prefix: string): { start: string; end: string } {
+  return { start: prefix, end: prefix + "~" };
+}
