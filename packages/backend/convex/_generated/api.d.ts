@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
+import type * as bootstrap from "../bootstrap.js";
 import type * as brandDrop from "../brandDrop.js";
 import type * as catalogue from "../catalogue.js";
 import type * as chat from "../chat.js";
@@ -19,6 +20,7 @@ import type * as driver from "../driver.js";
 import type * as fulfilment from "../fulfilment.js";
 import type * as healthcheck from "../healthcheck.js";
 import type * as host from "../host.js";
+import type * as integrations from "../integrations.js";
 import type * as lib_adminAuth from "../lib/adminAuth.js";
 import type * as lib_authThrottle from "../lib/authThrottle.js";
 import type * as lib_chatState from "../lib/chatState.js";
@@ -68,6 +70,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
+  bootstrap: typeof bootstrap;
   brandDrop: typeof brandDrop;
   catalogue: typeof catalogue;
   chat: typeof chat;
@@ -77,6 +80,7 @@ declare const fullApi: ApiFromModules<{
   fulfilment: typeof fulfilment;
   healthcheck: typeof healthcheck;
   host: typeof host;
+  integrations: typeof integrations;
   "lib/adminAuth": typeof lib_adminAuth;
   "lib/authThrottle": typeof lib_authThrottle;
   "lib/chatState": typeof lib_chatState;

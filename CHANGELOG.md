@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.48.0] — 2026-06-16
+
+Backend — **Trust-boundary hardening**: integration secrets are resolved server-side only via an **internalQuery** (`integrations.getSecret`) — client reads (`admin.listIntegrations`) stay masked; plus an **internal-only first-owner bootstrap** (`bootstrap.owner`, idempotent) so admin privilege can't be self-granted from a client. +2 tests (144 total); typecheck clean.
+
 ## [0.47.0] — 2026-06-15
 
 Backend — **Settlement automation**: completing a reservation now auto-generates the multi-party payouts through the fee engine (`fulfilment.advanceReservation` → `settleReservationParties` on the `completed` transition), idempotently — the Admin "settle" action stays a safe manual trigger. +1 test (142 total); typecheck clean. (Stock/capacity allocation re-scoped as its own feature — capacity is read-only today.)

@@ -67,8 +67,8 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 
 ### B. Trust, safety & compliance (raise to standard)
 - ✅ Append-only `auditLogs` + audit at privileged sites; ✅ secret handling (`lib/secret.ts`);
-  🔄 internal trust boundary — read **all** `integrations` secrets via an `internalQuery` only, add an
-  **internal-only first-admin bootstrap** (not client-callable).
+  ✅ internal trust boundary — secrets read via an `internalQuery` (`integrations.getSecret`; client
+  reads stay masked) + an **internal-only first-owner bootstrap** (`bootstrap.owner`, idempotent).
 - ✅ **Block-guard** 🌐 — a block in either direction stops chat (`safety.ts` + `lib/safety`, enforced in `chat.send`).
 - ✅ **Report → moderation** — `reports.report/listOpen/resolve` (staff-gated, audited) + a **hidden**
   flag on chat messages (withheld from participants, kept for staff); reviews already had one.
