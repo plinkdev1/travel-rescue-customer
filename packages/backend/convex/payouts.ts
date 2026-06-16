@@ -10,7 +10,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { computePayouts } from "./lib/fees";
+import { computePayouts, applyRule, DEFAULT_FEE_CONFIG, type FeeRule } from "./lib/fees";
 import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 
@@ -110,5 +110,43 @@ export const listForReservation = query({
       });
     }
     return out;
+  },
+});
+
+/**
+ * Per-capability earnings preview for a provider (partner / driver / servicer / host).
+ * Maps the provider's capabilities + type to the tenant's `feeConfig` rules and shows
+ * an example amount on a sample rental — read from the single fee config, so what a
+ * provider is told they earn always matches admin settings + settlement.
+ */
+export const ratePreview = query({
+  args: { providerUserId: v.id("users"), sampleRentalMinor: v.optional(v.number()) },
+  handler: async (ctx, { providerUserId, sampleRentalMinor }) => {
+    const user = await ctx.db.get(providerUserId);
+    if (!user) throw new ConvexError({ code: "USER_NOT_FOUND" });
+    const tenant = await ctx.db.get(user.tenantId);
+    const config = { ...DEFAULT_FEE_CONFIG, ...(tenant?.feeConfig ?? {}) };
+    const sample = sampleRentalMinor ?? 5000;
+    const caps = new Set(user.providerProfile?.capabilities ?? []);
+    const type = user.providerProfile?.type;
+
+    const rates: { role: string; basis: string; rule: FeeRule; exampleMinor: number }[] = [];
+    const add = (role: string, rule: FeeRule, basis: string) =>
+      rates.push({ role, basis, rule, exampleMinor: applyRule(rule, sample) });
+
+    if (caps.has("handover") || caps.has("dispenser")) add("handler", config.handlerFee, "per rental");
+    if (caps.has("intake") || caps.has("receiver")) add("returner", config.returnerFee, "per rental");
+    if (caps.has("delivery") || caps.has("courier")) add("delivery", config.deliveryFee, "per delivery leg");
+    if (caps.has("pickup")) add("pickup", config.pickupFee, "per pickup leg");
+    if (caps.has("storage")) add("storage", config.storageFeePerDay, "per day");
+    if (type === "servicer" || caps.has("qc_inspector")) add("servicer", config.servicerFee, "per job");
+
+    return {
+      currency: tenant?.defaultCurrency ?? "EUR",
+      sampleRentalMinor: sample,
+      providerType: type ?? null,
+      capabilities: [...caps],
+      rates,
+    };
   },
 });

@@ -90,7 +90,8 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 - ✅ **Settlement automation** 🌐 — completing a reservation auto-generates the multi-party payouts via
   the fee engine (`fulfilment.advanceReservation` → `settleReservationParties`, idempotent); the Admin
   "settle" action remains a safe manual trigger.
-- 🔄 **Provider earnings preview** 🟠🟢🔴 — per-capability rate preview read from tenant `feeConfig`.
+- ✅ **Provider earnings preview** 🟠🟢🔴 — `payouts.ratePreview` maps a provider's capabilities to the
+  tenant `feeConfig` rates (+ an example amount), from the single fee source.
 
 ### D. Platform quality & ops
 - ✅ Operator-tunable settings (feature flags + config + `feeConfig`, no deploy); ✅ demo-mode fallback

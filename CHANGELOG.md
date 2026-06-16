@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.49.0] — 2026-06-16
+
+Backend — **Provider earnings preview**: `payouts.ratePreview` maps a provider's capabilities + type (handler/returner/delivery/pickup/storage/servicer) to the tenant `feeConfig` rules with an example amount on a sample rental — single fee source, so previews match settlement. +1 test (145 total); typecheck clean.
+
 ## [0.48.0] — 2026-06-16
 
 Backend — **Trust-boundary hardening**: integration secrets are resolved server-side only via an **internalQuery** (`integrations.getSecret`) — client reads (`admin.listIntegrations`) stay masked; plus an **internal-only first-owner bootstrap** (`bootstrap.owner`, idempotent) so admin privilege can't be self-granted from a client. +2 tests (144 total); typecheck clean.
