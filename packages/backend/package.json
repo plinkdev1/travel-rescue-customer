@@ -10,7 +10,8 @@
     "seed": "convex run seed:run",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "smoke": "vitest run smoke.test.ts"
   },
   "dependencies": {
     "convex": "^1.41.0"

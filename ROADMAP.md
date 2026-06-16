@@ -98,8 +98,9 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   for external deps (the public mocked demo proves it); ✅ i18n (16 locales + RTL) + white-label + Theme Studio.
 - 🔄 **internal-ops** — wire live `metrics.read` end-to-end + a **staff auth gate**; optional **AI
   Insights chat** (answers over a metrics bundle assembled under the caller's RBAC).
-- ⏳ **Testing** — add **Playwright e2e** + a cross-surface **smoke-test** script (today: 34 backend
-  vitest/convex-test files + typecheck).
+- 🔄 **Testing** — ✅ backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
+  on top of the 40-file vitest/convex-test suite (146 tests) + typecheck; ⏳ **Playwright app-level e2e**
+  (needs the app web-export servers running).
 - ⏳ **Docs standard** — a master **`TECHNICAL-REFERENCE.md`**, per-satellite **`BACKEND-CONTRACT.md`**,
   and **COMPLIANCE / BACKUP / TESTING** companions.
 
