@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.51.0] — 2026-06-16
+
+Docs — **`docs/TECHNICAL-REFERENCE.md`**: the master technical definition of the ecosystem (Convex runtime model, identity/RBAC/trust boundary, money + modular pricing + settlement, the sealed custody/trust subsystem, the safety/compliance guards, realtime/i18n/white-label, cross-repo synchronisms, a reusable pattern catalog + glossary) — the engineering standard for the platform.
+
 ## [0.50.0] — 2026-06-16
 
 Backend — **Smoke test**: a 12-point end-to-end pass over the core loop (seed → theme → regions → spots → catalogue → config → auth → quote → booking → bookings list → notifications → payout ledger), runnable via `pnpm --filter @rebound/backend smoke` as a single "is the spine wired?" gate. +1 test (146 total); typecheck clean.

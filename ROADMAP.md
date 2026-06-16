@@ -101,8 +101,9 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 - 🔄 **Testing** — ✅ backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
   on top of the 40-file vitest/convex-test suite (146 tests) + typecheck; ⏳ **Playwright app-level e2e**
   (needs the app web-export servers running).
-- ⏳ **Docs standard** — a master **`TECHNICAL-REFERENCE.md`**, per-satellite **`BACKEND-CONTRACT.md`**,
-  and **COMPLIANCE / BACKUP / TESTING** companions.
+- 🔄 **Docs standard** — ✅ master **[`docs/TECHNICAL-REFERENCE.md`](docs/TECHNICAL-REFERENCE.md)**
+  (runtime model, money/custody/safety logic, cross-repo synchronisms, pattern catalog, glossary);
+  ⏳ per-satellite **`BACKEND-CONTRACT.md`** + **COMPLIANCE / BACKUP** companions.
 
 ---
 
