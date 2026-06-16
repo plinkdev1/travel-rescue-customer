@@ -40,8 +40,9 @@ tenants + back-compat.
 ## Windowed reads
 **`admin.metricsWindowed`** reads only recent rows via the built-in `by_creation_time` index
 (`gte(_creationTime, now − windowDays)`) for the dashboard's recent-activity card — no whole-table
-scan. Extend the same pattern to other dashboards/metrics, and wire internal-ops' "live" source to a
-backend metrics endpoint when it moves off the sample snapshot.
+scan. The same pattern feeds **`metrics.opsSnapshot`** (per-tenant ops metrics), which the
+**internal-ops** console now reads as its "live" source when `VITE_CONVEX_URL` is set (otherwise it
+falls back to its bundled sample snapshot).
 
 ## Status
 | Area | State |
@@ -50,4 +51,4 @@ backend metrics endpoint when it moves off the sample snapshot.
 | Geohash bbox radius search (`searchByRadius`) | ✅ implemented |
 | `by_tenant_geohash` index (tenant-scoped geo scan) | ✅ implemented |
 | Windowed metrics (`admin.metricsWindowed`) | ✅ implemented |
-| internal-ops "live" → backend metrics endpoint | ⏳ when it leaves the sample snapshot |
+| internal-ops "live" metrics (`metrics.opsSnapshot`) | ✅ wired — set `VITE_CONVEX_URL` |

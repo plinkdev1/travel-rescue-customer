@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.56.1] — 2026-06-16
+
+Docs — mark internal-ops **live metrics** wired: it now reads `metrics.opsSnapshot` when `VITE_CONVEX_URL` is set (sample snapshot otherwise). SCALING.md + ROADMAP updated.
+
 ## [0.56.0] — 2026-06-16
 
 Backend — **internal-ops live metrics**: `metrics.opsSnapshot` returns the ops-console Snapshot shape from live data (per-tenant GMV-30d, take rate, active/30d reservations, SLA proxy, rating, deposit disputes, supply counts, market + provider). Public aggregate read for the PoC — gate behind staff auth before exposing the deployment publicly. +1 test (156 total); typecheck clean.
