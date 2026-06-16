@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.56.2] — 2026-06-16
+
+Docs/security — **actionable gating guidance for `metrics.opsSnapshot`** placed in the setup sections: **SETUP.md §7** (deploy table now lists internal-ops + a ⚠️ staff-only/security note) and **§9** (go-live checklist item), plus a concrete recipe in `metrics.ts` (requireActor with ANALYTICS_READ, or a shared `token` secret). It's a public aggregate read in the PoC (no PII); must be gated + privately hosted before any public deploy.
+
 ## [0.56.1] — 2026-06-16
 
 Docs — mark internal-ops **live metrics** wired: it now reads `metrics.opsSnapshot` when `VITE_CONVEX_URL` is set (sample snapshot otherwise). SCALING.md + ROADMAP updated.

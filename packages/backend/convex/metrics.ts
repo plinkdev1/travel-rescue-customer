@@ -4,8 +4,12 @@
  * per tenant: GMV (30d), take rate, active/30d reservations, an SLA proxy, rating,
  * disputes, supply counts, market + provider.
  *
- * PoC: this is a **public** read of aggregate metrics (no PII). In production gate it
- * behind a staff token / IP allowlist before exposing the deployment publicly.
+ * PoC: this is a **public** read of aggregate metrics (no PII), so the no-login internal-ops
+ * console can use it. **Before exposing any deployment publicly, gate it** — either:
+ *   (a) add an `actorUserId`/`token` arg + `requireActor(ctx, actorUserId, PERMISSIONS.ANALYTICS_READ)`
+ *       (once internal-ops has staff sign-in), or
+ *   (b) require a shared `token` arg matched against a server secret.
+ * See docs/SETUP.md §7/§9 and the internal-ops README "Live data".
  */
 import { query } from "./_generated/server";
 

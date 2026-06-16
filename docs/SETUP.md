@@ -67,6 +67,13 @@ Each app reads one env var (no keys in code):
 |---|---|---|
 | Customer / Partner / Servicer / Driver (Expo) | `EXPO_PUBLIC_CONVEX_URL` | web export → any CDN; mobile → EAS build |
 | Admin & Merchant (Next.js) | `NEXT_PUBLIC_CONVEX_URL` | Vercel / Node host |
+| Internal-ops (Vite, **staff-only**) | `VITE_CONVEX_URL` | **private host only** — see the security note |
+
+> **⚠️ Internal-ops is staff-only.** It reads live platform metrics from `metrics.opsSnapshot`, which
+> in the PoC is a **public aggregate read** (no auth, so the no-login console can use it). It returns
+> business aggregates only (per-tenant GMV, take rate, volumes) — **no PII** — but it is competitively
+> sensitive. **Before exposing any real deployment publicly you must gate that query** (see §9) and host
+> internal-ops behind your own access control. Locally / on the demo deployment it's fine as-is.
 
 ```bash
 # customer web export example
@@ -87,6 +94,10 @@ not in `.env`/code. The `.env` only points apps at the backend URL.
 - [ ] First spots/hosts imported; kit tiers + deposit set
 - [ ] A real end-to-end reservation completes (book → pay → pick up → return → deposit released → rate)
 - [ ] Support + reviews moderation staffed; incident on-call set (internal-ops)
+- [ ] **Gate `metrics.opsSnapshot`** before any public deployment — it's a public aggregate read in the
+      PoC. Either (a) add an `actorUserId`/`token` arg + `requireActor(ctx, actorUserId, PERMISSIONS.ANALYTICS_READ)`
+      once internal-ops has staff sign-in, or (b) require a shared `token` arg matched against a server
+      secret. Then host internal-ops privately.
 - [ ] Follow the **30/60/90 Launch Playbook** to scale
 
 ## Guardrails
