@@ -13,7 +13,7 @@ How reads stay cheap as data grows. Principles, what's implemented, and what to 
 ## Pagination (cursor) — implemented
 High-volume tenant-wide lists use Convex cursor pagination (`paginationOptsValidator` → `.paginate()`):
 - **`admin.listReservationsPaged`** — `by_tenant` (or `by_tenant_status` when filtered) + `order("desc")`.
-- **`admin.listAuditLogsPaged`** — `by_tenant`.
+- **`admin.listAuditLogsPaged`**, **`listPayoutsPaged`**, **`listReviewsPaged`**, **`listUsersPaged`** — `by_tenant` + cursor.
 
 Client usage:
 ```ts
@@ -34,20 +34,20 @@ tenants + back-compat.
   cells around the user, not a whole region — use it when supply is large or spans regions.
 - **`spots.nearby`** stays region-scoped (`by_region_status` + `.collect()`), which is fine while a
   region holds tens–hundreds of spots. Switch the customer map to `searchByRadius` when regions get dense.
-- For heavy multi-tenant geo, add a **`by_tenant_geohash`** index (`["tenantId","geohash"]`) so the
-  range scan is tenant-scoped at the index level (today it filters tenant in memory after the scan).
+- Multi-tenant geo is **tenant-scoped at the index level**: `searchByRadius` scans the
+  **`by_tenant_geohash`** index (`["tenantId","geohash"]`) — no in-memory tenant filter.
 
-## Windowed reads (recommended next)
-For unbounded, ever-growing tables (`reservations`, `custodyEvents`, `auditLogs`, `payouts`), prefer
-**time-windowed** reads via the built-in `by_creation_time` index (e.g. "last 24h / 30d") for
-dashboards and metrics, instead of `.collect()` + count. The pattern is in the reference standard
-(`docs/TECHNICAL-REFERENCE.md` §2); apply it to the metrics/insights endpoints as volume grows.
+## Windowed reads
+**`admin.metricsWindowed`** reads only recent rows via the built-in `by_creation_time` index
+(`gte(_creationTime, now − windowDays)`) for the dashboard's recent-activity card — no whole-table
+scan. Extend the same pattern to other dashboards/metrics, and wire internal-ops' "live" source to a
+backend metrics endpoint when it moves off the sample snapshot.
 
 ## Status
 | Area | State |
 |---|---|
-| Cursor pagination (reservations, audit) | ✅ implemented |
+| Cursor pagination (reservations, audit, payouts, reviews, users) | ✅ implemented |
 | Geohash bbox radius search (`searchByRadius`) | ✅ implemented |
-| Remaining admin lists → paginate | ⏳ extend as tables grow |
-| `by_tenant_geohash` index | ⏳ when multi-tenant geo is heavy |
-| Windowed reads for metrics | ⏳ apply to insights/metrics |
+| `by_tenant_geohash` index (tenant-scoped geo scan) | ✅ implemented |
+| Windowed metrics (`admin.metricsWindowed`) | ✅ implemented |
+| internal-ops "live" → backend metrics endpoint | ⏳ when it leaves the sample snapshot |

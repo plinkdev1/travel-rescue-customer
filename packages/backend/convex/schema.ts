@@ -365,6 +365,7 @@ export default defineSchema({
     .index("by_region", ["serviceRegionId"])
     .index("by_region_status", ["serviceRegionId", "status"])
     .index("by_geohash", ["geohash"])
+    .index("by_tenant_geohash", ["tenantId", "geohash"])
     .index("by_owner", ["ownerUserId"]),
 
   /**

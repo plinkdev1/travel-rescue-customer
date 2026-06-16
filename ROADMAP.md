@@ -103,10 +103,11 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   (needs the app web-export servers running).
 - ✅ **Market scaffolding** 🌐 — `markets.scaffoldMarket` (country + region + starter node topology in
   one call) + the **[`docs/ADD-A-MARKET.md`](docs/ADD-A-MARKET.md)** runbook.
-- 🔄 **Scale-ready reads** 🌐 — ✅ cursor **pagination** (`admin.listReservationsPaged` /
-  `listAuditLogsPaged`) + a **geohash bounding-box** radius search (`spots.searchByRadius`), see
-  **[`docs/SCALING.md`](docs/SCALING.md)**; ⏳ extend pagination to the remaining admin lists +
-  windowed metrics reads as volume grows.
+- ✅ **Scale-ready reads** 🌐 — cursor **pagination** (reservations, audit, payouts, reviews, users),
+  a **tenant-scoped geohash** bounding-box radius search (`spots.searchByRadius` + `by_tenant_geohash`),
+  and **windowed metrics** (`admin.metricsWindowed`, `by_creation_time`); see
+  **[`docs/SCALING.md`](docs/SCALING.md)**. (Only internal-ops' live-metrics wiring remains, when it
+  leaves the sample snapshot.)
 - 🔄 **Docs standard** — ✅ master **[`docs/TECHNICAL-REFERENCE.md`](docs/TECHNICAL-REFERENCE.md)**
   + **`ADD-A-MARKET.md`** + **`SCALING.md`**; ⏳ per-satellite **`BACKEND-CONTRACT.md`** +
   **COMPLIANCE / BACKUP** companions.

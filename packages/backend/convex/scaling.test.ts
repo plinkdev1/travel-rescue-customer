@@ -62,4 +62,33 @@ describe("admin pagination", () => {
     }
     expect(seen).toBe(all.length);
   });
+
+  test("payouts / reviews / users paged lists each walk all rows", async () => {
+    const t = await seeded();
+    const adminId = await t.run(async (ctx: any) => (await ctx.db.query("users").collect()).find((u: any) => u.roles.includes("admin"))._id);
+    const walk = async (fn: any, total: number) => {
+      let cursor: string | null = null, seen = 0, pages = 0;
+      while (pages < 80) {
+        const r: any = await t.query(fn, { actorUserId: adminId, paginationOpts: { numItems: 3, cursor } });
+        expect(r.page.length).toBeLessThanOrEqual(3);
+        seen += r.page.length; cursor = r.continueCursor; pages++;
+        if (r.isDone) break;
+      }
+      expect(seen).toBe(total);
+    };
+    await walk(api.admin.listPayoutsPaged, (await t.query(api.admin.listPayouts, { actorUserId: adminId })).payouts.length);
+    await walk(api.admin.listReviewsPaged, (await t.query(api.admin.listReviews, { actorUserId: adminId })).length);
+    await walk(api.admin.listUsersPaged, (await t.query(api.admin.listUsers, { actorUserId: adminId })).length);
+  });
+});
+
+describe("windowed metrics", () => {
+  test("metricsWindowed reads recent activity via by_creation_time", async () => {
+    const t = await seeded();
+    const adminId = await t.run(async (ctx: any) => (await ctx.db.query("users").collect()).find((u: any) => u.roles.includes("admin"))._id);
+    const m = await t.query(api.admin.metricsWindowed, { actorUserId: adminId, windowDays: 30 });
+    expect(m.windowDays).toBe(30);
+    expect(m.reservations).toBeGreaterThan(0); // seeded reservations are recent
+    expect(m.revenueMinor).toBeGreaterThan(0);
+  });
 });

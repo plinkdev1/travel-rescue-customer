@@ -218,10 +218,10 @@ export const searchByRadius = query({
       const { start, end } = geohashPrefixRange(p);
       const rows = await ctx.db
         .query("spots")
-        .withIndex("by_geohash", (q) => q.gte("geohash", start).lt("geohash", end))
+        .withIndex("by_tenant_geohash", (q) => q.eq("tenantId", tenant._id).gte("geohash", start).lt("geohash", end))
         .collect();
       for (const s of rows) {
-        if (s.tenantId !== tenant._id || s.status !== "active" || seen.has(s._id)) continue;
+        if (s.status !== "active" || seen.has(s._id)) continue;
         seen.add(s._id);
         candidates.push(s);
       }

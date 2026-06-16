@@ -118,6 +118,33 @@ export const overview = query({
 
 // ---- Reservations --------------------------------------------------------
 
+/**
+ * Windowed activity metrics — reads only recent rows via the built-in
+ * `by_creation_time` index (no whole-table scan), for dashboards at scale.
+ * See docs/SCALING.md.
+ */
+export const metricsWindowed = query({
+  args: { actorUserId: v.id("users"), windowDays: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.ANALYTICS_READ);
+    const days = args.windowDays ?? 30;
+    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+    const recentRes = (
+      await ctx.db.query("reservations").withIndex("by_creation_time", (q) => q.gte("_creationTime", cutoff)).collect()
+    ).filter((r) => r.tenantId === actor.tenantId);
+    let revenueMinor = 0;
+    const byStatus: Record<string, number> = {};
+    for (const r of recentRes) {
+      revenueMinor += r.totalMinor;
+      byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
+    }
+    const newUsers = (
+      await ctx.db.query("users").withIndex("by_creation_time", (q) => q.gte("_creationTime", cutoff)).collect()
+    ).filter((u) => u.tenantId === actor.tenantId).length;
+    return { windowDays: days, reservations: recentRes.length, newUsers, revenueMinor, byStatus };
+  },
+});
+
 export const listReservations = query({
   args: { ...selector, status: v.optional(v.string()) },
   handler: async (ctx, args) => {
@@ -648,6 +675,21 @@ export const listPayouts = query({
 
 // ---- Monetization (subscriptions / discounts / referrals — LS capabilities) --
 
+/** Paginated payouts ledger (rows; aggregate totals stay in `listPayouts`). */
+export const listPayoutsPaged = query({
+  args: { actorUserId: v.id("users"), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.PAYOUTS_MANAGE);
+    const result = await ctx.db.query("payouts").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).order("desc").paginate(args.paginationOpts);
+    const page = [];
+    for (const p of result.page) {
+      const payee = p.payeeUserId ? await ctx.db.get(p.payeeUserId) : null;
+      page.push({ _id: p._id, payeeRole: p.payeeRole, payeeName: payee?.name ?? "—", amountMinor: p.amountMinor, currency: p.currency, status: p.status, createdAt: p.createdAt });
+    }
+    return { ...result, page };
+  },
+});
+
 export const listMonetization = query({
   args: { actorUserId: v.id("users") },
   handler: async (ctx, args) => {
@@ -752,6 +794,25 @@ export const listReviews = query({
       });
     }
     return out;
+  },
+});
+
+/** Paginated reviews for moderation (by_tenant + cursor). */
+export const listReviewsPaged = query({
+  args: { actorUserId: v.id("users"), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.REVIEWS_MODERATE);
+    const result = await ctx.db.query("reviews").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).order("desc").paginate(args.paginationOpts);
+    const page = [];
+    for (const r of result.page) {
+      let subjectName = r.subjectType as string;
+      if (r.subjectType === "spot") subjectName = (await ctx.db.get(r.subjectId as unknown as Id<"spots">))?.name ?? "Spot";
+      else if (r.subjectType === "experience") subjectName = "Experience";
+      else subjectName = (await ctx.db.get(r.subjectId as unknown as Id<"users">))?.name ?? r.subjectType;
+      const author = await ctx.db.get(r.userId);
+      page.push({ _id: r._id, subjectType: r.subjectType, subjectName, stars: r.stars, text: r.text ?? null, authorName: author?.name ?? "Traveller", hidden: !!r.hidden, createdAt: r.createdAt });
+    }
+    return { ...result, page };
   },
 });
 
@@ -870,6 +931,20 @@ export const listUsers = query({
         createdAt: u.createdAt,
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
+  },
+});
+
+/** Paginated users (by_tenant + cursor). */
+export const listUsersPaged = query({
+  args: { actorUserId: v.id("users"), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.USERS_MANAGE);
+    const result = await ctx.db.query("users").withIndex("by_tenant", (q) => q.eq("tenantId", actor.tenantId)).order("desc").paginate(args.paginationOpts);
+    const page = result.page.map((u) => ({
+      _id: u._id, name: u.name ?? "—", email: u.email ?? null, roles: u.roles,
+      isDemo: u.isDemo ?? false, hasProviderProfile: !!u.providerProfile, createdAt: u.createdAt,
+    }));
+    return { ...result, page };
   },
 });
 
