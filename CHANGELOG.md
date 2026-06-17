@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.59.0] — 2026-06-17
+
+Backend + customer app — **File uploads** (Convex built-in storage, no external bucket): `storage.generateUploadUrl` + `storage.url` + `users.setAvatar`; `avatarStorageId` surfaced in the user projections; the customer **Profile** gets web avatar upload + display. The same flow (generate URL → POST → attach) serves spot/review/custody photos. +1 test (159 total); app + backend typecheck clean.
+
 ## [0.58.0] — 2026-06-17
 
 Docs — **docs standard finished**: `docs/BACKEND-CONTRACT.md` (the function surface clients implement against), `docs/COMPLIANCE.md` (GDPR/safety/payments posture mapped to code), `docs/BACKUP.md` (Convex export/restore/seed + DR runbook), and DRAFT `legal/TERMS.md` + `legal/PRIVACY.md` (clearly marked lawyer-sign-off-required). Docs-only.

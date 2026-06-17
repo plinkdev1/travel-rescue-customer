@@ -4,10 +4,21 @@
  * §13.3 loop is clickable. Auth will replace `getDemoCustomer` with the signed-in
  * identity; the shape stays the same.
  */
-import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { resolveTenant } from "./lib/tenant";
+
+/** Attach an uploaded avatar (storageId from storage.generateUploadUrl). */
+export const setAvatar = mutation({
+  args: { userId: v.id("users"), storageId: v.id("_storage") },
+  handler: async (ctx, { userId, storageId }) => {
+    const u = await ctx.db.get(userId);
+    if (!u) throw new ConvexError({ code: "USER_NOT_FOUND" });
+    await ctx.db.patch(userId, { avatarStorageId: storageId });
+    return { ok: true };
+  },
+});
 
 function publicUser(u: {
   _id: Id<"users">;
@@ -19,6 +30,7 @@ function publicUser(u: {
   marketingOptIn: boolean;
   roles: string[];
   isDemo?: boolean;
+  avatarStorageId?: Id<"_storage">;
   providerProfile?: unknown;
 }) {
   return {
@@ -31,6 +43,7 @@ function publicUser(u: {
     marketingOptIn: u.marketingOptIn,
     roles: u.roles,
     isDemo: u.isDemo ?? false,
+    avatarStorageId: u.avatarStorageId ?? null,
     providerProfile: u.providerProfile ?? null,
   };
 }

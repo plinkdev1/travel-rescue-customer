@@ -61,6 +61,7 @@ import type * as safety from "../safety.js";
 import type * as seed from "../seed.js";
 import type * as servicer from "../servicer.js";
 import type * as spots from "../spots.js";
+import type * as storage from "../storage.js";
 import type * as tenants from "../tenants.js";
 import type * as ugc from "../ugc.js";
 import type * as users from "../users.js";
@@ -125,6 +126,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   servicer: typeof servicer;
   spots: typeof spots;
+  storage: typeof storage;
   tenants: typeof tenants;
   ugc: typeof ugc;
   users: typeof users;

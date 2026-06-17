@@ -31,6 +31,7 @@ function publicUser(u: Doc<"users">) {
     referralCode: u.referralCode,
     roles: u.roles,
     isDemo: u.isDemo ?? false,
+    avatarStorageId: u.avatarStorageId ?? null,
     providerProfile: u.providerProfile ?? null,
   };
 }

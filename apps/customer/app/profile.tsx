@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, View, Platform } from "react-native";
+import { Image, Pressable, ScrollView, View, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
-import { useMutation, useConvex } from "convex/react";
+import { useMutation, useConvex, useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
@@ -43,6 +43,29 @@ export default function Profile() {
   const signOut = useAppStore((s) => s.signOut);
   const serverSignOut = useMutation(api.auth.signOut);
   const convex = useConvex();
+  const genUpload = useMutation(api.storage.generateUploadUrl);
+  const setAvatar = useMutation(api.users.setAvatar);
+  const avatarUrl = useQuery(api.storage.url, demo?.avatarStorageId ? { storageId: demo.avatarStorageId as any } : "skip");
+  const uploadAvatar = () => {
+    if (Platform.OS !== "web" || !demo) return;
+    const doc = (globalThis as any).document;
+    const input = doc.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const url = await genUpload({});
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        const { storageId } = await res.json();
+        await setAvatar({ userId: demo._id as any, storageId });
+      } catch {
+        // ignore — keep initials
+      }
+    };
+    input.click();
+  };
   const deleteAccount = useMutation(api.privacy.deleteMyAccount);
   const [busy, setBusy] = useState(false);
   const [exportSummary, setExportSummary] = useState<string | null>(null);
@@ -106,7 +129,8 @@ export default function Profile() {
       <AppHeader active="profile" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 8 }}>
-          <View
+          <Pressable
+            onPress={uploadAvatar}
             style={{
               width: 64,
               height: 64,
@@ -114,12 +138,22 @@ export default function Profile() {
               backgroundColor: t.colors.surface.lavender,
               alignItems: "center",
               justifyContent: "center",
+              overflow: "hidden",
             }}
           >
-            <Heading level={2} color={t.colors.accent.plum}>
-              {initials}
-            </Heading>
-          </View>
+            {avatarUrl ? (
+              <Image source={{ uri: avatarUrl }} style={{ width: 64, height: 64 }} resizeMode="cover" />
+            ) : (
+              <Heading level={2} color={t.colors.accent.plum}>
+                {initials}
+              </Heading>
+            )}
+            {Platform.OS === "web" ? (
+              <View style={{ position: "absolute", right: 0, bottom: 0, backgroundColor: t.colors.brand.cta, borderRadius: 999, padding: 3 }}>
+                <Ionicons name="camera" size={11} color="#FFFFFF" />
+              </View>
+            ) : null}
+          </Pressable>
           <View style={{ flex: 1 }}>
             <Heading level={2}>{demo?.name ?? "Traveller"}</Heading>
             <Body size="bodySm">{demo?.email ?? "Sign in to sync your trips"}</Body>
