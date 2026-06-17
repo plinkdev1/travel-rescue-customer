@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.60.0] — 2026-06-17
+
+i18n QA — **provider + admin keys filled across all 16 locales**. The optional provider-app keys (`yourQueue`, `availableLegs`, `serviceQueue`, `earnings`, `totalEarned`, `profileSettings`, `providerType`, `accept`, `navigate`, `complete`, `noItems`) and admin keys (`aOverview`, `aReservations`, `aIntegrations`, `aPayments`, `aFees`, `aProviders`, `aWhiteLabel`, `aMarkets`, `aRoles`, `aMonetization`, `aAudit`) were previously only in `en`/`es`; they now exist in every locale (ptBR inherits via `...ptPT`). PoC-grade translations, EN canonical. i18n typecheck clean; backend suite green (159 tests).
+
 ## [0.59.0] — 2026-06-17
 
 Backend + customer app — **File uploads** (Convex built-in storage, no external bucket): `storage.generateUploadUrl` + `storage.url` + `users.setAvatar`; `avatarStorageId` surfaced in the user projections; the customer **Profile** gets web avatar upload + display. The same flow (generate URL → POST → attach) serves spot/review/custody photos. +1 test (159 total); app + backend typecheck clean.

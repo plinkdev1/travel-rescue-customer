@@ -58,6 +58,7 @@ const ptPT: Catalogue = {
   signInRegister: "Inicia sessão ou regista-te", signedIn: "Sessão iniciada", signOut: "Terminar sessão", walletCredit: "Saldo da carteira", referEarn: "Convida e ganha", language: "Idioma", settings: "Definições", directions: "Direções", navigation: "Navegação", replayOnboarding: "Repetir introdução",
   authTitle: "Inicia sessão para ver a tua reserva", authSubtitle: "Cria uma conta ou inicia sessão para gerir a tua reserva.", continueDemo: "Continuar como viajante demo", orLabel: "ou", continueEmail: "Continuar com email", setupInAdmin: "Ativa em Admin → Integrações",
   st_confirmed: "Confirmado", st_active: "Ativo", st_completed: "Concluído", st_returned: "Devolvido", st_cancelled: "Cancelado", st_dispatched: "Despachado",
+  yourQueue: "A tua fila", availableLegs: "Trajetos disponíveis", serviceQueue: "Fila de serviço", earnings: "Ganhos", totalEarned: "Total ganho", profileSettings: "Perfil e definições", providerType: "Tipo de fornecedor", accept: "Aceitar", navigate: "Navegar", complete: "Concluir", noItems: "Nada de momento", aOverview: "Resumo", aReservations: "Reservas", aIntegrations: "Integrações", aPayments: "Pagamentos", aFees: "Taxas e pagamentos", aProviders: "Fornecedores", aWhiteLabel: "Marca branca", aMarkets: "Mercados", aRoles: "Funções e acesso", aMonetization: "Monetização", aAudit: "Registo de auditoria",
 };
 
 const ptBR: Catalogue = {
@@ -78,6 +79,7 @@ const fr: Catalogue = {
   signInRegister: "Connexion ou inscription", signedIn: "Connecté", signOut: "Déconnexion", walletCredit: "Crédit du portefeuille", referEarn: "Parrainez et gagnez", language: "Langue", settings: "Paramètres", directions: "Itinéraire", navigation: "Navigation", replayOnboarding: "Revoir l'intro",
   authTitle: "Connectez-vous pour voir votre réservation", authSubtitle: "Créez un compte ou connectez-vous pour gérer votre réservation.", continueDemo: "Continuer en tant que voyageur démo", orLabel: "ou", continueEmail: "Continuer avec l'e-mail", setupInAdmin: "Activez-le dans Admin → Intégrations",
   st_confirmed: "Confirmé", st_active: "Actif", st_completed: "Terminé", st_returned: "Rendu", st_cancelled: "Annulé", st_dispatched: "Expédié",
+  yourQueue: "Votre file", availableLegs: "Trajets disponibles", serviceQueue: "File de service", earnings: "Revenus", totalEarned: "Total gagné", profileSettings: "Profil et réglages", providerType: "Type de prestataire", accept: "Accepter", navigate: "Naviguer", complete: "Terminer", noItems: "Rien pour l'instant", aOverview: "Aperçu", aReservations: "Réservations", aIntegrations: "Intégrations", aPayments: "Paiements", aFees: "Frais et versements", aProviders: "Prestataires", aWhiteLabel: "Marque blanche", aMarkets: "Marchés", aRoles: "Rôles et accès", aMonetization: "Monétisation", aAudit: "Journal d'audit",
 };
 
 const de: Catalogue = {
@@ -90,6 +92,7 @@ const de: Catalogue = {
   signInRegister: "Anmelden oder registrieren", signedIn: "Angemeldet", signOut: "Abmelden", walletCredit: "Guthaben", referEarn: "Empfehlen & verdienen", language: "Sprache", settings: "Einstellungen", directions: "Route", navigation: "Navigation", replayOnboarding: "Einführung wiederholen",
   authTitle: "Melde dich an, um deine Buchung zu sehen", authSubtitle: "Erstelle ein Konto oder melde dich an, um deine Buchung zu verwalten.", continueDemo: "Als Demo-Reisender fortfahren", orLabel: "oder", continueEmail: "Mit E-Mail fortfahren", setupInAdmin: "In Admin → Integrationen aktivieren",
   st_confirmed: "Bestätigt", st_active: "Aktiv", st_completed: "Abgeschlossen", st_returned: "Zurückgegeben", st_cancelled: "Storniert", st_dispatched: "Versandt",
+  yourQueue: "Deine Warteschlange", availableLegs: "Verfügbare Strecken", serviceQueue: "Service-Warteschlange", earnings: "Einnahmen", totalEarned: "Gesamt verdient", profileSettings: "Profil & Einstellungen", providerType: "Anbietertyp", accept: "Annehmen", navigate: "Navigieren", complete: "Abschließen", noItems: "Gerade nichts", aOverview: "Übersicht", aReservations: "Reservierungen", aIntegrations: "Integrationen", aPayments: "Zahlungen", aFees: "Gebühren & Auszahlungen", aProviders: "Anbieter", aWhiteLabel: "White-Label", aMarkets: "Märkte", aRoles: "Rollen & Zugriff", aMonetization: "Monetarisierung", aAudit: "Audit-Protokoll",
 };
 
 const it: Catalogue = {
@@ -102,6 +105,7 @@ const it: Catalogue = {
   signInRegister: "Accedi o registrati", signedIn: "Accesso eseguito", signOut: "Esci", walletCredit: "Credito portafoglio", referEarn: "Invita e guadagna", language: "Lingua", settings: "Impostazioni", directions: "Indicazioni", navigation: "Navigazione", replayOnboarding: "Rivedi introduzione",
   authTitle: "Accedi per vedere la prenotazione", authSubtitle: "Crea un account o accedi per gestire la prenotazione.", continueDemo: "Continua come viaggiatore demo", orLabel: "o", continueEmail: "Continua con email", setupInAdmin: "Attiva in Admin → Integrazioni",
   st_confirmed: "Confermato", st_active: "Attivo", st_completed: "Completato", st_returned: "Restituito", st_cancelled: "Annullato", st_dispatched: "Spedito",
+  yourQueue: "La tua coda", availableLegs: "Tratte disponibili", serviceQueue: "Coda di servizio", earnings: "Guadagni", totalEarned: "Totale guadagnato", profileSettings: "Profilo e impostazioni", providerType: "Tipo di fornitore", accept: "Accetta", navigate: "Naviga", complete: "Completa", noItems: "Niente al momento", aOverview: "Panoramica", aReservations: "Prenotazioni", aIntegrations: "Integrazioni", aPayments: "Pagamenti", aFees: "Commissioni e pagamenti", aProviders: "Fornitori", aWhiteLabel: "White-label", aMarkets: "Mercati", aRoles: "Ruoli e accessi", aMonetization: "Monetizzazione", aAudit: "Registro attività",
 };
 
 const nl: Catalogue = {
@@ -114,6 +118,7 @@ const nl: Catalogue = {
   signInRegister: "Inloggen of registreren", signedIn: "Ingelogd", signOut: "Uitloggen", walletCredit: "Wallet-tegoed", referEarn: "Verwijs & verdien", language: "Taal", settings: "Instellingen", directions: "Routebeschrijving", navigation: "Navigatie", replayOnboarding: "Introductie opnieuw",
   authTitle: "Log in om je boeking te zien", authSubtitle: "Maak een account of log in om je boeking te beheren.", continueDemo: "Doorgaan als demoreiziger", orLabel: "of", continueEmail: "Doorgaan met e-mail", setupInAdmin: "Inschakelen in Admin → Integraties",
   st_confirmed: "Bevestigd", st_active: "Actief", st_completed: "Voltooid", st_returned: "Geretourneerd", st_cancelled: "Geannuleerd", st_dispatched: "Verzonden",
+  yourQueue: "Je wachtrij", availableLegs: "Beschikbare ritten", serviceQueue: "Servicewachtrij", earnings: "Inkomsten", totalEarned: "Totaal verdiend", profileSettings: "Profiel & instellingen", providerType: "Type aanbieder", accept: "Accepteren", navigate: "Navigeren", complete: "Voltooien", noItems: "Nu even niets", aOverview: "Overzicht", aReservations: "Reserveringen", aIntegrations: "Integraties", aPayments: "Betalingen", aFees: "Kosten & uitbetalingen", aProviders: "Aanbieders", aWhiteLabel: "White-label", aMarkets: "Markten", aRoles: "Rollen & toegang", aMonetization: "Monetisatie", aAudit: "Auditlogboek",
 };
 
 const sv: Catalogue = {
@@ -126,6 +131,7 @@ const sv: Catalogue = {
   signInRegister: "Logga in eller registrera", signedIn: "Inloggad", signOut: "Logga ut", walletCredit: "Plånbokssaldo", referEarn: "Tipsa & tjäna", language: "Språk", settings: "Inställningar", directions: "Vägbeskrivning", navigation: "Navigering", replayOnboarding: "Spela upp introduktion",
   authTitle: "Logga in för att se din bokning", authSubtitle: "Skapa ett konto eller logga in för att hantera din bokning.", continueDemo: "Fortsätt som demoresenär", orLabel: "eller", continueEmail: "Fortsätt med e-post", setupInAdmin: "Aktivera i Admin → Integrationer",
   st_confirmed: "Bekräftad", st_active: "Aktiv", st_completed: "Slutförd", st_returned: "Återlämnad", st_cancelled: "Avbruten", st_dispatched: "Skickad",
+  yourQueue: "Din kö", availableLegs: "Tillgängliga sträckor", serviceQueue: "Servicekö", earnings: "Intäkter", totalEarned: "Totalt intjänat", profileSettings: "Profil & inställningar", providerType: "Leverantörstyp", accept: "Acceptera", navigate: "Navigera", complete: "Slutför", noItems: "Inget just nu", aOverview: "Översikt", aReservations: "Bokningar", aIntegrations: "Integrationer", aPayments: "Betalningar", aFees: "Avgifter & utbetalningar", aProviders: "Leverantörer", aWhiteLabel: "White-label", aMarkets: "Marknader", aRoles: "Roller & åtkomst", aMonetization: "Intäktsgenerering", aAudit: "Granskningslogg",
 };
 
 const pl: Catalogue = {
@@ -138,6 +144,7 @@ const pl: Catalogue = {
   signInRegister: "Zaloguj się lub zarejestruj", signedIn: "Zalogowano", signOut: "Wyloguj", walletCredit: "Środki w portfelu", referEarn: "Poleć i zarabiaj", language: "Język", settings: "Ustawienia", directions: "Trasa", navigation: "Nawigacja", replayOnboarding: "Powtórz wprowadzenie",
   authTitle: "Zaloguj się, aby zobaczyć rezerwację", authSubtitle: "Utwórz konto lub zaloguj się, aby zarządzać rezerwacją.", continueDemo: "Kontynuuj jako podróżny demo", orLabel: "lub", continueEmail: "Kontynuuj z e-mailem", setupInAdmin: "Włącz w Admin → Integracje",
   st_confirmed: "Potwierdzone", st_active: "Aktywne", st_completed: "Zakończone", st_returned: "Zwrócone", st_cancelled: "Anulowane", st_dispatched: "Wysłane",
+  yourQueue: "Twoja kolejka", availableLegs: "Dostępne trasy", serviceQueue: "Kolejka serwisowa", earnings: "Zarobki", totalEarned: "Łącznie zarobiono", profileSettings: "Profil i ustawienia", providerType: "Typ dostawcy", accept: "Akceptuj", navigate: "Nawiguj", complete: "Zakończ", noItems: "Nic w tej chwili", aOverview: "Przegląd", aReservations: "Rezerwacje", aIntegrations: "Integracje", aPayments: "Płatności", aFees: "Opłaty i wypłaty", aProviders: "Dostawcy", aWhiteLabel: "White-label", aMarkets: "Rynki", aRoles: "Role i dostęp", aMonetization: "Monetyzacja", aAudit: "Dziennik audytu",
 };
 
 const tr: Catalogue = {
@@ -150,6 +157,7 @@ const tr: Catalogue = {
   signInRegister: "Giriş yap veya kaydol", signedIn: "Giriş yapıldı", signOut: "Çıkış yap", walletCredit: "Cüzdan bakiyesi", referEarn: "Davet et ve kazan", language: "Dil", settings: "Ayarlar", directions: "Yol tarifi", navigation: "Navigasyon", replayOnboarding: "Tanıtımı tekrar oynat",
   authTitle: "Rezervasyonunu görmek için giriş yap", authSubtitle: "Rezervasyonunu yönetmek için hesap oluştur veya giriş yap.", continueDemo: "Demo gezgin olarak devam et", orLabel: "veya", continueEmail: "E-posta ile devam et", setupInAdmin: "Admin → Entegrasyonlar'da etkinleştir",
   st_confirmed: "Onaylandı", st_active: "Etkin", st_completed: "Tamamlandı", st_returned: "İade edildi", st_cancelled: "İptal edildi", st_dispatched: "Gönderildi",
+  yourQueue: "Sıranız", availableLegs: "Uygun rotalar", serviceQueue: "Servis sırası", earnings: "Kazançlar", totalEarned: "Toplam kazanç", profileSettings: "Profil ve ayarlar", providerType: "Sağlayıcı türü", accept: "Kabul et", navigate: "Yol tarifi", complete: "Tamamla", noItems: "Şu anda bir şey yok", aOverview: "Genel bakış", aReservations: "Rezervasyonlar", aIntegrations: "Entegrasyonlar", aPayments: "Ödemeler", aFees: "Ücretler ve ödemeler", aProviders: "Sağlayıcılar", aWhiteLabel: "Beyaz etiket", aMarkets: "Pazarlar", aRoles: "Roller ve erişim", aMonetization: "Para kazanma", aAudit: "Denetim günlüğü",
 };
 
 const ru: Catalogue = {
@@ -162,6 +170,7 @@ const ru: Catalogue = {
   signInRegister: "Войти или зарегистрироваться", signedIn: "Вы вошли", signOut: "Выйти", walletCredit: "Баланс кошелька", referEarn: "Приглашай и зарабатывай", language: "Язык", settings: "Настройки", directions: "Маршрут", navigation: "Навигация", replayOnboarding: "Повторить введение",
   authTitle: "Войдите, чтобы увидеть бронь", authSubtitle: "Создайте аккаунт или войдите, чтобы управлять бронью.", continueDemo: "Продолжить как демо-путешественник", orLabel: "или", continueEmail: "Продолжить по эл. почте", setupInAdmin: "Включите в Admin → Интеграции",
   st_confirmed: "Подтверждено", st_active: "Активно", st_completed: "Завершено", st_returned: "Возвращено", st_cancelled: "Отменено", st_dispatched: "Отправлено",
+  yourQueue: "Ваша очередь", availableLegs: "Доступные маршруты", serviceQueue: "Очередь обслуживания", earnings: "Доход", totalEarned: "Всего заработано", profileSettings: "Профиль и настройки", providerType: "Тип поставщика", accept: "Принять", navigate: "Навигация", complete: "Завершить", noItems: "Сейчас ничего нет", aOverview: "Обзор", aReservations: "Брони", aIntegrations: "Интеграции", aPayments: "Платежи", aFees: "Сборы и выплаты", aProviders: "Поставщики", aWhiteLabel: "White-label", aMarkets: "Рынки", aRoles: "Роли и доступ", aMonetization: "Монетизация", aAudit: "Журнал аудита",
 };
 
 const ar: Catalogue = {
@@ -202,6 +211,7 @@ const ko: Catalogue = {
   signInRegister: "로그인 또는 가입", signedIn: "로그인됨", signOut: "로그아웃", walletCredit: "지갑 잔액", referEarn: "추천하고 적립", language: "언어", settings: "설정", directions: "길찾기", navigation: "내비게이션", replayOnboarding: "소개 다시 보기",
   authTitle: "예약을 보려면 로그인", authSubtitle: "계정을 만들거나 로그인하여 예약을 관리하세요.", continueDemo: "데모 여행자로 계속", orLabel: "또는", continueEmail: "이메일로 계속", setupInAdmin: "관리 → 연동에서 활성화",
   st_confirmed: "확정됨", st_active: "진행 중", st_completed: "완료됨", st_returned: "반납됨", st_cancelled: "취소됨", st_dispatched: "발송됨",
+  yourQueue: "내 대기열", availableLegs: "가능한 구간", serviceQueue: "서비스 대기열", earnings: "수익", totalEarned: "총 수익", profileSettings: "프로필 및 설정", providerType: "제공자 유형", accept: "수락", navigate: "내비게이션", complete: "완료", noItems: "지금은 없음", aOverview: "개요", aReservations: "예약", aIntegrations: "통합", aPayments: "결제", aFees: "수수료 및 정산", aProviders: "제공자", aWhiteLabel: "화이트라벨", aMarkets: "마켓", aRoles: "역할 및 접근", aMonetization: "수익화", aAudit: "감사 로그",
 };
 
 const zh: Catalogue = {
@@ -214,6 +224,7 @@ const zh: Catalogue = {
   signInRegister: "登录或注册", signedIn: "已登录", signOut: "退出登录", walletCredit: "钱包余额", referEarn: "推荐有奖", language: "语言", settings: "设置", directions: "导航", navigation: "导航", replayOnboarding: "重看引导",
   authTitle: "登录以查看预订", authSubtitle: "创建账户或登录以管理你的预订。", continueDemo: "以演示旅客身份继续", orLabel: "或", continueEmail: "使用邮箱继续", setupInAdmin: "在管理后台 → 集成中启用",
   st_confirmed: "已确认", st_active: "进行中", st_completed: "已完成", st_returned: "已归还", st_cancelled: "已取消", st_dispatched: "已发出",
+  yourQueue: "你的队列", availableLegs: "可接单的行程", serviceQueue: "服务队列", earnings: "收入", totalEarned: "累计收入", profileSettings: "个人资料与设置", providerType: "服务方类型", accept: "接受", navigate: "导航", complete: "完成", noItems: "暂时没有", aOverview: "概览", aReservations: "预订", aIntegrations: "集成", aPayments: "支付", aFees: "费用与结算", aProviders: "服务方", aWhiteLabel: "白标", aMarkets: "市场", aRoles: "角色与权限", aMonetization: "变现", aAudit: "审计日志",
 };
 
 export const catalogues = {

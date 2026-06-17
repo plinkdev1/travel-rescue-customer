@@ -95,7 +95,8 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
 
 ### D. Platform quality & ops
 - ✅ Operator-tunable settings (feature flags + config + `feeConfig`, no deploy); ✅ demo-mode fallback
-  for external deps (the public mocked demo proves it); ✅ i18n (16 locales + RTL) + white-label + Theme Studio.
+  for external deps (the public mocked demo proves it); ✅ i18n (16 locales + RTL, **QA pass** — provider
+  + admin keys filled across every locale) + white-label + Theme Studio.
 - 🔄 **internal-ops** — wire live `metrics.read` end-to-end + a **staff auth gate**; optional **AI
   Insights chat** (answers over a metrics bundle assembled under the caller's RBAC).
 - 🔄 **Testing** — ✅ backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
