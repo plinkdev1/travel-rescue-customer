@@ -12,6 +12,10 @@ export type Catalogue = {
   yourBookings: string; noBookings: string; track: string; rate: string; progress: string; chat: string;
   howWasTrip: string; submitRating: string; thanks: string;
   signInRegister: string; signedIn: string; signOut: string; walletCredit: string; referEarn: string; language: string; settings: string; directions: string; navigation: string; replayOnboarding: string;
+  // Referral card + checkout add-ons / tip (optional — missing locales fall back to EN).
+  referBlurb?: string; referYourCode?: string; copyCode?: string; copied?: string; haveACode?: string; redeemCode?: string; enterCode?: string; redeem?: string; redeemSuccess?: string; friendsInvited?: string; creditEarned?: string;
+  addOnsTitle?: string; addOnsSubtitle?: string; addOnsLine?: string; deliveryFeeLine?: string;
+  tipDriverTitle?: string; tipDriverBlurb?: string; tipThanks?: string; customTip?: string;
   authTitle: string; authSubtitle: string; continueDemo: string; orLabel: string; continueEmail: string; setupInAdmin: string;
   st_confirmed: string; st_active: string; st_completed: string; st_returned: string; st_cancelled: string; st_dispatched: string;
   // Provider apps (partner / servicer / driver). Optional — missing locales fall back to EN.
@@ -28,6 +32,9 @@ const en: Catalogue = {
   yourBookings: "Your bookings", noBookings: "No bookings yet", track: "Track your kit", rate: "Rate your trip", progress: "Progress", chat: "Chat",
   howWasTrip: "How was your trip?", submitRating: "Submit rating", thanks: "Thank you!",
   signInRegister: "Sign in or register", signedIn: "Signed in", signOut: "Sign out", walletCredit: "Wallet credit", referEarn: "Refer & earn", language: "Language", settings: "Settings", directions: "Directions", navigation: "Navigation", replayOnboarding: "Replay onboarding",
+  referBlurb: "Give friends credit on their first rescue kit, and earn credit yourself.", referYourCode: "Your code", copyCode: "Copy code", copied: "Copied", haveACode: "Have a friend's code?", redeemCode: "Redeem a code", enterCode: "Enter code", redeem: "Redeem", redeemSuccess: "Credit added to your wallet!", friendsInvited: "Friends invited", creditEarned: "Credit earned",
+  addOnsTitle: "Add-ons & extras", addOnsSubtitle: "Optional packages for your rescue kit.", addOnsLine: "Add-ons", deliveryFeeLine: "Delivery fee",
+  tipDriverTitle: "Tip your driver", tipDriverBlurb: "Say thanks for a great delivery — 100% goes to your driver.", tipThanks: "Thanks — your tip was sent!", customTip: "Custom amount",
   authTitle: "Sign in to see your booking", authSubtitle: "Create an account or sign in to make and manage your booking.", continueDemo: "Continue as demo traveller", orLabel: "or", continueEmail: "Continue with email", setupInAdmin: "Set up in Admin → Integrations to enable",
   st_confirmed: "Confirmed", st_active: "Active", st_completed: "Completed", st_returned: "Returned", st_cancelled: "Cancelled", st_dispatched: "Dispatched",
   yourQueue: "Your queue", availableLegs: "Available legs", serviceQueue: "Service queue", earnings: "Earnings", totalEarned: "Total earned", profileSettings: "Profile & settings", providerType: "Provider type", accept: "Accept", navigate: "Navigate", complete: "Complete", noItems: "Nothing right now",

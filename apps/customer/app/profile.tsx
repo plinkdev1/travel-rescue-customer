@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, View, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
 import { useMutation, useConvex, useQuery } from "convex/react";
-import { api } from "../lib/api";
+import { api, type Id } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
 import { useMe } from "../lib/session";
@@ -11,6 +11,7 @@ import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
 import { useAppStore } from "../store/appStore";
+import { ReferralCard } from "../components/ReferralCard";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -188,29 +189,7 @@ export default function Profile() {
           </View>
         </Card>
 
-        <Card style={{ marginTop: 14, gap: 8, backgroundColor: t.colors.surface.lavender }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Ionicons name="gift-outline" size={20} color={t.colors.accent.plum} />
-            <Heading level={3}>{tr("referEarn")}</Heading>
-          </View>
-          <Body size="bodySm">Give friends credit on their first rescue kit, and earn credit yourself.</Body>
-          <View
-            style={{
-              marginTop: 4,
-              alignSelf: "flex-start",
-              borderRadius: 999,
-              borderWidth: 1.5,
-              borderColor: t.colors.accent.plum,
-              borderStyle: "dashed",
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-            }}
-          >
-            <Body weight="800" color={t.colors.accent.plum}>
-              {demo?.referralCode ?? "REBOUND"}
-            </Body>
-          </View>
-        </Card>
+        {demo?._id ? <ReferralCard userId={demo._id as Id<"users">} /> : null}
 
         {signedIn ? (
           <Card style={{ marginTop: 14, gap: 12 }}>

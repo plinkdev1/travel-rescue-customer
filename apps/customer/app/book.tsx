@@ -143,10 +143,24 @@ export default function Book() {
   const [waiver, setWaiver] = useState(draft.waiver ?? false);
   const [code, setCode] = useState("");
   const [reserved, setReserved] = useState(false);
+  // Optional paid add-ons / seasonal packages the traveller can attach to the kit.
+  const [addOnIds, setAddOnIds] = useState<string[]>([]);
   // Customer choice (E12): home-city return region + intake point + preferred driver.
   const [returnRegionId, setReturnRegionId] = useState<string | undefined>(draft.regionId);
   const [returnSpotId, setReturnSpotId] = useState<string | undefined>(undefined);
   const [driverId, setDriverId] = useState<string | undefined>(undefined);
+
+  // Add-ons are scoped to the chosen tier's level (and their seasonal window).
+  const selectedTier = (tiers ?? []).find((tr) => tr._id === tierId);
+  const addOns = useQuery(
+    api.catalogueAdmin.listAddOns,
+    selectedTier ? { tierLevel: selectedTier.level } : "skip",
+  );
+  // Drop any selected add-on that's no longer offered for the current tier.
+  const availableIds = new Set((addOns ?? []).map((a) => a._id as string));
+  const selectedAddOnIds = addOnIds.filter((id) => availableIds.has(id));
+  const toggleAddOn = (id: string) =>
+    setAddOnIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const quote = useQuery(
     api.reservations.priceQuote,
@@ -159,6 +173,8 @@ export default function Book() {
           spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
           waiver,
           discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+          fulfillmentMode,
+          addOnIds: selectedAddOnIds.length ? (selectedAddOnIds as Id<"addOns">[]) : undefined,
         }
       : "skip",
   );
@@ -185,6 +201,7 @@ export default function Book() {
         spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
         waiver,
         discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+        addOnIds: selectedAddOnIds.length ? (selectedAddOnIds as Id<"addOns">[]) : undefined,
         returnRegionId: returnRegionId ? (returnRegionId as Id<"serviceRegions">) : undefined,
         returnSpotId: returnSpotId ? (returnSpotId as Id<"spots">) : undefined,
         deliveryDriverId: driverId ? (driverId as Id<"users">) : undefined,
@@ -282,6 +299,47 @@ export default function Book() {
                 />
               </Pressable>
             </Card>
+
+            {addOns && addOns.length > 0 ? (
+              <Card style={{ gap: 12 }}>
+                <View style={{ gap: 2 }}>
+                  <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                    Add-ons & extras
+                  </Body>
+                  <Body size="bodySm">Optional packages for your rescue kit.</Body>
+                </View>
+                {addOns.map((a) => {
+                  const on = selectedAddOnIds.includes(a._id);
+                  return (
+                    <Pressable
+                      key={a._id}
+                      onPress={() => toggleAddOn(a._id)}
+                      style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+                    >
+                      <Ionicons
+                        name={a.kind === "seasonal" ? "snow-outline" : a.kind === "package" ? "cube-outline" : "add-circle-outline"}
+                        size={22}
+                        color={t.colors.accent.plum}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                          {a.name}
+                        </Body>
+                        {a.description ? <Body size="bodySm">{a.description}</Body> : null}
+                        <Body size="bodySm" weight="700" color={t.colors.text.ink}>
+                          {formatMoney(a.priceMinor, a.currency ?? currency)}
+                        </Body>
+                      </View>
+                      <Ionicons
+                        name={on ? "checkbox" : "square-outline"}
+                        size={24}
+                        color={on ? t.colors.brand.cta : t.colors.text.secondary}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </Card>
+            ) : null}
 
             <ChoiceSection
               fulfillmentMode={fulfillmentMode}
@@ -440,6 +498,8 @@ function PriceBreakdown({
   return (
     <Card style={{ gap: 10 }}>
       <Line label={`Rental (${quote.days} × ${formatMoney(quote.tier.dailyPriceMinor, currency)})`} value={formatMoney(quote.rentalMinor, currency)} />
+      {quote.addOnsMinor > 0 ? <Line label="Add-ons" value={formatMoney(quote.addOnsMinor, currency)} /> : null}
+      {quote.deliveryFeeMinor > 0 ? <Line label="Delivery fee" value={formatMoney(quote.deliveryFeeMinor, currency)} /> : null}
       {quote.discountMinor > 0 ? (
         <Line label="Discount" value={`−${formatMoney(quote.discountMinor, currency)}`} accent={t.colors.success.text} />
       ) : null}

@@ -7,9 +7,10 @@ import { api, type Id } from "../../lib/api";
 import { useTheme } from "../../theme/theme";
 import { useMe } from "../../lib/session";
 import { PageHeader } from "../../components/PageHeader";
-import { Body, Card, Heading, IconButton, Pill } from "../../components/ui";
+import { Body, Button, Card, Heading, IconButton, Pill } from "../../components/ui";
 import MapView from "../../components/Map/MapView";
 import { CustodyTimeline } from "../../components/CustodyTimeline";
+import { formatMoney } from "../../lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
   pending_payment: "Pending payment", confirmed: "Confirmed", dispatched: "Dispatched",
@@ -90,6 +91,68 @@ function JourneyCard({
   );
 }
 
+/** Tip-your-driver control — appears on delivery reservations once a driver is
+ *  assigned. Presets call `reservations.tipDriver` ({ userId, reservationId,
+ *  amountMinor }); amounts are integer minor units. */
+function TipCard({
+  userId,
+  reservationId,
+  currency,
+}: {
+  userId: Id<"users">;
+  reservationId: Id<"reservations">;
+  currency: string;
+}) {
+  const t = useTheme();
+  const tip = useMutation(api.reservations.tipDriver);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [sentMinor, setSentMinor] = useState(0);
+  const presets = [200, 500, 1000];
+
+  const sendTip = async (amountMinor: number) => {
+    if (busy !== null) return;
+    setBusy(amountMinor);
+    try {
+      const res = await tip({ userId, reservationId, amountMinor });
+      setSentMinor(res.tipMinor ?? amountMinor);
+    } catch {
+      // demo: surfaced quietly until payments/error UI lands
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Card style={{ gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Ionicons name="heart-outline" size={20} color={t.colors.accent.plum} />
+        <Heading level={3}>Tip your driver</Heading>
+      </View>
+      <Body size="bodySm">Say thanks for a great delivery — 100% goes to your driver.</Body>
+      {sentMinor > 0 ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Ionicons name="checkmark-circle" size={18} color={t.colors.success.text} />
+          <Body size="bodySm" color={t.colors.success.text} weight="700">
+            Thanks — {formatMoney(sentMinor, currency)} sent!
+          </Body>
+        </View>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {presets.map((amt) => (
+          <Button
+            key={amt}
+            label={formatMoney(amt, currency)}
+            variant="secondary"
+            loading={busy === amt}
+            onPress={() => sendTip(amt)}
+            style={{ flex: 1, height: 48, paddingHorizontal: 0 }}
+          />
+        ))}
+      </View>
+    </Card>
+  );
+}
+
 export default function Track() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -143,6 +206,18 @@ export default function Track() {
         </Card>
 
         <JourneyCard journey={tracking.journey} deposit={tracking.deposit} fulfillmentMode={tracking.fulfillmentMode} />
+
+        {/* Tip the driver — delivery reservations with an assigned driver, once underway. */}
+        {me?._id &&
+        tracking.fulfillmentMode === "delivery" &&
+        tracking.moverKind === "driver" &&
+        ["picked_up", "active", "return_initiated", "returned", "completed"].includes(tracking.status) ? (
+          <TipCard
+            userId={me._id as Id<"users">}
+            reservationId={id as Id<"reservations">}
+            currency={tracking.currency}
+          />
+        ) : null}
 
         {/* v2 sealed-custody trail — renders only when custody events exist */}
         <CustodyTimeline reservationId={id as Id<"reservations">} />
