@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.58.0] — 2026-06-17
+
+Docs — **docs standard finished**: `docs/BACKEND-CONTRACT.md` (the function surface clients implement against), `docs/COMPLIANCE.md` (GDPR/safety/payments posture mapped to code), `docs/BACKUP.md` (Convex export/restore/seed + DR runbook), and DRAFT `legal/TERMS.md` + `legal/PRIVACY.md` (clearly marked lawyer-sign-off-required). Docs-only.
+
 ## [0.57.0] — 2026-06-17
 
 Backend — **opsSnapshot token-gate + observability**. `metrics.opsSnapshot` now takes an optional `token`, enforced only when the deployment sets `OPS_METRICS_TOKEN` (open otherwise → PoC). New **`errorLogs`** table + `lib/observe.logError` (best-effort) + **`admin.listErrorsWindowed`** (windowed, staff-gated error feed). SETUP.md §9 updated. +2 tests (158 total); typecheck clean.

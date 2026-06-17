@@ -108,9 +108,8 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   and **windowed metrics** (`admin.metricsWindowed`, `by_creation_time`); see
   **[`docs/SCALING.md`](docs/SCALING.md)**. **internal-ops** reads live metrics from
   `metrics.opsSnapshot` when `VITE_CONVEX_URL` is set (sample snapshot otherwise).
-- 🔄 **Docs standard** — ✅ master **[`docs/TECHNICAL-REFERENCE.md`](docs/TECHNICAL-REFERENCE.md)**
-  + **`ADD-A-MARKET.md`** + **`SCALING.md`**; ⏳ per-satellite **`BACKEND-CONTRACT.md`** +
-  **COMPLIANCE / BACKUP** companions.
+- ✅ **Docs standard** — `TECHNICAL-REFERENCE`, `ADD-A-MARKET`, `SCALING`, **`BACKEND-CONTRACT`**,
+  **`COMPLIANCE`**, **`BACKUP`** + DRAFT **`legal/TERMS`** & **`legal/PRIVACY`** (lawyer sign-off pending).
 
 ---
 
