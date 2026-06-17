@@ -1027,6 +1027,19 @@ export default defineSchema({
     .index("by_actor", ["actorUserId"])
     .index("by_entity", ["entityType", "entityId"]),
 
+  /** Operational error/warn log (observability). Windowed reads via the built-in
+   *  by_creation_time index; surfaced in Admin → Diagnostics. Best-effort writes. */
+  errorLogs: defineTable({
+    tenantId: v.optional(v.id("tenants")),
+    scope: v.string(), // module/function where it occurred
+    level: v.union(v.literal("error"), v.literal("warn")),
+    message: v.string(),
+    meta: v.optional(v.record(v.string(), v.any())),
+    createdAt: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_scope", ["scope"]),
+
   // -------------------------------------------------------------------------
   // White-label config: integrations (API keys), countries, RBAC, content
   // -------------------------------------------------------------------------

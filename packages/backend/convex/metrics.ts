@@ -4,13 +4,12 @@
  * per tenant: GMV (30d), take rate, active/30d reservations, an SLA proxy, rating,
  * disputes, supply counts, market + provider.
  *
- * PoC: this is a **public** read of aggregate metrics (no PII), so the no-login internal-ops
- * console can use it. **Before exposing any deployment publicly, gate it** — either:
- *   (a) add an `actorUserId`/`token` arg + `requireActor(ctx, actorUserId, PERMISSIONS.ANALYTICS_READ)`
- *       (once internal-ops has staff sign-in), or
- *   (b) require a shared `token` arg matched against a server secret.
- * See docs/SETUP.md §7/§9 and the internal-ops README "Live data".
+ * Aggregate metrics only (no PII). **Gate before public exposure:** set the deployment env
+ * `OPS_METRICS_TOKEN` and this query then requires a matching `token` (internal-ops sends
+ * `VITE_OPS_TOKEN`). Unset → open, for local/PoC. At scale, move to a staff session +
+ * `requireActor(…, ANALYTICS_READ)`. See docs/SETUP.md §7/§9 and the internal-ops README "Live data".
  */
+import { ConvexError, v } from "convex/values";
 import { query } from "./_generated/server";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -19,8 +18,12 @@ const TERMINAL = ["completed", "returned", "cancelled", "disputed"];
 const COMPLETED = ["completed", "returned"];
 
 export const opsSnapshot = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    // Shared-token gate: enforced only when the deployment sets OPS_METRICS_TOKEN
+    // (production). Unset → open (PoC/local). internal-ops sends VITE_OPS_TOKEN.
+    const required = process.env.OPS_METRICS_TOKEN;
+    if (required && args.token !== required) throw new ConvexError({ code: "UNAUTHORIZED" });
     const now = Date.now();
     const cutoff = now - 30 * DAY;
     const tenants = await ctx.db.query("tenants").collect();

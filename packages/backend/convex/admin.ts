@@ -759,6 +759,23 @@ export const listAuditLogsPaged = query({
   },
 });
 
+/** Windowed operational error feed (observability; by_creation_time, staff-gated). */
+export const listErrorsWindowed = query({
+  args: { actorUserId: v.id("users"), windowDays: v.optional(v.number()), limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.AUDIT_READ);
+    const cutoff = Date.now() - (args.windowDays ?? 7) * 24 * 60 * 60 * 1000;
+    const rows = await ctx.db
+      .query("errorLogs")
+      .withIndex("by_creation_time", (q) => q.gte("_creationTime", cutoff))
+      .order("desc")
+      .take(args.limit ?? 100);
+    return rows
+      .filter((r) => !r.tenantId || r.tenantId === actor.tenantId)
+      .map((r) => ({ _id: r._id, scope: r.scope, level: r.level, message: r.message, meta: r.meta ?? null, createdAt: r.createdAt }));
+  },
+});
+
 // ---- Reviews moderation (RBAC reviews:moderate) --------------------------
 
 /** All reviews in the tenant, subject + author resolved, for moderation. */

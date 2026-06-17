@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.57.0] — 2026-06-17
+
+Backend — **opsSnapshot token-gate + observability**. `metrics.opsSnapshot` now takes an optional `token`, enforced only when the deployment sets `OPS_METRICS_TOKEN` (open otherwise → PoC). New **`errorLogs`** table + `lib/observe.logError` (best-effort) + **`admin.listErrorsWindowed`** (windowed, staff-gated error feed). SETUP.md §9 updated. +2 tests (158 total); typecheck clean.
+
 ## [0.56.2] — 2026-06-16
 
 Docs/security — **actionable gating guidance for `metrics.opsSnapshot`** placed in the setup sections: **SETUP.md §7** (deploy table now lists internal-ops + a ⚠️ staff-only/security note) and **§9** (go-live checklist item), plus a concrete recipe in `metrics.ts` (requireActor with ANALYTICS_READ, or a shared `token` secret). It's a public aggregate read in the PoC (no PII); must be gated + privately hosted before any public deploy.

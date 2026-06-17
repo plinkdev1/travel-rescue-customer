@@ -33,6 +33,7 @@ import type * as lib_inventory from "../lib/inventory.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_nodes from "../lib/nodes.js";
 import type * as lib_notify from "../lib/notify.js";
+import type * as lib_observe from "../lib/observe.js";
 import type * as lib_paymentAdapter from "../lib/paymentAdapter.js";
 import type * as lib_payments from "../lib/payments.js";
 import type * as lib_pricing from "../lib/pricing.js";
@@ -96,6 +97,7 @@ declare const fullApi: ApiFromModules<{
   "lib/money": typeof lib_money;
   "lib/nodes": typeof lib_nodes;
   "lib/notify": typeof lib_notify;
+  "lib/observe": typeof lib_observe;
   "lib/paymentAdapter": typeof lib_paymentAdapter;
   "lib/payments": typeof lib_payments;
   "lib/pricing": typeof lib_pricing;

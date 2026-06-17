@@ -94,10 +94,10 @@ not in `.env`/code. The `.env` only points apps at the backend URL.
 - [ ] First spots/hosts imported; kit tiers + deposit set
 - [ ] A real end-to-end reservation completes (book → pay → pick up → return → deposit released → rate)
 - [ ] Support + reviews moderation staffed; incident on-call set (internal-ops)
-- [ ] **Gate `metrics.opsSnapshot`** before any public deployment — it's a public aggregate read in the
-      PoC. Either (a) add an `actorUserId`/`token` arg + `requireActor(ctx, actorUserId, PERMISSIONS.ANALYTICS_READ)`
-      once internal-ops has staff sign-in, or (b) require a shared `token` arg matched against a server
-      secret. Then host internal-ops privately.
+- [ ] **Gate `metrics.opsSnapshot`** before any public deployment: set **`OPS_METRICS_TOKEN`** on the
+      deployment and **`VITE_OPS_TOKEN`** in internal-ops (the query then requires a matching token);
+      host internal-ops privately. (At scale, move to a staff session + `requireActor(…, ANALYTICS_READ)`.)
+- [ ] **Diagnostics:** watch **Admin → error feed** (`admin.listErrorsWindowed`) after launch.
 - [ ] Follow the **30/60/90 Launch Playbook** to scale
 
 ## Guardrails
