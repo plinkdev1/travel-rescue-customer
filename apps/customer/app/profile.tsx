@@ -254,7 +254,7 @@ export default function Profile() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center", marginTop: 16 }}>
-          Travel Rescue · App version 0.60.0
+          Travel Rescue · App version 0.61.0
         </Body>
       </ScrollView>
     </View>

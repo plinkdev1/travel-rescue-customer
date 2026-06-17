@@ -99,9 +99,10 @@ the real "what's left" — grouped by impact. Markers reflect a 2026-06-15 code 
   + admin keys filled across every locale) + white-label + Theme Studio.
 - 🔄 **internal-ops** — wire live `metrics.read` end-to-end + a **staff auth gate**; optional **AI
   Insights chat** (answers over a metrics bundle assembled under the caller's RBAC).
-- 🔄 **Testing** — ✅ backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
-  on top of the 40-file vitest/convex-test suite (146 tests) + typecheck; ⏳ **Playwright app-level e2e**
-  (needs the app web-export servers running).
+- ✅ **Testing** — backend **smoke test** (`pnpm --filter @rebound/backend smoke`, 12-point core loop)
+  on top of the 46-file vitest/convex-test suite (159 tests) + typecheck; **Playwright app-level e2e**
+  (`pnpm test:e2e`, mobile-Chromium over the web export — the boot smoke runs backend-free; the funnel
+  specs run against a seeded backend and auto-skip without one; see `apps/customer/e2e/`).
 - ✅ **Market scaffolding** 🌐 — `markets.scaffoldMarket` (country + region + starter node topology in
   one call) + the **[`docs/ADD-A-MARKET.md`](docs/ADD-A-MARKET.md)** runbook.
 - ✅ **Scale-ready reads** 🌐 — cursor **pagination** (reservations, audit, payouts, reviews, users),

@@ -15,5 +15,10 @@ web-build/
 *.sqlite3
 *.sqlite
 
+# Playwright e2e artifacts (reports, traces, last-run state).
+test-results/
+playwright-report/
+.last-run.json
+
 # Versioned release ZIPs are delivered to the reviewer, not committed.
 /releases/

@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.61.0] — 2026-06-17
+
+Testing — **Playwright app-level e2e harness** (`apps/customer/e2e/`). Mobile-Chromium drives the exported web build via a tiny SPA static server (`serve.mjs` + `webServer`). `smoke.spec.ts` runs **backend-free** (boots, mounts `#root`, splash/onboarding renders, no uncaught errors); `funnel.spec.ts` runs against a **seeded backend** (home spots + how-it-works, profile wallet credit, sign-in one-tap demo) and **auto-skips** when none is reachable, so CI stays green without one. Root scripts `test:e2e` / `test:e2e:report`. Validated both ways: backend-up → 5 passed; backend-down → 2 passed + 3 skipped. `@playwright/test` added; `ROADMAP` Testing item marked ✅.
+
 ## [0.60.0] — 2026-06-17
 
 i18n QA — **provider + admin keys filled across all 16 locales**. The optional provider-app keys (`yourQueue`, `availableLegs`, `serviceQueue`, `earnings`, `totalEarned`, `profileSettings`, `providerType`, `accept`, `navigate`, `complete`, `noItems`) and admin keys (`aOverview`, `aReservations`, `aIntegrations`, `aPayments`, `aFees`, `aProviders`, `aWhiteLabel`, `aMarkets`, `aRoles`, `aMonetization`, `aAudit`) were previously only in `en`/`es`; they now exist in every locale (ptBR inherits via `...ptPT`). PoC-grade translations, EN canonical. i18n typecheck clean; backend suite green (159 tests).
