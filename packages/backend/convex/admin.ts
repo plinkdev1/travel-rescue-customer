@@ -38,6 +38,11 @@ const feeConfigArg = v.object({
   storageFeePerDay: feeRuleArg,
   servicerFee: feeRuleArg,
   brandShareBps: v.number(),
+  // Driver gig economics (full model) — optional, tenant-tunable.
+  perKmMinor: v.optional(v.number()),
+  minDeliveryMinor: v.optional(v.number()),
+  urgencyPremiumBps: v.optional(v.number()),
+  customerDeliveryFee: v.optional(feeRuleArg),
 });
 
 async function audit(

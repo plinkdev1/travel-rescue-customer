@@ -11,7 +11,8 @@ import { resolveTenant } from "./lib/tenant";
 import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
-import { computePayouts, applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
+import { computeDeliveryPay, DEFAULT_FEE_CONFIG } from "./lib/fees";
+import { distanceMeters } from "./lib/geo";
 import { describeLeg, canTakeLeg } from "./lib/dispatch";
 import { notify } from "./lib/notify";
 
@@ -22,6 +23,17 @@ function legType(status: string): "delivery" | "pickup" {
   return status === "active" || status === "return_initiated" ? "pickup" : "delivery";
 }
 
+/** Driver-leg distance (km): handler/spot origin → delivery address, with robust fallbacks. */
+async function legDistanceKm(ctx: any, r: any, region?: any): Promise<number> {
+  let origin: { lat: number; lng: number } | null = null;
+  if (r.handlerSpotId) origin = (await ctx.db.get(r.handlerSpotId))?.geo ?? null;
+  if (!origin && r.spotId) origin = (await ctx.db.get(r.spotId))?.geo ?? null;
+  if (!origin) origin = (region ?? (await ctx.db.get(r.serviceRegionId)))?.centerGeo ?? null;
+  const dest = r.deliveryAddressId ? (await ctx.db.get(r.deliveryAddressId))?.geo ?? null : null;
+  if (!origin || !dest) return r.deliveryDistanceKm ?? 0;
+  return distanceMeters(origin, dest) / 1000;
+}
+
 async function legView(ctx: any, r: any, driverId?: Id<"users">) {
   const tier = await ctx.db.get(r.tierId);
   const customer = await ctx.db.get(r.userId);
@@ -30,7 +42,9 @@ async function legView(ctx: any, r: any, driverId?: Id<"users">) {
   const lt = legType(r.status);
   const job = describeLeg(lt);
   const tenant = await ctx.db.get(r.tenantId);
-  const cfg = tenant?.feeConfig ?? DEFAULT_FEE_CONFIG;
+
+  const distanceKm = await legDistanceKm(ctx, r, region);
+  const pay = computeDeliveryPay({ rentalMinor: r.rentalMinor, legType: lt, distanceKm, config: tenant?.feeConfig });
   return {
     _id: r._id,
     status: r.status,
@@ -42,7 +56,16 @@ async function legView(ctx: any, r: any, driverId?: Id<"users">) {
     addressFormatted: address?.formatted ?? region?.name ?? null,
     destination: address?.geo ?? region?.centerGeo ?? null,
     currency: r.currency,
-    earningsMinor: applyRule(lt === "delivery" ? cfg.deliveryFee : cfg.pickupFee, r.rentalMinor),
+    earningsMinor: pay.totalMinor,
+    // Transparent breakdown so the driver sees WHY a job pays what it does.
+    earningsBreakdown: {
+      baseMinor: pay.baseMinor,
+      distanceMinor: pay.distanceMinor,
+      surgeMinor: pay.surgeMinor,
+      minTopUpMinor: pay.minTopUpMinor,
+      distanceKm: Math.round(pay.distanceKm * 10) / 10,
+    },
+    tipMinor: r.tipMinor ?? 0,
     assignedToMe: driverId ? (lt === "delivery" ? r.deliveryDriverId : r.returnDriverId) === driverId : false,
   };
 }
@@ -123,26 +146,21 @@ export const completeLeg = mutation({
     });
 
     const tenant = await ctx.db.get(r.tenantId);
-    const bd = computePayouts({
-      rentalMinor: r.rentalMinor,
+    const distanceKm = await legDistanceKm(ctx, r);
+    const pay = computeDeliveryPay({ rentalMinor: r.rentalMinor, legType: lt, distanceKm, config: tenant?.feeConfig });
+    await ctx.db.insert("payouts", {
+      tenantId: r.tenantId,
+      reservationId: r._id,
+      payeeUserId: actor._id,
+      payeeRole: lt, // "delivery" | "pickup"
+      amountMinor: pay.totalMinor,
       currency: r.currency,
-      config: tenant?.feeConfig,
-      parties: lt === "delivery" ? { delivery: true } : { pickup: true },
+      status: "paid",
+      createdAt: Date.now(),
     });
-    const line = bd.lines[0];
-    if (line) {
-      await ctx.db.insert("payouts", {
-        tenantId: r.tenantId,
-        reservationId: r._id,
-        payeeUserId: actor._id,
-        payeeRole: line.role,
-        amountMinor: line.amountMinor,
-        currency: r.currency,
-        status: "paid",
-        createdAt: Date.now(),
-      });
-    }
-    return { ok: true, status: next, legType: lt };
+    // Persist the distance used, for transparency + any re-settlement.
+    await ctx.db.patch(r._id, { deliveryDistanceKm: Math.round(distanceKm * 100) / 100 });
+    return { ok: true, status: next, legType: lt, earningsMinor: pay.totalMinor };
   },
 });
 
@@ -200,11 +218,13 @@ export const earnings = query({
     const rows = await ctx.db.query("payouts").withIndex("by_payee", (q) => q.eq("payeeUserId", driverId)).collect();
     const byCurrency: Record<string, number> = {};
     let legs = 0;
+    let tipsMinor = 0;
     for (const p of rows) {
-      if (p.payeeRole !== "delivery" && p.payeeRole !== "pickup") continue;
+      if (p.payeeRole !== "delivery" && p.payeeRole !== "pickup" && p.payeeRole !== "tip") continue;
       byCurrency[p.currency] = (byCurrency[p.currency] ?? 0) + p.amountMinor;
-      legs += 1;
+      if (p.payeeRole === "tip") tipsMinor += p.amountMinor;
+      else legs += 1;
     }
-    return { legsPaid: legs, byCurrency: Object.entries(byCurrency).map(([currency, amountMinor]) => ({ currency, amountMinor })) };
+    return { legsPaid: legs, tipsMinor, byCurrency: Object.entries(byCurrency).map(([currency, amountMinor]) => ({ currency, amountMinor })) };
   },
 });

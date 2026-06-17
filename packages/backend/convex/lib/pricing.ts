@@ -7,7 +7,7 @@
  * The refundable `depositMinor` is authorized as a separate hold, not part of
  * the charged total.
  */
-import { addMinor, applyPct, billableDays, clamp, scaleMinor } from "./money";
+import { addMinor, applyPct, billableDays, clamp, elapsedBillableDays, scaleMinor } from "./money";
 
 export type QuoteInput = {
   dailyPriceMinor: number;
@@ -26,6 +26,10 @@ export type QuoteInput = {
   /** Extra discount in minor units (e.g. a redeemed discount code), added on top
    *  of the spot-level `discountPct`. The combined discount never exceeds rental. */
   extraDiscountMinor?: number;
+  /** Customer-facing delivery fee (funds the driver) added to the charge. */
+  deliveryFeeMinor?: number;
+  /** Optional / seasonal add-on packages total, added to the charge. */
+  addOnsMinor?: number;
 };
 
 export type Quote = {
@@ -34,6 +38,8 @@ export type Quote = {
   rentalMinor: number;
   discountMinor: number;
   waiverMinor: number;
+  deliveryFeeMinor: number;
+  addOnsMinor: number;
   depositMinor: number;
   creditAppliedMinor: number;
   totalMinor: number;
@@ -47,9 +53,11 @@ export function computeQuote(input: QuoteInput): Quote {
   const pctDiscountMinor = input.discountPct ? applyPct(rentalMinor, input.discountPct) : 0;
   const discountMinor = clamp(pctDiscountMinor + (input.extraDiscountMinor ?? 0), 0, rentalMinor);
   const waiverMinor = input.waiver ? (input.waiverPriceMinor ?? 0) : 0;
+  const deliveryFeeMinor = Math.max(0, Math.round(input.deliveryFeeMinor ?? 0));
+  const addOnsMinor = Math.max(0, Math.round(input.addOnsMinor ?? 0));
   const depositMinor = scaleMinor(input.depositMinor, quantity);
 
-  const subtotal = addMinor(rentalMinor, -discountMinor, waiverMinor);
+  const subtotal = addMinor(rentalMinor, -discountMinor, waiverMinor, deliveryFeeMinor, addOnsMinor);
   const creditAppliedMinor = clamp(input.walletCreditMinor ?? 0, 0, subtotal);
   const totalMinor = subtotal - creditAppliedMinor;
 
@@ -59,9 +67,87 @@ export function computeQuote(input: QuoteInput): Quote {
     rentalMinor,
     discountMinor,
     waiverMinor,
+    deliveryFeeMinor,
+    addOnsMinor,
     depositMinor,
     creditAppliedMinor,
     totalMinor,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Cancellation settlement (pay-for-days-used) — pure.
+//
+// A reservation is charged its full window up front. On cancellation the
+// customer keeps paying only for the days **consumed up to the cancellation
+// moment** (rental, with the original discount pro-rated); Kit Protection and the
+// refundable deposit hold are returned, and any wallet credit applied to the
+// now-waived days is restored. Mirrors computeQuote so the two always agree.
+// ---------------------------------------------------------------------------
+
+export type CancellationInput = {
+  dailyPriceMinor: number;
+  quantity: number;
+  startAt: number;
+  endAt: number;
+  cancelAt: number;
+  /** The figures recorded on the reservation at booking. */
+  rentalMinor: number;
+  discountMinor: number;
+  waiverMinor: number;
+  creditAppliedMinor: number;
+  totalMinor: number;
+  depositMinor: number;
+};
+
+export type CancellationSettlement = {
+  fullDays: number;
+  chargeableDays: number;
+  /** Rental retained for the days consumed (≤ original rental). */
+  retainedRentalMinor: number;
+  /** Spot/code discount, pro-rated to the retained rental. */
+  retainedDiscountMinor: number;
+  /** Net the customer keeps paying (retained rental − pro-rated discount); Kit Protection refunded. */
+  retainedChargeMinor: number;
+  /** Wallet credit returned to the customer for the waived days. */
+  creditRestoredMinor: number;
+  /** Cash refunded to the original payment method (unused rental days + Kit Protection). */
+  cashRefundMinor: number;
+  /** Refundable deposit hold released in full. */
+  depositReleaseMinor: number;
+};
+
+export function computeCancellationSettlement(input: CancellationInput): CancellationSettlement {
+  const quantity = Math.max(1, Math.floor(input.quantity));
+  const fullDays = billableDays(input.startAt, input.endAt);
+  const chargeableDays = elapsedBillableDays(input.startAt, input.cancelAt, input.endAt);
+
+  const retainedRentalMinor = clamp(
+    scaleMinor(input.dailyPriceMinor, chargeableDays * quantity),
+    0,
+    input.rentalMinor,
+  );
+  const retainedDiscountMinor =
+    input.rentalMinor > 0
+      ? Math.round((input.discountMinor * retainedRentalMinor) / input.rentalMinor)
+      : 0;
+  const retainedChargeMinor = Math.max(0, retainedRentalMinor - retainedDiscountMinor);
+
+  // Credit stays applied to the retained charge; the remainder returns to the wallet.
+  const retainedCreditMinor = clamp(input.creditAppliedMinor, 0, retainedChargeMinor);
+  const creditRestoredMinor = input.creditAppliedMinor - retainedCreditMinor;
+  const retainedCashMinor = retainedChargeMinor - retainedCreditMinor;
+  const cashRefundMinor = clamp(input.totalMinor - retainedCashMinor, 0, input.totalMinor);
+
+  return {
+    fullDays,
+    chargeableDays,
+    retainedRentalMinor,
+    retainedDiscountMinor,
+    retainedChargeMinor,
+    creditRestoredMinor,
+    cashRefundMinor,
+    depositReleaseMinor: input.depositMinor,
   };
 }
 

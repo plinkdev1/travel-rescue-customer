@@ -102,6 +102,11 @@ const feeConfig = v.object({
   storageFeePerDay: feeRule, // partner holding inventory
   servicerFee: feeRule, // per completed service job
   brandShareBps: v.number(), // sponsored-item revenue share
+  // Driver gig economics (full model, E11) — additive/optional; absent ⇒ flat legacy pay.
+  perKmMinor: v.optional(v.number()), // distance pay per km on driver legs
+  minDeliveryMinor: v.optional(v.number()), // minimum guaranteed earning per leg
+  urgencyPremiumBps: v.optional(v.number()), // surge premium on delivery legs (rescue urgency)
+  customerDeliveryFee: v.optional(feeRule), // what the CUSTOMER pays for delivery (funds the driver)
 });
 
 // Provider taxonomy (partner / driver / servicer signup — E10). One record per
@@ -552,6 +557,29 @@ export default defineSchema({
     .index("by_tenant_status", ["tenantId", "status"])
     .index("by_owner", ["ownerUserId"]),
 
+  /** Optional paid add-ons & special / seasonal packages a tenant can sell on top
+   *  of a rental (E-catalogue). Authored from Admin (catalogueAdmin.ts), surfaced
+   *  to the customer (listAddOns), and attached to a reservation at booking. */
+  addOns: defineTable({
+    tenantId: v.id("tenants"),
+    name: v.string(),
+    description: v.optional(v.string()),
+    kind: v.union(v.literal("addon"), v.literal("package"), v.literal("seasonal")),
+    priceMinor: v.number(),
+    depositMinor: v.optional(v.number()),
+    currency: v.string(),
+    imageUrl: v.optional(v.string()),
+    tierLevels: v.optional(v.array(v.number())), // which tiers can attach this (empty/absent ⇒ all)
+    availableFrom: v.optional(v.number()), // seasonal window start (epoch ms)
+    availableUntil: v.optional(v.number()), // seasonal window end (epoch ms)
+    brandId: v.optional(v.id("brands")), // partner brand behind the package
+    isSponsored: v.optional(v.boolean()),
+    active: v.boolean(),
+    sortOrder: v.number(),
+  })
+    .index("by_tenant", ["tenantId"])
+    .index("by_tenant_active", ["tenantId", "active"]),
+
   /** Free brand-supplied merch in the consumable layer — the Brand Drop (Addendum 1 §3.4). */
   brandDropItems: defineTable({
     tenantId: v.id("tenants"),
@@ -693,6 +721,12 @@ export default defineSchema({
     creditAppliedMinor: v.number(),
     totalMinor: v.number(),
     currency: v.string(),
+    // Delivery economics (E11 gig model) — additive/optional.
+    deliveryFeeMinor: v.optional(v.number()), // customer delivery fee (funds the driver)
+    tipMinor: v.optional(v.number()), // customer tip to the delivery driver
+    deliveryDistanceKm: v.optional(v.number()),
+    addOnIds: v.optional(v.array(v.id("addOns"))), // selected optional / seasonal packages
+    addOnsMinor: v.optional(v.number()), // total add-on charge added to the order
 
     status: reservationStatusValidator,
     physicalKitId: v.optional(v.id("physicalKits")),
@@ -771,6 +805,7 @@ export default defineSchema({
       v.literal("refund"),
       v.literal("payout"),
       v.literal("credit"),
+      v.literal("tip"), // customer tip routed to the delivery driver
     ),
     provider: v.union(
       v.literal("lemonsqueezy"),

@@ -47,3 +47,15 @@ export function billableDays(startAt: number, endAt: number): number {
   if (endAt <= startAt) return 1;
   return Math.max(1, Math.ceil((endAt - startAt) / DAY_MS));
 }
+
+/**
+ * Days already consumed when a rental is cancelled mid-window. Zero if cancelled
+ * at or before the window starts; otherwise the billable days from the start up
+ * to the cancellation moment (same ceil / min-one convention as `billableDays`),
+ * capped at the full booked window.
+ */
+export function elapsedBillableDays(startAt: number, cancelAt: number, endAt: number): number {
+  if (cancelAt <= startAt) return 0;
+  const consumed = billableDays(startAt, Math.min(cancelAt, endAt));
+  return Math.min(consumed, billableDays(startAt, endAt));
+}

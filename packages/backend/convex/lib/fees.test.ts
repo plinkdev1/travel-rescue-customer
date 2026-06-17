@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computePayouts, applyRule, bps, DEFAULT_FEE_CONFIG } from "./fees";
+import { computePayouts, applyRule, bps, computeDeliveryPay, DEFAULT_FEE_CONFIG } from "./fees";
 
 describe("fee/payout engine", () => {
   it("applies bps and fixed rules in minor units", () => {
@@ -51,5 +51,28 @@ describe("fee/payout engine", () => {
   it("exposes the headline commission as bps of rental", () => {
     const b = computePayouts({ rentalMinor: 10000, currency: "EUR", parties: {} });
     expect(b.platformCommissionMinor).toBe(bps(DEFAULT_FEE_CONFIG.platformCommissionBps, 10000));
+  });
+});
+
+describe("driver gig pay (full model)", () => {
+  it("pays base + distance + urgency surge on a delivery leg", () => {
+    const p = computeDeliveryPay({ rentalMinor: 5000, legType: "delivery", distanceKm: 4, config: DEFAULT_FEE_CONFIG });
+    expect(p.baseMinor).toBe(400); // base leg
+    expect(p.distanceMinor).toBe(360); // 4 km × €0.90
+    expect(p.surgeMinor).toBe(152); // 20% urgency on (400+360)
+    expect(p.minTopUpMinor).toBe(0); // already above the €7 floor
+    expect(p.totalMinor).toBe(912); // €9.12 — clearly beats a $3–4 trip
+  });
+
+  it("floors a short hop at the minimum guarantee", () => {
+    const p = computeDeliveryPay({ rentalMinor: 5000, legType: "delivery", distanceKm: 0, config: DEFAULT_FEE_CONFIG });
+    expect(p.minTopUpMinor).toBe(220); // 480 → floored to 700
+    expect(p.totalMinor).toBe(700); // €7 guaranteed even at zero distance
+  });
+
+  it("applies no urgency surge on a routine return pickup", () => {
+    const p = computeDeliveryPay({ rentalMinor: 5000, legType: "pickup", distanceKm: 4, config: DEFAULT_FEE_CONFIG });
+    expect(p.surgeMinor).toBe(0);
+    expect(p.totalMinor).toBe(760); // 400 + 360, above the floor
   });
 });

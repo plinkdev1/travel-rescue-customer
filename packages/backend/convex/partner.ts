@@ -12,6 +12,7 @@ import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
 import { settleReservationParties } from "./payouts";
+import { creditReferrerOnFirstCompletion } from "./referral";
 import { notify } from "./lib/notify";
 
 const STATUS_NOTE: Record<string, { title: string; body: string }> = {
@@ -125,7 +126,10 @@ export const advanceStatus = mutation({
     // Idempotent — driver legs + servicer jobs already settled themselves (E11).
     if (to === "completed") {
       const fresh = await ctx.db.get(r._id);
-      if (fresh) await settleReservationParties(ctx, fresh);
+      if (fresh) {
+        await settleReservationParties(ctx, fresh);
+        await creditReferrerOnFirstCompletion(ctx, fresh); // idempotent referral reward (legacy path parity)
+      }
     }
     return { ok: true, status: to };
   },

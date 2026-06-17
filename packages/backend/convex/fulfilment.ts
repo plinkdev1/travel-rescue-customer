@@ -20,6 +20,7 @@ import { assertTransition, type ReservationStatus } from "./lib/reservationState
 import { assertKitTransition, assertHopAllowedAtTier, isBadIntegrity, type Hop, type KitState, type SealIntegrity } from "./lib/custody";
 import { canDispense, canReceiveReturn, canOpenContents, type NodeRole } from "./lib/nodes";
 import { settleReservationParties } from "./payouts";
+import { creditReferrerOnFirstCompletion } from "./referral";
 
 async function logCustody(
   ctx: { db: any },
@@ -70,6 +71,10 @@ async function advanceReservation(
   // skips roles already paid), so the Admin "settle" action stays a safe no-op.
   if (next === "completed") {
     await settleReservationParties(ctx, r);
+    // Referral reward: if this user was referred, credit the referrer the moment
+    // their FIRST reservation completes (flips the pending referral → credited).
+    // Idempotent + guarded against double-crediting (lib in referral.ts).
+    await creditReferrerOnFirstCompletion(ctx, { ...r, status: next });
   }
 }
 

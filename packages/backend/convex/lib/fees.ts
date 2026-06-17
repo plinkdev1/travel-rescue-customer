@@ -34,6 +34,15 @@ export type FeeConfig = {
   servicerFee: FeeRule;
   /** Share of sponsored-item value paid back to the supplying brand (bps). */
   brandShareBps: number;
+  // --- Driver gig economics (full model, E11) — optional; absent ⇒ flat legacy pay. ---
+  /** Distance pay per km on a driver leg (minor units). */
+  perKmMinor?: number;
+  /** Minimum guaranteed earning per driver leg (minor units) — makes short hops worthwhile. */
+  minDeliveryMinor?: number;
+  /** Surge premium applied to delivery legs (bps) — a rescue is time-critical. */
+  urgencyPremiumBps?: number;
+  /** What the CUSTOMER pays for delivery (funds the driver, keeps platform margin intact). */
+  customerDeliveryFee?: FeeRule;
 };
 
 export const DEFAULT_FEE_CONFIG: FeeConfig = {
@@ -45,6 +54,12 @@ export const DEFAULT_FEE_CONFIG: FeeConfig = {
   storageFeePerDay: { kind: "fixed", value: 100 },
   servicerFee: { kind: "bps", value: 1200 }, // 12%
   brandShareBps: 500, // 5%
+  // Gig defaults: base €4 + €0.90/km + 20% urgency, floored at €7/leg → a kit
+  // delivery clears a $3–4 trip comfortably and scales with effort.
+  perKmMinor: 90,
+  minDeliveryMinor: 700,
+  urgencyPremiumBps: 2000,
+  customerDeliveryFee: { kind: "fixed", value: 0 }, // off by default; tenants opt in (seeded for the demo)
 };
 
 export type PayoutRole = "handler" | "returner" | "delivery" | "pickup" | "storage" | "servicer";
@@ -112,5 +127,57 @@ export function computePayouts(input: {
     providerTotalMinor,
     platformNetMinor: clamp(rental - providerTotalMinor, 0, rental),
     overAllocated: providerTotalMinor > rental,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Driver gig pay (full model, E11) — pure.
+//
+// A driver leg pays: base (deliveryFee / pickupFee) + distance (perKmMinor × km)
+// + an urgency surge on delivery legs, then floored at a minimum guarantee so even
+// a short hop is worth taking. Tips are handled separately (added to the driver's
+// payout at/after delivery). This is what makes a rescue-kit run pay better than a
+// $3–4 food trip while staying fair (it scales with distance + urgency).
+// ---------------------------------------------------------------------------
+
+export type DeliveryPay = {
+  legType: "delivery" | "pickup";
+  distanceKm: number;
+  baseMinor: number;
+  distanceMinor: number;
+  surgeMinor: number;
+  /** Top-up applied to reach the minimum guarantee (0 if already above). */
+  minTopUpMinor: number;
+  /** Total the driver earns for this leg, before tips. */
+  totalMinor: number;
+};
+
+export function computeDeliveryPay(input: {
+  rentalMinor: number;
+  legType: "delivery" | "pickup";
+  distanceKm?: number;
+  config?: Partial<FeeConfig>;
+}): DeliveryPay {
+  const config = { ...DEFAULT_FEE_CONFIG, ...input.config };
+  const rental = Math.max(0, Math.round(input.rentalMinor));
+  const km = Math.max(0, input.distanceKm ?? 0);
+
+  const baseMinor = applyRule(input.legType === "delivery" ? config.deliveryFee : config.pickupFee, rental);
+  const distanceMinor = Math.round((config.perKmMinor ?? 0) * km);
+  const preSurge = baseMinor + distanceMinor;
+  // Urgency surge only on the (time-critical) delivery leg; return pickups are routine.
+  const surgeBps = input.legType === "delivery" ? config.urgencyPremiumBps ?? 0 : 0;
+  const surgeMinor = bps(surgeBps, preSurge);
+  const beforeMin = preSurge + surgeMinor;
+  const minTopUpMinor = Math.max(0, (config.minDeliveryMinor ?? 0) - beforeMin);
+
+  return {
+    legType: input.legType,
+    distanceKm: km,
+    baseMinor,
+    distanceMinor,
+    surgeMinor,
+    minTopUpMinor,
+    totalMinor: beforeMin + minTopUpMinor,
   };
 }

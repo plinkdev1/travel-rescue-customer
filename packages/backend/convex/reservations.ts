@@ -9,8 +9,9 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { computeQuote } from "./lib/pricing";
+import { computeQuote, computeCancellationSettlement } from "./lib/pricing";
 import { applyPct } from "./lib/money";
+import { applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
 import { assertTransition } from "./lib/reservationStateMachine";
 import { providerContext } from "./payments";
 import { runPaymentOp } from "./lib/paymentAdapter";
@@ -20,6 +21,30 @@ import { PERMISSIONS } from "./lib/rbac";
 import { decrementSpotCapacity, restoreSpotCapacity } from "./lib/inventory";
 
 const DEFAULT_WAIVER_MINOR = 1000;
+
+/** Resolve selected add-ons → validated ids + total charge (tenant-scoped, active,
+ *  within any seasonal window, and valid for the tier level). */
+async function resolveAddOns(
+  ctx: any,
+  tenantId: Id<"tenants">,
+  tierLevel: number | undefined,
+  addOnIds: Id<"addOns">[] | undefined,
+): Promise<{ ids: Id<"addOns">[]; minor: number }> {
+  if (!addOnIds || addOnIds.length === 0) return { ids: [], minor: 0 };
+  const now = Date.now();
+  const ids: Id<"addOns">[] = [];
+  let minor = 0;
+  for (const id of addOnIds) {
+    const a = await ctx.db.get(id);
+    if (!a || a.tenantId !== tenantId || !a.active) continue;
+    if (a.availableFrom != null && a.availableFrom > now) continue;
+    if (a.availableUntil != null && a.availableUntil < now) continue;
+    if (a.tierLevels && a.tierLevels.length > 0 && tierLevel != null && !a.tierLevels.includes(tierLevel)) continue;
+    ids.push(id);
+    minor += a.priceMinor;
+  }
+  return { ids, minor };
+}
 
 export const priceQuote = query({
   args: {
@@ -32,6 +57,8 @@ export const priceQuote = query({
     discountCode: v.optional(v.string()),
     applyCredit: v.optional(v.boolean()),
     userId: v.optional(v.id("users")),
+    fulfillmentMode: v.optional(v.union(v.literal("spot_pickup"), v.literal("delivery"), v.literal("locker"))),
+    addOnIds: v.optional(v.array(v.id("addOns"))),
   },
   handler: async (ctx, args) => {
     const tier = await ctx.db.get(args.tierId);
@@ -95,7 +122,8 @@ export const priceQuote = query({
       (tenant?.verticalConfig?.waiverPriceMinor as number | undefined) ?? DEFAULT_WAIVER_MINOR,
     );
 
-    const quote = computeQuote({
+    const feeCfg = { ...DEFAULT_FEE_CONFIG, ...(tenant?.feeConfig ?? {}) };
+    const quoteInput = {
       dailyPriceMinor: tier.dailyPriceMinor,
       depositMinor: tier.depositMinor,
       startAt: args.startAt,
@@ -106,12 +134,19 @@ export const priceQuote = query({
       waiverPriceMinor,
       extraDiscountMinor,
       walletCreditMinor,
-    });
+    };
+    const deliveryFeeMinor =
+      args.fulfillmentMode === "delivery"
+        ? applyRule(feeCfg.customerDeliveryFee ?? { kind: "fixed", value: 0 }, computeQuote(quoteInput).rentalMinor)
+        : 0;
+    const addOns = await resolveAddOns(ctx, tier.tenantId, tier.level, args.addOnIds);
+    const quote = computeQuote({ ...quoteInput, deliveryFeeMinor, addOnsMinor: addOns.minor });
 
     return {
       ...quote,
       currency,
       appliedCode,
+      appliedAddOnIds: addOns.ids,
       tier: {
         _id: tier._id,
         level: tier.level,
@@ -149,6 +184,7 @@ export const createReservation = mutation({
     returnRegionId: v.optional(v.id("serviceRegions")),
     returnSpotId: v.optional(v.id("spots")),
     deliveryDriverId: v.optional(v.id("users")),
+    addOnIds: v.optional(v.array(v.id("addOns"))),
   },
   handler: async (ctx, args) => {
     const tier = await ctx.db.get(args.tierId);
@@ -205,7 +241,8 @@ export const createReservation = mutation({
       extraDiscountMinor = codeDoc.kind === "percent" ? applyPct(rentalForCode, codeDoc.value) : codeDoc.value;
     }
 
-    const q = computeQuote({
+    const feeCfg = { ...DEFAULT_FEE_CONFIG, ...(tenant?.feeConfig ?? {}) };
+    const quoteInput = {
       dailyPriceMinor: tier.dailyPriceMinor,
       depositMinor: tier.depositMinor,
       startAt: args.startAt,
@@ -216,7 +253,13 @@ export const createReservation = mutation({
       waiverPriceMinor,
       extraDiscountMinor,
       walletCreditMinor,
-    });
+    };
+    const deliveryFeeMinor =
+      args.fulfillmentMode === "delivery"
+        ? applyRule(feeCfg.customerDeliveryFee ?? { kind: "fixed", value: 0 }, computeQuote(quoteInput).rentalMinor)
+        : 0;
+    const addOns = await resolveAddOns(ctx, tier.tenantId, tier.level, args.addOnIds);
+    const q = computeQuote({ ...quoteInput, deliveryFeeMinor, addOnsMinor: addOns.minor });
 
     const now = Date.now();
     const qr = `RES-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -273,6 +316,9 @@ export const createReservation = mutation({
       rentalMinor: q.rentalMinor,
       depositMinor: q.depositMinor,
       waiverMinor: q.waiverMinor,
+      deliveryFeeMinor: q.deliveryFeeMinor,
+      addOnIds: addOns.ids,
+      addOnsMinor: q.addOnsMinor,
       discountMinor: q.discountMinor,
       creditAppliedMinor: q.creditAppliedMinor,
       totalMinor: q.totalMinor,
@@ -310,8 +356,13 @@ export const createReservation = mutation({
  *  location, destination, and party names. Powers the customer Track screen and
  *  updates in real time via Convex subscriptions (E12 / §13.3 loop). */
 /**
- * Cancel a reservation (the owner, or staff with reservations:write). Only legal from
- * pre-dispense states (enforced by the state machine), and restores spot stock.
+ * Cancel a reservation (the owner, or staff with reservations:write). Only legal
+ * from pre-dispense states (enforced by the state machine). The customer keeps
+ * paying only for the **days consumed up to now** (rental, discount pro-rated);
+ * Kit Protection and the deposit hold are refunded/released, wallet credit on the
+ * waived days is restored, and spot stock is freed. Money math lives in the pure
+ * `computeCancellationSettlement` (lib/pricing.ts); cash moves through the
+ * tenant's active provider (test-mode safe with no live key).
  */
 export const cancel = mutation({
   args: { actorUserId: v.id("users"), reservationId: v.id("reservations") },
@@ -320,14 +371,176 @@ export const cancel = mutation({
     if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
     if (r.userId !== actorUserId) await requireActor(ctx, actorUserId, PERMISSIONS.RESERVATIONS_WRITE);
     const next = assertTransition(r.status, "cancelled"); // throws if not cancellable
+    const now = Date.now();
+
+    const tier = await ctx.db.get(r.tierId);
+    const settlement = computeCancellationSettlement({
+      dailyPriceMinor: tier?.dailyPriceMinor ?? 0,
+      quantity: r.quantity,
+      startAt: r.startAt,
+      endAt: r.endAt,
+      cancelAt: now,
+      rentalMinor: r.rentalMinor,
+      discountMinor: r.discountMinor,
+      waiverMinor: r.waiverMinor,
+      creditAppliedMinor: r.creditAppliedMinor,
+      totalMinor: r.totalMinor,
+      depositMinor: r.depositMinor,
+    });
+
     await ctx.db.patch(reservationId, {
       status: next,
-      timeline: [...r.timeline, { status: next, at: Date.now(), byUserId: actorUserId, note: "Cancelled" }],
+      timeline: [
+        ...r.timeline,
+        {
+          status: next,
+          at: now,
+          byUserId: actorUserId,
+          note:
+            settlement.chargeableDays > 0
+              ? `Cancelled — charged ${settlement.chargeableDays}/${settlement.fullDays} day(s); refunded ${settlement.cashRefundMinor} ${r.currency} minor`
+              : "Cancelled — full refund",
+        },
+      ],
     });
+
     if (r.fulfillmentMode === "spot_pickup" && r.spotId) {
       await restoreSpotCapacity(ctx, r.spotId, r.tierId, r.quantity);
     }
-    return { ok: true };
+
+    // Money movement through the tenant's ACTIVE provider (labelled test mode with no live key).
+    const tenant = await ctx.db.get(r.tenantId);
+    const pctx = tenant
+      ? await providerContext(ctx, tenant)
+      : { provider: "lemonsqueezy" as const, live: false, mode: "test" as const, merchantOfRecord: true };
+    const provider = pctx.provider;
+    const key = r.qrCode ?? reservationId;
+
+    // Refund the unused rental days + Kit Protection to the card.
+    if (settlement.cashRefundMinor > 0) {
+      const refund = runPaymentOp({ provider, op: "refund", live: pctx.live, idempotencyKey: key });
+      await ctx.db.insert("payments", {
+        reservationId,
+        type: "refund",
+        provider,
+        amountMinor: settlement.cashRefundMinor,
+        currency: r.currency,
+        providerRef: refund.providerRef,
+        status: "succeeded",
+        createdAt: now,
+      });
+    }
+
+    // Release the deposit hold if one is still outstanding.
+    const pays = await ctx.db
+      .query("payments")
+      .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
+      .collect();
+    const hasOutstandingHold =
+      pays.some((p) => p.type === "deposit_hold") &&
+      !pays.some((p) => p.type === "deposit_release" || p.type === "deposit_capture");
+    if (hasOutstandingHold && settlement.depositReleaseMinor > 0) {
+      const rel = runPaymentOp({ provider, op: "release_deposit", live: pctx.live, idempotencyKey: key });
+      await ctx.db.insert("payments", {
+        reservationId,
+        type: "deposit_release",
+        provider,
+        amountMinor: settlement.depositReleaseMinor,
+        currency: r.currency,
+        providerRef: rel.providerRef,
+        status: "released",
+        createdAt: now,
+      });
+    }
+
+    // Restore wallet credit applied to the now-waived days.
+    if (settlement.creditRestoredMinor > 0) {
+      const u = await ctx.db.get(r.userId);
+      if (u) await ctx.db.patch(u._id, { walletCreditMinor: u.walletCreditMinor + settlement.creditRestoredMinor });
+    }
+
+    await notify(ctx, {
+      userId: r.userId,
+      type: "reservation_cancelled",
+      title: "Reservation cancelled",
+      body:
+        settlement.chargeableDays > 0
+          ? `Cancelled. You were charged for ${settlement.chargeableDays} day(s); the remaining days and your deposit were refunded.`
+          : "Cancelled and fully refunded, including your deposit.",
+      data: { reservationId },
+    });
+
+    return {
+      ok: true,
+      chargeableDays: settlement.chargeableDays,
+      fullDays: settlement.fullDays,
+      retainedChargeMinor: settlement.retainedChargeMinor,
+      cashRefundMinor: settlement.cashRefundMinor,
+      depositReleaseMinor: settlement.depositReleaseMinor,
+      creditRestoredMinor: settlement.creditRestoredMinor,
+      currency: r.currency,
+    };
+  },
+});
+
+/**
+ * Customer tip to the delivery driver (E11 gig model). Charged through the tenant's
+ * active provider (test-mode safe), recorded in the payments ledger, and paid
+ * straight to the driver as a `tip` payout. Accumulates on the reservation and
+ * flows into the driver's earnings.
+ */
+export const tipDriver = mutation({
+  args: { userId: v.id("users"), reservationId: v.id("reservations"), amountMinor: v.number() },
+  handler: async (ctx, { userId, reservationId, amountMinor }) => {
+    const r = await ctx.db.get(reservationId);
+    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    if (r.userId !== userId) throw new ConvexError({ code: "FORBIDDEN" });
+    const driverId = r.deliveryDriverId;
+    if (!driverId) throw new ConvexError({ code: "NO_DRIVER_TO_TIP" });
+    const amt = Math.max(0, Math.round(amountMinor));
+    if (amt === 0) return { ok: true, tipMinor: r.tipMinor ?? 0 };
+
+    const now = Date.now();
+    const tenant = await ctx.db.get(r.tenantId);
+    const pctx = tenant
+      ? await providerContext(ctx, tenant)
+      : { provider: "lemonsqueezy" as const, live: false, mode: "test" as const, merchantOfRecord: true };
+    const charge = runPaymentOp({
+      provider: pctx.provider,
+      op: "charge",
+      live: pctx.live,
+      idempotencyKey: `${r.qrCode ?? reservationId}-tip-${now}`,
+    });
+    await ctx.db.insert("payments", {
+      reservationId,
+      type: "tip",
+      provider: pctx.provider,
+      amountMinor: amt,
+      currency: r.currency,
+      providerRef: charge.providerRef,
+      status: "succeeded",
+      createdAt: now,
+    });
+    await ctx.db.insert("payouts", {
+      tenantId: r.tenantId,
+      reservationId,
+      payeeUserId: driverId,
+      payeeRole: "tip",
+      amountMinor: amt,
+      currency: r.currency,
+      status: "paid",
+      createdAt: now,
+    });
+    const tipMinor = (r.tipMinor ?? 0) + amt;
+    await ctx.db.patch(reservationId, { tipMinor });
+    await notify(ctx, {
+      userId: driverId,
+      type: "tip_received",
+      title: "You received a tip",
+      body: "A customer added a tip for your delivery. Nice work!",
+      data: { reservationId },
+    });
+    return { ok: true, tipMinor };
   },
 });
 

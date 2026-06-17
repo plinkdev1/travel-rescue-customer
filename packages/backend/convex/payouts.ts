@@ -10,7 +10,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { computePayouts, applyRule, DEFAULT_FEE_CONFIG, type FeeRule } from "./lib/fees";
+import { computePayouts, applyRule, computeDeliveryPay, DEFAULT_FEE_CONFIG, type FeeRule } from "./lib/fees";
 import { requireActor } from "./lib/adminAuth";
 import { PERMISSIONS } from "./lib/rbac";
 
@@ -141,12 +141,21 @@ export const ratePreview = query({
     if (caps.has("storage")) add("storage", config.storageFeePerDay, "per day");
     if (type === "servicer" || caps.has("qc_inspector")) add("servicer", config.servicerFee, "per job");
 
+    // Full gig-pay illustration for delivery-capable providers (base + distance + surge, floored).
+    const sampleDistanceKm = 3;
+    const deliveryGig =
+      caps.has("delivery") || caps.has("courier")
+        ? computeDeliveryPay({ rentalMinor: sample, legType: "delivery", distanceKm: sampleDistanceKm, config: tenant?.feeConfig })
+        : null;
+
     return {
       currency: tenant?.defaultCurrency ?? "EUR",
       sampleRentalMinor: sample,
       providerType: type ?? null,
       capabilities: [...caps],
       rates,
+      sampleDistanceKm,
+      deliveryGig,
     };
   },
 });

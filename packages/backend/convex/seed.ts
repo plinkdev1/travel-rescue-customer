@@ -155,6 +155,12 @@ export const run = internalMutation({
       storageFeePerDay: { kind: "fixed", value: 100 },
       servicerFee: { kind: "bps", value: 1200 }, // 12% per service job
       brandShareBps: 500, // 5% sponsored-item share
+      // Driver gig economics (full model, E11): base + €0.90/km + 20% urgency, floored
+      // at €7/leg; customer pays €6 for delivery (funds the driver, margin intact).
+      perKmMinor: 90,
+      minDeliveryMinor: 700,
+      urgencyPremiumBps: 2000,
+      customerDeliveryFee: { kind: "fixed", value: 600 },
     };
 
     // --- Tenant -----------------------------------------------------------
@@ -330,6 +336,11 @@ export const run = internalMutation({
     const lumen = await ctx.db.insert("brands", { tenantId, name: "Lumen Care", partnershipType: "free_supply_for_marketing", tierLevelsAllowed: [1, 2, 3], status: "active", analyticsOptIn: true });
     const atelier = await ctx.db.insert("brands", { tenantId, name: "Atelier Verre", partnershipType: "consignment", tierLevelsAllowed: [4], status: "active", analyticsOptIn: false });
     const stride = await ctx.db.insert("brands", { tenantId, name: "Stride&", partnershipType: "paid_placement", tierLevelsAllowed: [2, 3, 4], status: "active", analyticsOptIn: true });
+
+    // --- Optional add-ons & seasonal packages (white-label authoring demo) ------
+    await ctx.db.insert("addOns", { tenantId, name: "Airport fast-track delivery", description: "Skip the wait — your kit meets you on arrival.", kind: "addon", priceMinor: 900, currency: "EUR", active: true, sortOrder: 1 });
+    await ctx.db.insert("addOns", { tenantId, name: "Baby rescue kit", description: "Nappies, wipes, a change of babygrows and travel essentials.", kind: "package", priceMinor: 2500, currency: "EUR", tierLevels: [2, 3, 4], active: true, sortOrder: 2 });
+    await ctx.db.insert("addOns", { tenantId, name: "Ski week pack", description: "Thermal base layers, gloves and goggles.", kind: "seasonal", priceMinor: 4500, currency: "EUR", brandId: stride, isSponsored: true, availableFrom: Date.UTC(2026, 0, 1), availableUntil: Date.UTC(2026, 11, 31), active: true, sortOrder: 3 });
 
     // --- Kit items + tier composition ------------------------------------
     const sizeVar = [{ type: "size", options: ["S", "M", "L", "XL", "XXL"] }];
@@ -808,9 +819,21 @@ export const run = internalMutation({
     });
 
     const v2Tiers = await ctx.db.query("tiers").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    // Per-tier component price book (bag/clothing/footwear). Tiers 1–3 use the
+    // shared default book; the level-4 Luxury tier scales the level-3 numbers up
+    // ~1.5× so the richer kit carries a richer per-component daily/buyout/deposit.
+    type CompPrice = { dailyMinor: number; buyoutMinor: number; depositMinor: number; replacementMinor: number };
+    const scaleCompPrice = (p: CompPrice, factor: number): CompPrice => ({
+      dailyMinor: Math.round(p.dailyMinor * factor),
+      buyoutMinor: Math.round(p.buyoutMinor * factor),
+      depositMinor: Math.round(p.depositMinor * factor),
+      replacementMinor: Math.round(p.replacementMinor * factor),
+    });
+    const componentPricingForLevel = (level: number, comp: "bag" | "clothing" | "footwear"): CompPrice =>
+      level >= 4 ? scaleCompPrice(DEFAULT_COMPONENT_PRICING[comp], 1.5) : DEFAULT_COMPONENT_PRICING[comp];
     for (const tier of v2Tiers) {
       for (const comp of ["bag", "clothing", "footwear"] as const) {
-        const p = DEFAULT_COMPONENT_PRICING[comp];
+        const p = componentPricingForLevel(tier.level, comp);
         await ctx.db.insert("componentPricing", { tenantId, tierId: tier._id, componentType: comp, dailyMinor: p.dailyMinor, buyoutMinor: p.buyoutMinor, depositMinor: p.depositMinor, replacementMinor: p.replacementMinor });
       }
       for (const size of ["S", "M", "L"] as const) {
