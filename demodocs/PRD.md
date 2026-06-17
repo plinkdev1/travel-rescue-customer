@@ -1,7 +1,7 @@
-# Rebound — Product Requirements Document (PRD)
+# Travel Rescue — Product Requirements Document (PRD)
 
-**Working brand:** Rebound
-**One-line:** *luggage-storage platforms holds your bags. Rebound gets you back on your feet when they're gone.*
+**Working brand:** Travel Rescue
+**One-line:** *luggage-storage platforms holds your bags. Travel Rescue gets you back on your feet when they're gone.*
 **Document owner:** (you) — Product
 **Status:** v1.0 — build-ready brief for the engineering/Claude Code agent
 **Last updated:** 2026-06-12
@@ -14,7 +14,7 @@ This PRD describes a **multi-sided marketplace platform** built as a **monorepo*
 
 The visual target is **pixel-and-feel parity with the luggage-storage platforms app** (screenshots provided separately). The source/canonical locale is **English**; the provided screenshots are Portuguese only because that was the reviewer's device locale. Treat **EN as canonical** and ship **i18n** with ~15–20 locales layered on top (PT being one of them).
 
-Anywhere this document says "mirror luggage-storage platforms," it means: replicate the **interaction pattern, layout, spacing, and component behaviour**, but with Rebound's content/domain (renting an emergency essentials kit, not storing bags) and Rebound's own assets. Do not copy the reference design's literal logo, photography, or trademarked copy.
+Anywhere this document says "mirror luggage-storage platforms," it means: replicate the **interaction pattern, layout, spacing, and component behaviour**, but with Travel Rescue's content/domain (renting an emergency essentials kit, not storing bags) and Travel Rescue's own assets. Do not copy the reference design's literal logo, photography, or trademarked copy.
 
 ---
 
@@ -24,12 +24,12 @@ Anywhere this document says "mirror luggage-storage platforms," it means: replic
 Travellers regularly lose access to their belongings mid-trip: theft, mugging, lost/delayed checked luggage, airline mishandling, or simply being stranded between accommodation. In those moments they need a **fast, local, ready-to-go bundle of essentials** — clothes, hygiene products, basic shoes, a bag to carry it all — so they can stay functional and get themselves home or back on track. Today this is solved by panic-buying across multiple shops in an unfamiliar city, in an unfamiliar language, often without their cards.
 
 ### 1.2 The product
-Rebound is an **on-demand rental of pre-packed "rescue" kit bags**. A traveller in trouble opens the app, finds a nearby **spot** (a partner café / shop / hotel / locker, or a Rebound-operated point) or requests **delivery**, picks a **tier/bundle** sized to their need and budget, and within minutes has a bag of essentials. They use it for the duration of their crisis and **return it** (or keep consumables) at the end.
+Travel Rescue is an **on-demand rental of pre-packed "rescue" kit bags**. A traveller in trouble opens the app, finds a nearby **spot** (a partner café / shop / hotel / locker, or a Travel Rescue-operated point) or requests **delivery**, picks a **tier/bundle** sized to their need and budget, and within minutes has a bag of essentials. They use it for the duration of their crisis and **return it** (or keep consumables) at the end.
 
 ### 1.3 Why this is the *inverse* of luggage-storage platforms — and a companion to it
 luggage-storage platforms runs a **luggage-storage** marketplace: it uses **existing local infrastructure** (cafés, shops, hotels, lockers) as **storage providers**, exactly like short-stay and ride-hailing marketplaces use existing housing and cars. The customer **drops off** their bags.
 
-Rebound runs the **mirror image**: the same partner infrastructure becomes **dispensing/return points**, and the customer **receives** a kit instead of dropping one off. Same network shape, same operating model, opposite direction of value. This makes Rebound:
+Travel Rescue runs the **mirror image**: the same partner infrastructure becomes **dispensing/return points**, and the customer **receives** a kit instead of dropping one off. Same network shape, same operating model, opposite direction of value. This makes Travel Rescue:
 - a **natural new vertical** that slots onto a luggage-storage platforms-style network with minimal new infrastructure, and
 - a credible **acquisition target / strategic companion** for the wider luggage-storage category
 
@@ -40,7 +40,7 @@ Rebound runs the **mirror image**: the same partner infrastructure becomes **dis
 ### 1.5 Monetisation thesis (revenue surfaces to model)
 - **Rental fee** per kit per day (tiered).
 - **Refundable deposit** (held, released on return).
-- **Optional damage/loss waiver** (luggage-storage platforms-style "Proteção de mala" → Rebound "Kit Protection").
+- **Optional damage/loss waiver** (luggage-storage platforms-style "Proteção de mala" → Travel Rescue "Kit Protection").
 - **Brand partnerships:** apparel/hygiene/footwear brands **pay to place** (or supply for free in exchange for marketing) their products in tiers. Higher tiers = premium brands. Sponsored/brand-supplied items carry a flag and analytics.
 - **Provider commission / spot revenue share** (the café earns per handover, like luggage-storage platforms points).
 - **Service-provider take rate** (laundry/repair/replacement partners that service returned kits).
@@ -50,15 +50,15 @@ Rebound runs the **mirror image**: the same partner infrastructure becomes **dis
 
 ## 2. Naming & brand
 
-**Chosen product name: Rebound.**
+**Chosen product name: Travel Rescue.**
 
 Rationale: it is the literal conceptual inverse of *luggage-storage platforms* (you *bounce back* / *rebound* from a setback), it natively communicates recovery, it is short and brandable, and it gives an instant pitch line for the application. The dotted-bubble logo motif and indigo identity stay deliberately **luggage-storage platforms-adjacent** so the strategic-companion story reads at a glance.
 
 **Brand modes (support both in config):**
-- **Standalone:** "Rebound" — our own brand for the PoC and for direct go-to-market.
+- **Standalone:** "Travel Rescue" — our own brand for the PoC and for direct go-to-market.
 - **White-label / partner-vertical:** the same platform re-skinned per tenant (e.g. "Acme Rescue", "Vesta Rescue", "Lumen Rescue"). Theme + name + locale set are tenant-configurable (see §6 multi-tenant config and §7 theming).
 
-Alternative names kept on record (if "Rebound" is unavailable for trademark): **Spare**, **Tideover**, **Kit**, **Restash**.
+Alternative names kept on record (if "Travel Rescue" is unavailable for trademark): **Spare**, **Tideover**, **Kit**, **Restash**.
 
 ---
 
@@ -68,9 +68,9 @@ Four surfaces over **one shared Convex backend** (one-backend, many-apps marketp
 
 | # | Surface | Persona | Platform | Build order |
 |---|---------|---------|----------|-------------|
-| 1 | **Rebound (Customer app)** | Traveller in need | React Native + Expo (iOS, Android, + web export for shareable demo) | **First** |
-| 2 | **Rebound Admin + Merchant portal** | Platform ops + brand/merchant partners | Next.js web (desktop) | **Second** |
-| 3 | **Rebound Partner (Storage/Agent app)** | Spot staff / agents handing out & receiving kits | React Native + Expo (mobile) | **Third** |
+| 1 | **Travel Rescue (Customer app)** | Traveller in need | React Native + Expo (iOS, Android, + web export for shareable demo) | **First** |
+| 2 | **Travel Rescue Admin + Merchant portal** | Platform ops + brand/merchant partners | Next.js web (desktop) | **Second** |
+| 3 | **Travel Rescue Partner (Storage/Agent app)** | Spot staff / agents handing out & receiving kits | React Native + Expo (mobile) | **Third** |
 | — | **Shared backend** | — | Convex (DB, functions, real-time, auth, files, scheduling) | Built incrementally alongside #1 |
 
 **Providers decision (resolved):** we split provider personas by **where the work happens**, not by label:
@@ -190,7 +190,7 @@ The schema is **multi-tenant and vertical-configurable** from day one (so a clot
 **`addresses`** — saved addresses (Google Places backed).
 - `userId`, `label`, `formatted`, `placeId`, `geo`, `components`, `isDefault`.
 
-**`spots`** — dispensing/return points (café/shop/hotel/locker/Rebound-operated). The marketplace supply.
+**`spots`** — dispensing/return points (café/shop/hotel/locker/Travel Rescue-operated). The marketplace supply.
 - `tenantId`, `ownerUserId?`, `name`, `type` (`cafe` | `shop` | `hotel` | `locker` | `operated`), `description`, `photos[]` (storageIds), `geo`, `placeId`, `addressFormatted`, `hours` (structured weekly + `open24h` bool), `status` (`active` | `paused` | `pending`), `onlineBookingRequired` (bool), `capacity` (kits on hand by tier), `ratingAvg`, `ratingCount`, `badges[]` (`travellers_choice` | `new` | `eco`), `discountPct?`, `priceFromMinor`, `walkMinutesCache?`, `serviceRegionId`, `stripeAccountId?` (Connect). Indexes: by tenant, by geohash, by status, by serviceRegion.
 
 **`serviceRegions`** — operational cities/zones (Lisbon, London…).
@@ -275,7 +275,7 @@ returned → disputed (damage/loss → deposit capture flow)
 ### 7.2 Payments, deposits & waiver
 - **Rental fee** charged on confirm (Stripe PaymentIntent or PayPal order).
 - **Deposit** taken as a **manual-capture hold** (authorize on confirm, capture only on damage/loss, otherwise release on `returned`). Display clearly as "refundable".
-- **Kit Protection (waiver)** — optional line item that caps/!waives customer liability (luggage-storage platforms "Proteção de mala €10 000" → Rebound "Kit Protection up to €X"). Mutually-exclusive-ish with deposit capture logic.
+- **Kit Protection (waiver)** — optional line item that caps/!waives customer liability (luggage-storage platforms "Proteção de mala €10 000" → Travel Rescue "Kit Protection up to €X"). Mutually-exclusive-ish with deposit capture logic.
 - **Wallet credit** from referrals ("Refer & earn") applies before card.
 - **Stripe Connect**: spot providers and service partners are connected accounts; payouts = revenue share per completed reservation, logged in `payments`.
 - **Free cancellation before check-in** → full refund + deposit hold released (mirror image 6 "Cancelamento gratuito").
@@ -284,7 +284,7 @@ returned → disputed (damage/loss → deposit capture flow)
 ### 7.3 i18n & theming
 - EN canonical catalogue in `packages/i18n`; ~15–20 locales (incl. PT-PT, PT-BR, ES, FR, IT, DE, NL, JA, etc.). Locale switch in Profile (image 3 "Línguas") and auth sheet.
 - All currency/date/number formatting locale-aware. Dates render like luggage-storage platforms ("ter., 16/06") per locale.
-- **Theming** = tenant token overrides (colours/font/logo) consumed by `packages/ui`. Standalone = Rebound indigo; white-label tenants override.
+- **Theming** = tenant token overrides (colours/font/logo) consumed by `packages/ui`. Standalone = Travel Rescue indigo; white-label tenants override.
 
 ### 7.4 Notifications
 - **Push** (Expo) + **email** (Resend) + **in-app centre**, for: account creation, email/phone verification, reservation confirmed, dispatched ("Kit dispatched! Pick up any time before 8pm" — mirror image 12), agent en route / arriving ("2 min away"), return reminder, deposit released, review request, marketing (opt-in only).
@@ -301,7 +301,7 @@ returned → disputed (damage/loss → deposit capture flow)
 
 ---
 
-## 8. Customer app (Rebound) — detailed spec  ← BUILD FIRST
+## 8. Customer app (Travel Rescue) — detailed spec  ← BUILD FIRST
 
 Platform: Expo (iOS/Android + web export). This is the priority deliverable and the heart of the demo.
 
@@ -314,14 +314,14 @@ Top app bar (persistent) mirroring luggage-storage platforms: **brand mark** + i
 Plus modal/stack flows: **Booking flow**, **Spot detail**, **Auth sheet**, **How-it-works modal**, **Chat**, **Live tracking**, **Review**.
 
 ### 8.2 Splash / launch
-- Full-indigo splash with white circular Rebound bubble mark (mirror image 1). Hydrate session, locale, tenant theme, then route to Home.
+- Full-indigo splash with white circular Travel Rescue bubble mark (mirror image 1). Hydrate session, locale, tenant theme, then route to Home.
 
 ### 8.3 Home / Discover
 - **Top:** brand bar + **location pill** ("Where do you need a kit?") + **date pill**.
 - **Map** full-bleed with kit-bag markers, clustering, recenter FAB; selecting a marker shows a mini spot card (image 13).
 - **Draggable bottom sheet:** heading "N spots in {city}", then **dynamic sections** (config-driven, mirror the reference design's home):
   - "Traveller's choice" carousel of spot cards (plum ribbon, rating pill, discount pill, "Open 24h", "from €X/day") — images 14–15.
-  - "How Rebound works" carousel (3 cards w/ dot indicators) — images 16–18.
+  - "How Travel Rescue works" carousel (3 cards w/ dot indicators) — images 16–18.
   - **Delivery promo** card ("Travel light — get a rescue kit delivered", "New" badge, CTA) — image 19.
   - Trust/social block ("Trusted by N travellers", social links) — image 20.
 - **Dynamic home sections are tenant-configurable** (highlight tiers/brands/spots/services) per the b2b-adaptable requirement.
@@ -343,7 +343,7 @@ Top **segmented progress bar**, back/close circular buttons, sticky bottom CTA t
 
 ### 8.6 Spot detail page (mirror images 4–6)
 - Image header + **"How it works"** info button (opens modal images 7–8).
-- Bold title, status row ("Open 24h · Every day"), discount pill, "New on Rebound".
+- Bold title, status row ("Open 24h · Every day"), discount pill, "New on Travel Rescue".
 - "Online booking required — pay online to access" note.
 - Collapsible **opening hours**.
 - **Reviews module:** big average (e.g. "5.0 · 4 reviews"), ★ histogram, "Traveller's choice" plum card, review cards (avatar, name, "1 day ago", stars), **"See all N reviews"**.
@@ -352,7 +352,7 @@ Top **segmented progress bar**, back/close circular buttons, sticky bottom CTA t
 - Favourite (♡) toggle.
 
 ### 8.7 Delivery surface (mirror images 19, 21)
-- Hero ("Use Rebound delivery to get a rescue kit without leaving where you are"), location input "Where should we deliver?", "Use current location", CTA "Book a delivery". Feeds into booking flow with `fulfillmentMode = delivery` and **live agent tracking**.
+- Hero ("Use Travel Rescue delivery to get a rescue kit without leaving where you are"), location input "Where should we deliver?", "Use current location", CTA "Book a delivery". Feeds into booking flow with `fulfillmentMode = delivery` and **live agent tracking**.
 
 ### 8.8 Bookings
 - Tabs: **Upcoming / Active / Past**. Each card: tier, dates, spot/delivery, status chip, QR, primary action (Get directions / Track agent / Start return / Leave review). **Favourites** sub-section (spots/brands/agents).
@@ -433,7 +433,7 @@ Instrument a single event bus (Convex `events` table or a provider like PostHog)
 - **Rental:** `tier.dailyPriceMinor × days × quantity`.
 - **Deposit:** `tier.depositMinor` (refundable hold).
 - **Kit Protection (waiver):** optional `waiverMinor`.
-- **Discounts/promos:** spot `discountPct`, "New on Rebound", referral credit.
+- **Discounts/promos:** spot `discountPct`, "New on Travel Rescue", referral credit.
 - **Brand partnerships:** `paid_placement` (brand pays to be in tiers) or `free_supply_for_marketing` (free stock for exposure) or `consignment`; sponsored items flagged + measured.
 - **Provider revenue share:** payout per completed reservation (Connect).
 - **Service-partner take rate** on servicing jobs.
@@ -523,14 +523,14 @@ A reviewer can, from the seeded demo: open the app → see the indigo luggage-st
 - Subscription/"travel insurance bundle" tier; B2B/corporate travel accounts.
 - Whether to expose a light web view for spot owners vs Partner-app-only.
 
-## 18. Appendix — terminology map (luggage-storage platforms → Rebound)
-| luggage-storage platforms | Rebound |
+## 18. Appendix — terminology map (luggage-storage platforms → Travel Rescue)
+| luggage-storage platforms | Travel Rescue |
 |--------|---------|
 | Store your bags | Get a rescue kit |
 | Storage point / locker / café (provider) | **Spot** (dispensing & return point) |
 | "What will you store?" (sizes) | "Choose your kit" (**Tiers 1–4**) |
 | Bag protection €10 000 | **Kit Protection** |
-| luggage-storage platforms Delivery (send bags ahead) | **Rebound Delivery** (kit delivered to you) |
+| luggage-storage platforms Delivery (send bags ahead) | **Travel Rescue Delivery** (kit delivered to you) |
 | Traveller's choice | Traveller's choice (kept) |
 | Reserve this locker | **Reserve this spot** |
 | Refer & earn $5 | Refer & earn €5 (kept) |

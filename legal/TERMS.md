@@ -3,7 +3,7 @@
 > **⚠️ DRAFT — NOT LEGAL ADVICE. Lawyer sign-off required before use.** Rental + refundable deposits +
 > damage waiver + cross-border consumer law make this jurisdiction-sensitive. Fill `[Developer]`
 > (legal entity), `[Developer contact]`, governing law, and validate per market. Prices/amounts come
-> from `demodocs/Rebound_Catalogue_and_Pricing_Spec.md` and are illustrative.
+> from `demodocs/Travel Rescue_Catalogue_and_Pricing_Spec.md` and are illustrative.
 
 **Provider:** [Developer] ("we"). **Contact:** [Developer contact]. **Effective:** [date].
 
