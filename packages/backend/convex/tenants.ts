@@ -4,7 +4,7 @@
  * reskins all three apps with zero code edits (epic E1).
  */
 import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { publicQuery } from "./lib/functions";
 import { resolveTenant, publicTenant } from "./lib/tenant";
 
 const selector = {
@@ -13,13 +13,13 @@ const selector = {
 };
 
 /** Full client-safe tenant config (branding, feature flags, fulfillment, payments selection). */
-export const getCurrent = query({
+export const getCurrent = publicQuery({
   args: selector,
   handler: async (ctx, args) => publicTenant(await resolveTenant(ctx, args)),
 });
 
 /** Just the theming payload — small + cacheable, read on every app launch. */
-export const getTheme = query({
+export const getTheme = publicQuery({
   args: selector,
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);

@@ -7,12 +7,14 @@
  * until the apps adopt nodes.
  */
 import { ConvexError, v } from "convex/values";
-import { query, mutation, internalMutation, type MutationCtx } from "./_generated/server";
+import { internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { resolveTenant } from "./lib/tenant";
-import { requireActor } from "./lib/adminAuth";
-import { PERMISSIONS } from "./lib/rbac";
+import { getInTenant, isOperationsStaff, requireNodeAccess, worksAtNode } from "./lib/access";
+import { publicQuery, staffMutation, staffQuery } from "./lib/functions";
 import { distanceMeters, walkMinutes, encodeGeohash } from "./lib/geo";
+import { PERMISSIONS } from "./lib/rbac";
+import { resolveTenant } from "./lib/tenant";
+import { boundedText, latLng, pageSize } from "./lib/validators";
 import {
   canDispense,
   canReceiveReturn,
@@ -74,42 +76,52 @@ function nodeView(n: Doc<"nodes">, origin?: { lat: number; lng: number }) {
  * Customer-facing: nodes a traveller can use, filtered by role (default a place
  * that can hand over a kit — dispense_point / locker), ranked by distance.
  */
-export const nearby = query({
+export const nearby = publicQuery({
   args: { ...selector, regionId: v.optional(v.id("serviceRegions")), role: v.optional(roleArg), origin: v.optional(geoArg), limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
+    const origin = args.origin !== undefined ? latLng(args.origin, "origin") : undefined;
     const rows = (await ctx.db.query("nodes").withIndex("by_tenant", (q) => q.eq("tenantId", t._id)).collect()).filter(
       (n) =>
         n.status === "active" &&
         (!args.regionId || n.serviceRegionId === args.regionId) &&
         (args.role ? n.roles.includes(args.role) : canDispense(n.roles as NodeRole[])),
     );
-    const decorated = rows.map((n) => nodeView(n, args.origin));
+    const decorated = rows.map((n) => nodeView(n, origin));
     decorated.sort((a, b) => {
       if (a.distanceMeters != null && b.distanceMeters != null) return a.distanceMeters - b.distanceMeters;
       return b.ratingAvg - a.ratingAvg;
     });
-    return decorated.slice(0, args.limit ?? 50);
+    return decorated.slice(0, pageSize(args.limit, 200, 50));
   },
 });
 
-/** Admin/ops: list nodes for a tenant (optionally by region or trust tier). */
-export const list = query({
-  args: { ...selector, regionId: v.optional(v.id("serviceRegions")), trustTier: v.optional(v.union(v.literal("trusted"), v.literal("sealed_only"))) },
+/**
+ * Staff: the nodes of the caller's tenant, in any status (optionally by region or
+ * trust tier) — every node for the back office, their own for a node's owner or
+ * staff.
+ */
+export const list = staffQuery({
+  permission: PERMISSIONS.SPOTS_MANAGE,
+  args: { regionId: v.optional(v.id("serviceRegions")), trustTier: v.optional(v.union(v.literal("trusted"), v.literal("sealed_only"))) },
   handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const rows = (await ctx.db.query("nodes").withIndex("by_tenant", (q) => q.eq("tenantId", t._id)).collect()).filter(
-      (n) => (!args.regionId || n.serviceRegionId === args.regionId) && (!args.trustTier || n.trustTier === args.trustTier),
+    const all = await isOperationsStaff(ctx, ctx.user);
+    const rows = (await ctx.db.query("nodes").withIndex("by_tenant", (q) => q.eq("tenantId", ctx.user.tenantId)).collect()).filter(
+      (n) =>
+        (all || worksAtNode(ctx.user, n)) &&
+        (!args.regionId || n.serviceRegionId === args.regionId) &&
+        (!args.trustTier || n.trustTier === args.trustTier),
     );
     return rows.map((n) => nodeView(n));
   },
 });
 
-export const get = query({
+/** A live node, as a traveller sees it. A paused or pending node is not public. */
+export const get = publicQuery({
   args: { nodeId: v.id("nodes") },
   handler: async (ctx, { nodeId }) => {
     const n = await ctx.db.get(nodeId);
-    return n ? nodeView(n) : null;
+    return n !== null && n.status === "active" ? nodeView(n) : null;
   },
 });
 
@@ -170,20 +182,30 @@ export const migrateFromSpots = internalMutation({
   handler: async (ctx, args) => migrateSpots(ctx, args.tenantId),
 });
 
-/* ── Admin: node & trust CRUD (R10) ───────────────────────────────────────── */
+/* ── Node & trust management ──────────────────────────────────────────────── */
 
-/** Admin-triggered spots→nodes backfill (idempotent), guarded by RBAC. */
-export const migrate = mutation({
-  args: { actorUserId: v.id("users") },
-  handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.SPOTS_MANAGE);
-    return migrateSpots(ctx, actor.tenantId);
+/** Trust settings decide who may open a kit, so only the back office changes them. */
+async function requireBackOffice(ctx: Parameters<typeof isOperationsStaff>[0], user: Doc<"users">): Promise<void> {
+  if (!(await isOperationsStaff(ctx, user))) throw new ConvexError({ code: "FORBIDDEN", required: PERMISSIONS.OPERATIONS_ALL });
+}
+
+/** Back-office spots→nodes backfill for the caller's tenant (idempotent). */
+export const migrate = staffMutation({
+  permission: PERMISSIONS.SPOTS_MANAGE,
+  audit: "nodes.migrate_from_spots",
+  args: {},
+  handler: async (ctx) => {
+    await requireBackOffice(ctx, ctx.user);
+    const result = await migrateSpots(ctx, ctx.user.tenantId);
+    await ctx.audit({ entityType: "tenants", entityId: ctx.user.tenantId, metadata: result });
+    return result;
   },
 });
 
-export const create = mutation({
+export const create = staffMutation({
+  permission: PERMISSIONS.SPOTS_MANAGE,
+  audit: "nodes.create",
   args: {
-    actorUserId: v.id("users"),
     name: v.string(),
     type: nodeTypeArg,
     trustTier: trustTierArg,
@@ -193,37 +215,41 @@ export const create = mutation({
     addressFormatted: v.string(),
   },
   handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.SPOTS_MANAGE);
+    await requireBackOffice(ctx, ctx.user);
+    await getInTenant(ctx, ctx.user.tenantId, args.serviceRegionId);
     // The cardinal rule: a sealed_only node may hold only sealed-safe roles.
     if (!nodeConfigValid(args.trustTier, args.roles as NodeRole[])) {
       throw new ConvexError({ code: "INVALID_NODE_CONFIG", message: "A sealed-only node may hold only sealed-safe roles (no assembly/QC/concierge)." });
     }
+    const geo = latLng(args.geo, "geo");
     const nodeId = await ctx.db.insert("nodes", {
-      tenantId: actor.tenantId,
+      tenantId: ctx.user.tenantId,
       serviceRegionId: args.serviceRegionId,
-      name: args.name,
+      name: boundedText(args.name, { field: "name", min: 2, max: 80 }),
       type: args.type,
       trustTier: args.trustTier,
-      roles: args.roles as NodeRole[],
-      geo: args.geo,
-      geohash: encodeGeohash(args.geo.lat, args.geo.lng),
-      addressFormatted: args.addressFormatted,
+      roles: [...new Set(args.roles)] as NodeRole[],
+      geo,
+      geohash: encodeGeohash(geo.lat, geo.lng),
+      addressFormatted: boundedText(args.addressFormatted, { field: "addressFormatted", min: 3, max: 200 }),
       hours: { open24h: true, days: [] },
       status: "active",
       capacityBySku: {},
-      ratingAvg: 5,
+      ratingAvg: 0,
       ratingCount: 0,
       badges: [],
       priceFromMinor: 0,
       isPlatformOwned: args.trustTier === "trusted",
     });
+    await ctx.audit({ entityType: "nodes", entityId: nodeId, metadata: { trustTier: args.trustTier, roles: args.roles } });
     return { ok: true, nodeId };
   },
 });
 
-export const update = mutation({
+export const update = staffMutation({
+  permission: PERMISSIONS.SPOTS_MANAGE,
+  audit: "nodes.update",
   args: {
-    actorUserId: v.id("users"),
     nodeId: v.id("nodes"),
     name: v.optional(v.string()),
     trustTier: v.optional(trustTierArg),
@@ -231,18 +257,24 @@ export const update = mutation({
     status: v.optional(nodeStatusArg),
   },
   handler: async (ctx, args) => {
-    await requireActor(ctx, args.actorUserId, PERMISSIONS.SPOTS_MANAGE);
-    const node = await ctx.db.get(args.nodeId);
-    if (!node) throw new ConvexError({ code: "NODE_NOT_FOUND" });
+    // A node's owner may rename it and pause or resume it; its trust tier and
+    // roles — what it is allowed to do with a kit — are the back office's call.
+    const node = await requireNodeAccess(ctx, ctx.user, args.nodeId);
+    if (args.trustTier !== undefined || args.roles !== undefined) await requireBackOffice(ctx, ctx.user);
     const trustTier = (args.trustTier ?? node.trustTier) as TrustTier;
-    const roles = (args.roles ?? node.roles) as NodeRole[];
+    const roles = (args.roles !== undefined ? [...new Set(args.roles)] : node.roles) as NodeRole[];
     if (!nodeConfigValid(trustTier, roles)) {
       throw new ConvexError({ code: "INVALID_NODE_CONFIG", message: "A sealed-only node may hold only sealed-safe roles (no assembly/QC/concierge)." });
     }
-    const patch: Record<string, unknown> = { trustTier, roles };
-    if (args.name !== undefined) patch.name = args.name;
-    if (args.status !== undefined) patch.status = args.status;
+    const patch: Partial<Doc<"nodes">> = { trustTier, roles };
+    if (args.name !== undefined) patch.name = boundedText(args.name, { field: "name", min: 2, max: 80 });
+    if (args.status !== undefined) {
+      // Approving a pending node is a back-office decision.
+      if (node.status === "pending" && args.status !== "pending") await requireBackOffice(ctx, ctx.user);
+      patch.status = args.status;
+    }
     await ctx.db.patch(node._id, patch);
+    await ctx.audit({ entityType: "nodes", entityId: node._id, metadata: { changed: Object.keys(args).filter((k) => k !== "nodeId") } });
     return { ok: true };
   },
 });

@@ -125,23 +125,25 @@ export const staffQuery = tag(
  * A privileged write. `audit` names the action (e.g. `"reservation.refund"`).
  * The handler should call `ctx.audit({ entityType, entityId, metadata })` with
  * the record it changed; if it does not, a generic entry is written on success,
- * so no privileged write can go unrecorded.
+ * so no privileged write can go unrecorded. `audit: null` is reserved for
+ * high-frequency telemetry (a courier's location pings), which is not an
+ * administrative act and would bury the entries that are.
  */
 export const staffMutation = tag(
   customMutation(mutation, {
     args: {},
-    input: async (ctx, _args, options: { permission: Permission; audit: string }) => {
+    input: async (ctx, _args, options: { permission: Permission; audit: string | null }) => {
       const user = await requireStaff(ctx, options.permission);
       let recorded = false;
       const audit = async (entry: AuditEntry) => {
         recorded = true;
-        await writeAudit(ctx, user, entry.action ?? options.audit, entry);
+        await writeAudit(ctx, user, entry.action ?? options.audit ?? "unnamed", entry);
       };
       return {
         ctx: { user, audit },
         args: {},
         onSuccess: async () => {
-          if (!recorded) {
+          if (!recorded && options.audit !== null) {
             await writeAudit(ctx, user, options.audit, { entityType: "tenant", entityId: user.tenantId });
           }
         },

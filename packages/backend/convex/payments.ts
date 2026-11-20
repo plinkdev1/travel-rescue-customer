@@ -8,12 +8,14 @@
  * with no key it runs in labelled test mode so the loop works keyless.
  */
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import type { Doc, Id } from "./_generated/dataModel";
-import { requireActor } from "./lib/adminAuth";
-import { PERMISSIONS } from "./lib/rbac";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { getInTenant, requireReservation } from "./lib/access";
+import { staffMutation, userQuery } from "./lib/functions";
 import { runPaymentOp, type PaymentOp } from "./lib/paymentAdapter";
 import type { PaymentProvider } from "./lib/payments";
+import { PERMISSIONS } from "./lib/rbac";
+import { minorAmount } from "./lib/validators";
 
 export type ProviderContext = {
   provider: PaymentProvider;
@@ -27,16 +29,13 @@ export type ProviderContext = {
  * when the active provider's integration carries a secret **and** is set to live
  * mode in Admin → Integrations; otherwise everything is test mode.
  */
-export async function providerContext(
-  ctx: { db: any },
-  tenant: Doc<"tenants">,
-): Promise<ProviderContext> {
+export async function providerContext(ctx: QueryCtx, tenant: Doc<"tenants">): Promise<ProviderContext> {
   const provider = tenant.paymentConfig.activeProvider as PaymentProvider;
-  const integ = await ctx.db
+  const integration = await ctx.db
     .query("integrations")
-    .withIndex("by_tenant_service", (q: any) => q.eq("tenantId", tenant._id).eq("service", provider))
+    .withIndex("by_tenant_service", (q) => q.eq("tenantId", tenant._id).eq("service", provider))
     .unique();
-  const live = !!integ?.secretCiphertext && integ.enabled && integ.mode === "live";
+  const live = integration !== null && integration.secretCiphertext !== undefined && integration.enabled && integration.mode === "live";
   return {
     provider,
     live,
@@ -47,7 +46,7 @@ export async function providerContext(
 
 /** Record one provider op into the payments ledger (idempotency-keyed by ref). */
 async function recordOp(
-  ctx: { db: any },
+  ctx: MutationCtx,
   reservation: Doc<"reservations">,
   pctx: ProviderContext,
   op: PaymentOp,
@@ -61,27 +60,27 @@ async function recordOp(
   });
   const id = await ctx.db.insert("payments", {
     reservationId: reservation._id,
-    type: result.ledgerType as any,
+    type: result.ledgerType as Doc<"payments">["type"],
     provider: result.provider,
     amountMinor,
     currency: reservation.currency,
     providerRef: result.providerRef,
-    status: result.status as any,
+    status: result.status,
     createdAt: Date.now(),
   });
   return { id, result };
 }
 
-/** Active-provider + deposit state for a reservation (Admin detail + customer transparency). */
-export const lifecycle = query({
+/**
+ * Provider + deposit state + ledger for a reservation: its customer (their own
+ * money) or back-office staff. Providers on the job do not see the ledger.
+ */
+export const lifecycle = userQuery({
   args: { reservationId: v.id("reservations") },
   handler: async (ctx, { reservationId }) => {
-    const r = await ctx.db.get(reservationId);
-    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
-    const tenant = await ctx.db.get(r.tenantId);
-    const pctx = tenant
-      ? await providerContext(ctx, tenant)
-      : { provider: "lemonsqueezy" as PaymentProvider, live: false, mode: "test" as const, merchantOfRecord: true };
+    const { reservation: r } = await requireReservation(ctx, ctx.user, reservationId, ["customer", "staff"]);
+    const tenant = (await ctx.db.get(r.tenantId))!;
+    const pctx = await providerContext(ctx, tenant);
 
     const rows = await ctx.db
       .query("payments")
@@ -111,34 +110,31 @@ export const lifecycle = query({
 });
 
 /** Capture (part of) the held deposit — damage/loss — through the active provider. */
-export const captureDeposit = mutation({
-  args: { actorUserId: v.id("users"), reservationId: v.id("reservations"), amountMinor: v.optional(v.number()) },
+export const captureDeposit = staffMutation({
+  permission: PERMISSIONS.DEPOSIT_MANAGE,
+  audit: "deposit.capture",
+  args: { reservationId: v.id("reservations"), amountMinor: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.DEPOSIT_MANAGE);
-    const r = await ctx.db.get(args.reservationId);
-    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    const r = await getInTenant(ctx, ctx.user.tenantId, args.reservationId);
     const existing = await ctx.db
       .query("payments")
       .withIndex("by_reservation", (q) => q.eq("reservationId", r._id))
       .collect();
+    const hold = existing.find((p) => p.type === "deposit_hold");
+    if (hold === undefined) throw new ConvexError({ code: "NO_DEPOSIT_HOLD" });
     if (existing.some((p) => p.type === "deposit_capture" || p.type === "deposit_release")) {
       throw new ConvexError({ code: "DEPOSIT_ALREADY_SETTLED" });
     }
-    const tenant = await ctx.db.get(r.tenantId);
-    const pctx = await providerContext(ctx, tenant!);
-    const amount = Math.min(args.amountMinor ?? r.depositMinor, r.depositMinor);
+    const amount =
+      args.amountMinor === undefined ? hold.amountMinor : minorAmount(args.amountMinor, { field: "amountMinor", min: 1, max: hold.amountMinor });
+    const tenant = (await ctx.db.get(r.tenantId))!;
+    const pctx = await providerContext(ctx, tenant);
     const { result } = await recordOp(ctx, r, pctx, "capture_deposit", amount);
-    // Mark the original hold as captured.
-    const hold = existing.find((p) => p.type === "deposit_hold");
-    if (hold) await ctx.db.patch(hold._id, { status: "captured" });
-    await ctx.db.insert("auditLogs", {
-      tenantId: r.tenantId,
-      actorUserId: actor._id,
-      action: "deposit.capture",
+    await ctx.db.patch(hold._id, { status: "captured" });
+    await ctx.audit({
       entityType: "reservations",
-      entityId: String(r._id),
-      metadata: { amountMinor: amount, provider: result.provider, mode: result.mode },
-      createdAt: Date.now(),
+      entityId: r._id,
+      metadata: { amountMinor: amount, currency: r.currency, provider: result.provider, mode: result.mode },
     });
     return { ok: true, amountMinor: amount, provider: result.provider, mode: result.mode };
   },

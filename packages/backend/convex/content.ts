@@ -1,11 +1,12 @@
 /**
- * Content-driven onboarding + guided tours + discount validation (epics E2/E3/E5).
+ * Content-driven onboarding + guided tours (epics E2/E3). Public by nature: this
+ * is the brand's own copy, shown before anyone signs in.
  * All content is authored in Admin and stored per-app, so each surface shows
  * branded onboarding on first launch and replayable tours from a dedicated page,
  * and new tours/slides appear without an app release.
  */
 import { v } from "convex/values";
-import { query } from "./_generated/server";
+import { publicQuery } from "./lib/functions";
 import { resolveTenant } from "./lib/tenant";
 
 const appValidator = v.union(
@@ -21,7 +22,7 @@ const selector = {
   slug: v.optional(v.string()),
 };
 
-export const onboarding = query({
+export const onboarding = publicQuery({
   args: { app: appValidator, ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
@@ -43,7 +44,7 @@ export const onboarding = query({
   },
 });
 
-export const tours = query({
+export const tours = publicQuery({
   args: { app: appValidator, ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
@@ -62,34 +63,5 @@ export const tours = query({
         repeatable: tour.repeatable,
         steps: [...tour.steps].sort((a, b) => a.order - b.order),
       }));
-  },
-});
-
-/** Validate a discount code for the funnel (does not redeem; redemption is at checkout). */
-export const validateDiscount = query({
-  args: { code: v.string(), ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    if (!t.paymentConfig.discountCodesEnabled) {
-      return { valid: false as const, reason: "DISABLED" as const };
-    }
-    const code = await ctx.db
-      .query("discountCodes")
-      .withIndex("by_tenant_code", (q) => q.eq("tenantId", t._id).eq("code", args.code))
-      .unique();
-    if (!code || !code.active) return { valid: false as const, reason: "NOT_FOUND" as const };
-    if (code.expiresAt != null && code.expiresAt <= Date.now()) {
-      return { valid: false as const, reason: "EXPIRED" as const };
-    }
-    if (code.maxRedemptions != null && code.redeemedCount >= code.maxRedemptions) {
-      return { valid: false as const, reason: "EXHAUSTED" as const };
-    }
-    return {
-      valid: true as const,
-      code: code.code,
-      kind: code.kind,
-      value: code.value,
-      currency: code.currency ?? null,
-    };
   },
 });

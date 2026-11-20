@@ -6,17 +6,19 @@
  * around the centre. The tenant's existing tiers / SKUs / pricing / feeConfig apply
  * to the new market automatically. See docs/ADD-A-MARKET.md.
  */
-import { ConvexError, v } from "convex/values";
-import { mutation } from "./_generated/server";
-import { requireActor } from "./lib/adminAuth";
-import { PERMISSIONS } from "./lib/rbac";
+import { v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import { staffMutation } from "./lib/functions";
 import { encodeGeohash } from "./lib/geo";
+import { PERMISSIONS } from "./lib/rbac";
+import { boundedList, boundedText, count, countryCode, currencyCode, latLng, localeCode, optionalText } from "./lib/validators";
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 
-export const scaffoldMarket = mutation({
+export const scaffoldMarket = staffMutation({
+  permission: PERMISSIONS.REGIONS_MANAGE,
+  audit: "market.scaffold",
   args: {
-    actorUserId: v.id("users"),
     country: v.string(), // ISO 3166-1 alpha-2
     countryName: v.optional(v.string()),
     regionName: v.string(),
@@ -27,55 +29,51 @@ export const scaffoldMarket = mutation({
     dispensePoints: v.optional(v.number()), // sealed-only points to seed (1..10, default 3)
   },
   handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.REGIONS_MANAGE);
-    const tenantId = actor.tenantId;
+    const tenantId = ctx.user.tenantId;
+    const country = countryCode(args.country);
+    const currency = currencyCode(args.currency);
+    const regionName = boundedText(args.regionName, { field: "regionName", min: 2, max: 80 });
+    const countryName = optionalText(args.countryName, { field: "countryName", max: 80 }) ?? country;
+    const center = latLng(args.center, "center");
+    const bounds = { ne: latLng(args.bounds.ne, "bounds.ne"), sw: latLng(args.bounds.sw, "bounds.sw") };
+    const locales = boundedList(args.locales ?? ["en"], { field: "locales", min: 1, max: 12 }).map((l) => localeCode(l, "locales"));
+    const points = count(args.dispensePoints ?? 3, { field: "dispensePoints", min: 1, max: 10 });
 
     // 1. Enable the country.
     const existingCountry = await ctx.db
       .query("countries")
-      .withIndex("by_tenant_code", (q) => q.eq("tenantId", tenantId).eq("code", args.country))
+      .withIndex("by_tenant_code", (q) => q.eq("tenantId", tenantId).eq("code", country))
       .unique();
-    if (existingCountry) await ctx.db.patch(existingCountry._id, { enabled: true });
-    else
-      await ctx.db.insert("countries", {
-        tenantId, code: args.country, name: args.countryName ?? args.country,
-        currency: args.currency, defaultLocale: args.locales?.[0] ?? "en", enabled: true,
-      });
+    if (existingCountry !== null) await ctx.db.patch(existingCountry._id, { enabled: true });
+    else await ctx.db.insert("countries", { tenantId, code: country, name: countryName, currency, defaultLocale: locales[0], enabled: true });
 
     // 2. Create the service region.
     const regionId = await ctx.db.insert("serviceRegions", {
-      tenantId, name: args.regionName, cityName: args.regionName, country: args.country,
-      currency: args.currency, centerGeo: args.center, bounds: args.bounds,
-      locales: args.locales ?? ["en"], active: true,
+      tenantId, name: regionName, cityName: regionName, country, currency, centerGeo: center, bounds, locales, active: true,
     });
 
     // 3. Starter node topology (price-from = the tenant's cheapest tier).
     const tiers = await ctx.db.query("tiers").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
-    const priceFromMinor = tiers.length ? Math.min(...tiers.map((t) => t.dailyPriceMinor)) : 0;
+    const priceFromMinor = tiers.length > 0 ? Math.min(...tiers.map((t) => t.dailyPriceMinor)) : 0;
     const hours = { open24h: true, days: [] as { day: number; closed?: boolean; open?: string; close?: string }[] };
-    const mkNode = (name: string, type: any, trustTier: "trusted" | "sealed_only", roles: any[], dx: number, dy: number) => {
-      const geo = { lat: args.center.lat + dy, lng: args.center.lng + dx };
+    const mkNode = (name: string, type: Doc<"nodes">["type"], trustTier: Doc<"nodes">["trustTier"], roles: Doc<"nodes">["roles"], dx: number, dy: number) => {
+      const geo = { lat: center.lat + dy, lng: center.lng + dx };
       return ctx.db.insert("nodes", {
         tenantId, serviceRegionId: regionId, name, type, trustTier, roles, geo,
-        geohash: encodeGeohash(geo.lat, geo.lng), addressFormatted: `${name}, ${args.regionName}`,
+        geohash: encodeGeohash(geo.lat, geo.lng), addressFormatted: `${name}, ${regionName}`,
         hours, status: "active", ratingAvg: 0, ratingCount: 0, badges: [],
         priceFromMinor, isPlatformOwned: trustTier === "trusted",
       });
     };
 
-    const hubId = await mkNode(`${args.regionName} Hub`, "warehouse", "trusted", ["assembly_hub", "qc_hub", "dispense_point", "return_point"], 0, 0);
-    const n = Math.max(1, Math.min(args.dispensePoints ?? 3, 10));
+    const hubId = await mkNode(`${regionName} Hub`, "warehouse", "trusted", ["assembly_hub", "qc_hub", "dispense_point", "return_point"], 0, 0);
     const pointIds: string[] = [];
-    for (let i = 0; i < n; i++) {
-      const ang = (2 * Math.PI * i) / n;
-      pointIds.push(await mkNode(`${args.regionName} Point ${i + 1}`, "shop", "sealed_only", ["dispense_point", "return_point"], Math.cos(ang) * 0.01, Math.sin(ang) * 0.01));
+    for (let i = 0; i < points; i++) {
+      const angle = (2 * Math.PI * i) / points;
+      pointIds.push(await mkNode(`${regionName} Point ${i + 1}`, "shop", "sealed_only", ["dispense_point", "return_point"], Math.cos(angle) * 0.01, Math.sin(angle) * 0.01));
     }
 
-    await ctx.db.insert("auditLogs", {
-      tenantId, actorUserId: actor._id, action: "market.scaffold", entityType: "serviceRegions",
-      entityId: regionId, metadata: { country: args.country, region: args.regionName, nodes: 1 + n }, createdAt: Date.now(),
-    });
-
-    return { ok: true, regionId, hubId, pointIds, nodesCreated: 1 + n };
+    await ctx.audit({ entityType: "serviceRegions", entityId: regionId, metadata: { country, region: regionName, nodes: 1 + points } });
+    return { ok: true, regionId, hubId, pointIds, nodesCreated: 1 + points };
   },
 });

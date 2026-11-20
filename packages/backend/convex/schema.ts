@@ -135,6 +135,10 @@ export const providerProfile = v.object({
       v.literal("concierge"),
     ),
   ),
+  // What the operator has approved this provider to do. A provider may switch
+  // their own capabilities on and off, but only within this set (absent ⇒ the
+  // capabilities they had when the rule was introduced).
+  approvedCapabilities: v.optional(v.array(v.string())),
   serviceTypes: v.optional(
     v.array(v.union(v.literal("laundry"), v.literal("repair"), v.literal("replace"), v.literal("recycle"))),
   ),
@@ -295,6 +299,9 @@ export default defineSchema({
     // Picture URL from a social sign-in; an uploaded avatar (`avatarStorageId`) wins.
     avatarUrl: v.optional(v.string()),
     isDemo: v.optional(v.boolean()),
+    // A guest record a host created for a walk-in traveller with no phone (host.ts).
+    // It has no credentials and can never be signed in to.
+    isWalkIn: v.optional(v.boolean()),
     // Set by an administrator (users.manage). A disabled account cannot sign in and
     // every function refuses it; its sessions are ended when it is disabled.
     disabledAt: v.optional(v.number()),
@@ -701,7 +708,8 @@ export default defineSchema({
   })
     .index("by_kit", ["physicalKitId"])
     .index("by_reservation", ["reservationId"])
-    .index("by_node", ["nodeId"]),
+    .index("by_node", ["nodeId"])
+    .index("by_tenant_created", ["tenantId", "createdAt"]),
 
   // -------------------------------------------------------------------------
   // Core order object & money
@@ -798,9 +806,17 @@ export default defineSchema({
         byUserId: v.optional(v.id("users")),
       }),
     ),
+    // Chosen by the app for one booking attempt: sending the same request twice
+    // (a double tap, a retry after a lost response) returns the first booking.
+    clientRequestId: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
+    .index("by_user_request", ["userId", "clientRequestId"])
+    .index("by_delivery_driver", ["deliveryDriverId"])
+    .index("by_return_driver", ["returnDriverId"])
+    .index("by_handler", ["handlerUserId"])
+    .index("by_returner", ["returnerUserId"])
     .index("by_spot", ["spotId"])
     .index("by_agent", ["agentId"])
     .index("by_status", ["status"])
@@ -1217,6 +1233,18 @@ export default defineSchema({
   })
     .index("by_tenant", ["tenantId"])
     .index("by_tenant_code", ["tenantId", "code"]),
+
+  /**
+   * A discount code a customer has entered and the server has accepted. Quotes
+   * and bookings apply only a claimed code, so the only way to test a code is the
+   * rate-limited `discounts.claim` — a price quote cannot be used to guess codes.
+   */
+  discountClaims: defineTable({
+    userId: v.id("users"),
+    discountCodeId: v.id("discountCodes"),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+  }).index("by_user", ["userId"]),
 
   referrals: defineTable({
     tenantId: v.id("tenants"),

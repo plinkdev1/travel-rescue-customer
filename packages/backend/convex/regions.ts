@@ -4,26 +4,21 @@
  * with live spot counts to drive the location picker + map default viewport.
  */
 import { ConvexError, v } from "convex/values";
-import { query } from "./_generated/server";
+import { publicQuery } from "./lib/functions";
 import { resolveTenant } from "./lib/tenant";
 
-export const list = query({
+/** The regions a brand is live in. (Inactive regions are listed for staff by `admin.listRegionsAdmin`.) */
+export const list = publicQuery({
   args: {
     tenantId: v.optional(v.id("tenants")),
     slug: v.optional(v.string()),
-    includeInactive: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
-    const regions = args.includeInactive
-      ? await ctx.db
-          .query("serviceRegions")
-          .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
-          .collect()
-      : await ctx.db
-          .query("serviceRegions")
-          .withIndex("by_tenant_active", (q) => q.eq("tenantId", t._id).eq("active", true))
-          .collect();
+    const regions = await ctx.db
+      .query("serviceRegions")
+      .withIndex("by_tenant_active", (q) => q.eq("tenantId", t._id).eq("active", true))
+      .collect();
 
     const out = [];
     for (const r of regions) {
@@ -55,11 +50,11 @@ export const list = query({
   },
 });
 
-export const get = query({
+export const get = publicQuery({
   args: { regionId: v.id("serviceRegions") },
   handler: async (ctx, { regionId }) => {
     const r = await ctx.db.get(regionId);
-    if (!r) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId });
+    if (r === null || !r.active) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId });
     return r;
   },
 });

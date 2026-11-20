@@ -140,3 +140,66 @@ export function displayName(user: Doc<"users"> | null, fallback: string): string
 export function firstName(user: Doc<"users"> | null, fallback: string): string {
   return displayName(user, fallback).split(/\s+/)[0];
 }
+
+// ---------------------------------------------------------------------------
+// Places of work
+// ---------------------------------------------------------------------------
+
+/** Back-office staff: may act on any spot, node and job of their tenant. */
+export async function isOperationsStaff(ctx: QueryCtx, user: Doc<"users">): Promise<boolean> {
+  return await userCan(ctx, user, PERMISSIONS.OPERATIONS_ALL);
+}
+
+/** Is this the user's own node — they own it, or it is where they work? */
+export function worksAtNode(user: Doc<"users">, node: Doc<"nodes">): boolean {
+  return node.ownerUserId === user._id || user.providerProfile?.homeNodeId === node._id;
+}
+
+/**
+ * A node of the caller's tenant that the caller may act at: their own node, or
+ * any node for back-office staff. A node of another tenant is NOT_FOUND; a node
+ * of the same tenant that is not theirs is NOT_YOUR_NODE.
+ */
+export async function requireNodeAccess(ctx: QueryCtx, user: Doc<"users">, nodeId: Id<"nodes">): Promise<Doc<"nodes">> {
+  const node = await getInTenant(ctx, user.tenantId, nodeId);
+  if (worksAtNode(user, node) || (await isOperationsStaff(ctx, user))) return node;
+  throw new ConvexError({ code: "NOT_YOUR_NODE" });
+}
+
+/** A spot of the caller's tenant that the caller owns (or any spot, for back-office staff). */
+export async function requireSpotAccess(ctx: QueryCtx, user: Doc<"users">, spotId: Id<"spots">): Promise<Doc<"spots">> {
+  const spot = await getInTenant(ctx, user.tenantId, spotId);
+  if (spot.ownerUserId === user._id || (await isOperationsStaff(ctx, user))) return spot;
+  throw new ConvexError({ code: "NOT_YOUR_SPOT" });
+}
+
+/** The node the user works at, if any. */
+export async function homeNodeOf(ctx: QueryCtx, user: Doc<"users">): Promise<Doc<"nodes"> | null> {
+  const nodeId = user.providerProfile?.homeNodeId;
+  if (nodeId === undefined) return null;
+  const node = await ctx.db.get(nodeId);
+  return node !== null && node.tenantId === user.tenantId ? node : null;
+}
+
+/** The regions a provider works in: their node's, and those of the spots and nodes they own. */
+export async function workRegionsOf(ctx: QueryCtx, user: Doc<"users">): Promise<Set<Id<"serviceRegions">>> {
+  const regions = new Set<Id<"serviceRegions">>();
+  const home = await homeNodeOf(ctx, user);
+  if (home !== null) regions.add(home.serviceRegionId);
+  for (const spot of await ctx.db.query("spots").withIndex("by_owner", (q) => q.eq("ownerUserId", user._id)).collect()) {
+    regions.add(spot.serviceRegionId);
+  }
+  for (const node of await ctx.db.query("nodes").withIndex("by_owner", (q) => q.eq("ownerUserId", user._id)).collect()) {
+    regions.add(node.serviceRegionId);
+  }
+  return regions;
+}
+
+/**
+ * A location blurred to roughly a kilometre — what a provider sees of a
+ * customer's destination before they have accepted the job.
+ */
+export function approximate(geo: { lat: number; lng: number } | null | undefined): { lat: number; lng: number } | null {
+  if (geo === null || geo === undefined) return null;
+  return { lat: Math.round(geo.lat * 100) / 100, lng: Math.round(geo.lng * 100) / 100 };
+}

@@ -5,10 +5,13 @@
  * flag; `get` returns the spot detail with recent reviews.
  */
 import { ConvexError, v } from "convex/values";
-import { query } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import { firstName } from "./lib/access";
+import { publicQuery } from "./lib/functions";
 import { distanceMeters, walkMinutes, geohashesForRadius, geohashPrefixRange } from "./lib/geo";
 import { resolveTenant } from "./lib/tenant";
+import { boundedNumber, latLng, pageSize } from "./lib/validators";
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 
@@ -24,15 +27,19 @@ function isOpenNow(hours: Doc<"spots">["hours"], now = new Date()): boolean {
   return mins >= oh * 60 + om && mins <= ch * 60 + cm;
 }
 
-async function tierLevelMap(
-  ctx: { db: { query: any } },
-  tenantId: Id<"tenants">,
-): Promise<Map<string, number>> {
+async function tierLevelMap(ctx: QueryCtx, tenantId: Id<"tenants">): Promise<Map<string, number>> {
   const tiers = await ctx.db
     .query("tiers")
-    .withIndex("by_tenant", (q: any) => q.eq("tenantId", tenantId))
+    .withIndex("by_tenant", (q) => q.eq("tenantId", tenantId))
     .collect();
-  return new Map(tiers.map((t: Doc<"tiers">) => [t._id, t.level]));
+  return new Map(tiers.map((t) => [t._id as string, t.level]));
+}
+
+/** An active region, or REGION_NOT_FOUND. */
+async function activeRegion(ctx: QueryCtx, regionId: Id<"serviceRegions">): Promise<Doc<"serviceRegions">> {
+  const region = await ctx.db.get(regionId);
+  if (region === null || !region.active) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId });
+  return region;
 }
 
 function decorate(spot: Doc<"spots">, origin: { lat: number; lng: number }, levels: Map<string, number>) {
@@ -64,7 +71,7 @@ function decorate(spot: Doc<"spots">, origin: { lat: number; lng: number }, leve
   };
 }
 
-export const nearby = query({
+export const nearby = publicQuery({
   args: {
     regionId: v.id("serviceRegions"),
     origin: v.optional(geoArg),
@@ -73,9 +80,8 @@ export const nearby = query({
     openNow: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const region = await ctx.db.get(args.regionId);
-    if (!region) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId: args.regionId });
-    const origin = args.origin ?? region.centerGeo;
+    const region = await activeRegion(ctx, args.regionId);
+    const origin = args.origin !== undefined ? latLng(args.origin, "origin") : region.centerGeo;
     const levels = await tierLevelMap(ctx, region.tenantId);
 
     const spots = await ctx.db
@@ -93,7 +99,7 @@ export const nearby = query({
       );
     }
     decorated.sort((a, b) => a.distanceMeters - b.distanceMeters);
-    return decorated.slice(0, args.limit ?? 50);
+    return decorated.slice(0, pageSize(args.limit, 200, 50));
   },
 });
 
@@ -104,7 +110,7 @@ export const nearby = query({
  * point" lists. `purpose: "return"` ranks intake points in the home city and
  * ignores per-tier stock (any partner can take a used bag back).
  */
-export const ranked = query({
+export const ranked = publicQuery({
   args: {
     regionId: v.id("serviceRegions"),
     origin: v.optional(geoArg),
@@ -113,9 +119,8 @@ export const ranked = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const region = await ctx.db.get(args.regionId);
-    if (!region) throw new ConvexError({ code: "REGION_NOT_FOUND", regionId: args.regionId });
-    const origin = args.origin ?? region.centerGeo;
+    const region = await activeRegion(ctx, args.regionId);
+    const origin = args.origin !== undefined ? latLng(args.origin, "origin") : region.centerGeo;
     const levels = await tierLevelMap(ctx, region.tenantId);
     const purpose = args.purpose ?? "handover";
 
@@ -147,15 +152,16 @@ export const ranked = query({
       pool = inStock.length ? inStock : scored;
     }
     pool.sort((a, b) => b.score - a.score || a.distanceMeters - b.distanceMeters);
-    return pool.slice(0, args.limit ?? 20).map((s, i) => ({ ...s, rank: i + 1 }));
+    return pool.slice(0, pageSize(args.limit, 100, 20)).map((s, i) => ({ ...s, rank: i + 1 }));
   },
 });
 
-export const get = query({
+export const get = publicQuery({
   args: { spotId: v.id("spots"), origin: v.optional(geoArg) },
   handler: async (ctx, { spotId, origin }) => {
     const spot = await ctx.db.get(spotId);
-    if (!spot) throw new ConvexError({ code: "SPOT_NOT_FOUND", spotId });
+    // Only live spots are public; a paused or pending one is not found.
+    if (spot === null || spot.status !== "active") throw new ConvexError({ code: "SPOT_NOT_FOUND", spotId });
     const region = await ctx.db.get(spot.serviceRegionId);
     const levels = await tierLevelMap(ctx, spot.tenantId);
 
@@ -166,24 +172,23 @@ export const get = query({
           q.eq("subjectType", "spot").eq("subjectId", spotId),
         )
         .order("desc")
-        .collect()
+        .take(40)
     )
       .filter((r) => !r.hidden) // exclude moderated-out reviews
       .slice(0, 10);
     const reviews = [];
     for (const r of reviewDocs) {
-      const author = await ctx.db.get(r.userId);
       reviews.push({
         _id: r._id,
         stars: r.stars,
         text: r.text ?? null,
-        authorName: author?.name ?? "Traveller",
+        authorName: firstName(await ctx.db.get(r.userId), "Traveller"),
         createdAt: r.createdAt,
       });
     }
 
     return {
-      ...decorate(spot, origin ?? region?.centerGeo ?? spot.geo, levels),
+      ...decorate(spot, origin !== undefined ? latLng(origin, "origin") : (region?.centerGeo ?? spot.geo), levels),
       photoUrls: spot.photoUrls ?? [],
       hours: spot.hours,
       onlineBookingRequired: spot.onlineBookingRequired,
@@ -201,7 +206,7 @@ export const get = query({
  * within `radiusMeters`, nearest first. Use this instead of `nearby` when supply
  * grows large or spans regions. See docs/SCALING.md.
  */
-export const searchByRadius = query({
+export const searchByRadius = publicQuery({
   args: {
     center: geoArg,
     radiusMeters: v.number(),
@@ -211,7 +216,9 @@ export const searchByRadius = query({
   },
   handler: async (ctx, args) => {
     const tenant = await resolveTenant(ctx, { slug: args.slug, tenantId: args.tenantId });
-    const prefixes = geohashesForRadius(args.center.lat, args.center.lng, args.radiusMeters);
+    const center = latLng(args.center, "center");
+    const radiusMeters = boundedNumber(args.radiusMeters, { field: "radiusMeters", min: 50, max: 50_000 });
+    const prefixes = geohashesForRadius(center.lat, center.lng, radiusMeters);
     const seen = new Set<string>();
     const candidates: Doc<"spots">[] = [];
     for (const p of prefixes) {
@@ -228,9 +235,9 @@ export const searchByRadius = query({
     }
     const levels = await tierLevelMap(ctx, tenant._id);
     const decorated = candidates
-      .map((s) => decorate(s, args.center, levels))
-      .filter((s) => s.distanceMeters <= args.radiusMeters);
+      .map((s) => decorate(s, center, levels))
+      .filter((s) => s.distanceMeters <= radiusMeters);
     decorated.sort((a, b) => a.distanceMeters - b.distanceMeters);
-    return decorated.slice(0, args.limit ?? 50);
+    return decorated.slice(0, pageSize(args.limit, 200, 50));
   },
 });

@@ -4,16 +4,15 @@
  * lets an admin reconfigure modes/shape/flags WITHOUT code changes — flipping the
  * deployment shape reconfigures which fulfilment modes are available.
  */
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { resolveTenant } from "./lib/tenant";
-import { requireActor } from "./lib/adminAuth";
+import { ConvexError, v } from "convex/values";
+import { publicQuery, staffMutation } from "./lib/functions";
 import { PERMISSIONS } from "./lib/rbac";
+import { resolveTenant } from "./lib/tenant";
 import { resolveFeatureConfig, type FeatureConfig } from "./lib/featureFlags";
 
 const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
 
-export const effective = query({
+export const effective = publicQuery({
   args: { ...selector },
   handler: async (ctx, args) => {
     const t = await resolveTenant(ctx, args);
@@ -36,16 +35,18 @@ const patchArg = v.object({
   sizingModel: v.optional(v.union(v.literal("tiered_sizes"), v.literal("generous_unisex"))),
 });
 
-export const setFeatureConfig = mutation({
-  args: { actorUserId: v.id("users"), patch: patchArg },
+export const setFeatureConfig = staffMutation({
+  permission: PERMISSIONS.THEME_MANAGE,
+  audit: "config.set_features",
+  args: { patch: patchArg },
   handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.THEME_MANAGE);
-    const tenant = await ctx.db.get(actor.tenantId);
-    if (!tenant) throw new Error("TENANT_NOT_FOUND");
+    const tenant = await ctx.db.get(ctx.user.tenantId);
+    if (tenant === null) throw new ConvexError({ code: "TENANT_NOT_FOUND" });
     // Merge requested over current-effective, then resolve (applies invariants + shape∩modes).
     const current = resolveFeatureConfig(tenant.featureConfig ?? null);
     const merged: FeatureConfig = resolveFeatureConfig({ ...current, ...args.patch });
     await ctx.db.patch(tenant._id, { featureConfig: merged });
+    await ctx.audit({ entityType: "tenants", entityId: tenant._id, metadata: { changed: Object.keys(args.patch) } });
     return merged;
   },
 });

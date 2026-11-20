@@ -8,11 +8,13 @@
  * module covers the rest and is **idempotent** (re-running never double-pays a role).
  */
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
-import { computePayouts, applyRule, computeDeliveryPay, DEFAULT_FEE_CONFIG, type FeeRule } from "./lib/fees";
-import { requireActor } from "./lib/adminAuth";
+import type { MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { displayName, getInTenant, requireReservation } from "./lib/access";
+import { applyRule, computeDeliveryPay, computePayouts, DEFAULT_FEE_CONFIG, type FeeRule } from "./lib/fees";
+import { staffMutation, userQuery } from "./lib/functions";
 import { PERMISSIONS } from "./lib/rbac";
+import { minorAmount } from "./lib/validators";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -22,21 +24,21 @@ const DAY = 24 * 60 * 60 * 1000;
  * call repeatedly (on completion, or from the Admin "settle" action).
  */
 export async function settleReservationParties(
-  ctx: { db: any },
+  ctx: MutationCtx,
   r: Doc<"reservations">,
 ): Promise<{ role: string; amountMinor: number }[]> {
   const tenant = await ctx.db.get(r.tenantId);
   const existing = await ctx.db
     .query("payouts")
-    .withIndex("by_reservation", (q: any) => q.eq("reservationId", r._id))
+    .withIndex("by_reservation", (q) => q.eq("reservationId", r._id))
     .collect();
-  const paidRoles = new Set(existing.map((p: Doc<"payouts">) => p.payeeRole));
+  const paidRoles = new Set(existing.map((p) => p.payeeRole));
 
   // Resolve payees from the reservation's recorded parties (fall back to spot owners).
-  const handlerSpot = r.handlerSpotId ? await ctx.db.get(r.handlerSpotId) : null;
-  const returnSpot = r.returnSpotId ? await ctx.db.get(r.returnSpotId) : null;
-  const handlerUserId = r.handlerUserId ?? handlerSpot?.ownerUserId ?? undefined;
-  const returnerUserId = r.returnerUserId ?? returnSpot?.ownerUserId ?? undefined;
+  const handlerSpot = r.handlerSpotId !== undefined ? await ctx.db.get(r.handlerSpotId) : null;
+  const returnSpot = r.returnSpotId !== undefined ? await ctx.db.get(r.returnSpotId) : null;
+  const handlerUserId: Id<"users"> | undefined = r.handlerUserId ?? handlerSpot?.ownerUserId ?? undefined;
+  const returnerUserId: Id<"users"> | undefined = r.returnerUserId ?? returnSpot?.ownerUserId ?? undefined;
 
   const days = Math.max(1, Math.ceil((r.endAt - r.startAt) / DAY));
   const parties = {
@@ -73,36 +75,42 @@ export async function settleReservationParties(
   return created;
 }
 
-/** Admin/ops trigger to settle the static parties of a reservation (RBAC: payouts:manage). */
-export const settle = mutation({
-  args: { actorUserId: v.id("users"), reservationId: v.id("reservations") },
+/** Back-office trigger to settle the static parties of a reservation (payouts:manage). */
+export const settle = staffMutation({
+  permission: PERMISSIONS.PAYOUTS_MANAGE,
+  audit: "payouts.settle",
+  args: { reservationId: v.id("reservations") },
   handler: async (ctx, args) => {
-    await requireActor(ctx, args.actorUserId, PERMISSIONS.PAYOUTS_MANAGE);
-    const r = await ctx.db.get(args.reservationId);
-    if (!r) throw new ConvexError({ code: "RESERVATION_NOT_FOUND" });
+    const r = await getInTenant(ctx, ctx.user.tenantId, args.reservationId);
     if (!["returned", "completed", "disputed"].includes(r.status)) {
       throw new ConvexError({ code: "NOT_SETTLEABLE", status: r.status });
     }
     const created = await settleReservationParties(ctx, r);
+    await ctx.audit({ entityType: "reservations", entityId: r._id, metadata: { created, currency: r.currency } });
     return { ok: true, created };
   },
 });
 
-/** The payout ledger for one reservation (Admin detail + customer transparency). */
-export const listForReservation = query({
+/**
+ * The payout ledger of one reservation — back office only. (Customers see what
+ * they paid in `payments.lifecycle`; a provider sees their own earnings in their
+ * app. Who else was paid, and how much, is not theirs to see.)
+ */
+export const listForReservation = userQuery({
   args: { reservationId: v.id("reservations") },
   handler: async (ctx, { reservationId }) => {
+    await requireReservation(ctx, ctx.user, reservationId, ["staff"]);
     const rows = await ctx.db
       .query("payouts")
       .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
       .collect();
     const out = [];
     for (const p of rows) {
-      const payee = p.payeeUserId ? await ctx.db.get(p.payeeUserId) : null;
+      const payee = p.payeeUserId !== undefined ? await ctx.db.get(p.payeeUserId) : null;
       out.push({
         _id: p._id,
         role: p.payeeRole,
-        payeeName: payee?.name ?? null,
+        payeeName: payee === null ? null : displayName(payee, "Provider"),
         amountMinor: p.amountMinor,
         currency: p.currency,
         status: p.status,
@@ -114,20 +122,19 @@ export const listForReservation = query({
 });
 
 /**
- * Per-capability earnings preview for a provider (partner / driver / servicer / host).
- * Maps the provider's capabilities + type to the tenant's `feeConfig` rules and shows
- * an example amount on a sample rental — read from the single fee config, so what a
- * provider is told they earn always matches admin settings + settlement.
+ * The caller's own earning rates (partner / driver / servicer / host): their
+ * capabilities mapped to the tenant's fee rules, with an example amount on a
+ * sample rental — read from the single fee config, so what a provider is told
+ * they earn always matches admin settings and settlement.
  */
-export const ratePreview = query({
-  args: { providerUserId: v.id("users"), sampleRentalMinor: v.optional(v.number()) },
-  handler: async (ctx, { providerUserId, sampleRentalMinor }) => {
-    const user = await ctx.db.get(providerUserId);
-    if (!user) throw new ConvexError({ code: "USER_NOT_FOUND" });
+export const ratePreview = userQuery({
+  args: { sampleRentalMinor: v.optional(v.number()) },
+  handler: async (ctx, { sampleRentalMinor }) => {
+    const user = ctx.user;
     const tenant = await ctx.db.get(user.tenantId);
     const config = { ...DEFAULT_FEE_CONFIG, ...(tenant?.feeConfig ?? {}) };
-    const sample = sampleRentalMinor ?? 5000;
-    const caps = new Set(user.providerProfile?.capabilities ?? []);
+    const sample = sampleRentalMinor === undefined ? 5000 : minorAmount(sampleRentalMinor, { field: "sampleRentalMinor", min: 100, max: 1_000_000 });
+    const caps = new Set<string>(user.providerProfile?.capabilities ?? []);
     const type = user.providerProfile?.type;
 
     const rates: { role: string; basis: string; rule: FeeRule; exampleMinor: number }[] = [];

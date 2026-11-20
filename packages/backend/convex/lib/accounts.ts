@@ -9,19 +9,11 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { randomCode } from "./random";
 
 /** Lower-case + NFC — the form `users.email` and `invitations.email` are stored and compared in. */
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase().normalize("NFC");
-}
-
-const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I — read aloud at a counter
-
-function randomCode(length: number): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  let out = "";
-  for (const b of bytes) out += CODE_ALPHABET[b % CODE_ALPHABET.length];
-  return out;
 }
 
 /** A referral code no other account holds. */

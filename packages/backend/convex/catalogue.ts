@@ -4,10 +4,10 @@
  * tierItems join into a display-ready list with brand + sponsorship flags.
  */
 import { ConvexError, v } from "convex/values";
-import { query } from "./_generated/server";
+import { publicQuery } from "./lib/functions";
 import { resolveTenant } from "./lib/tenant";
 
-export const listTiers = query({
+export const listTiers = publicQuery({
   args: {
     tenantId: v.optional(v.id("tenants")),
     slug: v.optional(v.string()),
@@ -22,11 +22,12 @@ export const listTiers = query({
   },
 });
 
-export const getTierContents = query({
+export const getTierContents = publicQuery({
   args: { tierId: v.id("tiers") },
   handler: async (ctx, { tierId }) => {
     const tier = await ctx.db.get(tierId);
-    if (!tier) throw new ConvexError({ code: "TIER_NOT_FOUND", tierId });
+    // A tier that has been switched off is not part of the public catalogue.
+    if (tier === null || !tier.active) throw new ConvexError({ code: "TIER_NOT_FOUND", tierId });
 
     const links = await ctx.db
       .query("tierItems")

@@ -4,10 +4,8 @@
  * lists the sealable size/variant options. The math lives in the pure `lib/pricing.ts`.
  */
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { resolveTenant } from "./lib/tenant";
-import { requireActor } from "./lib/adminAuth";
-import { PERMISSIONS } from "./lib/rbac";
+import { getInTenant } from "./lib/access";
+import { publicQuery, staffMutation, staffQuery, viewerQuery } from "./lib/functions";
 import {
   computeModularQuote,
   DEFAULT_KIT_FEE_MINOR,
@@ -15,21 +13,25 @@ import {
   type ComponentPricingSet,
   type ComponentType,
 } from "./lib/pricing";
+import { PERMISSIONS } from "./lib/rbac";
+import { count, minorAmount } from "./lib/validators";
 
 const choice = v.union(v.literal("rent"), v.literal("keep"));
 const componentArg = v.union(v.literal("bag"), v.literal("clothing"), v.literal("footwear"));
-const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
-
-export const quoteModular = query({
+/** The live modular quote for the booking screen. Works signed out. */
+export const quoteModular = viewerQuery({
   args: {
     tierId: v.id("tiers"),
     days: v.number(),
     componentChoices: v.object({ bag: v.optional(choice), clothing: v.optional(choice), footwear: v.optional(choice) }),
     protectionOptIn: v.optional(v.boolean()),
-    creditMinor: v.optional(v.number()),
+    /** Apply the caller's own wallet credit (ignored when signed out). */
+    applyCredit: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const tier = await ctx.db.get(args.tierId);
+    if (tier === null || !tier.active) throw new ConvexError({ code: "TIER_NOT_FOUND" });
+    const days = count(args.days, { field: "days", min: 1, max: 90 });
     const rows = await ctx.db.query("componentPricing").withIndex("by_tier", (q) => q.eq("tierId", args.tierId)).collect();
     const pricing: Partial<ComponentPricingSet> = {};
     for (const r of rows) {
@@ -40,24 +42,27 @@ export const quoteModular = query({
         replacementMinor: r.replacementMinor,
       };
     }
-    const plan = tier
-      ? await ctx.db.query("protectionPlans").withIndex("by_tenant", (q) => q.eq("tenantId", tier.tenantId)).first()
-      : null;
+    const plan = await ctx.db.query("protectionPlans").withIndex("by_tenant", (q) => q.eq("tenantId", tier.tenantId)).first();
+    // The credit is the caller's own balance — never an amount the client names.
+    const viewer = ctx.viewer;
+    const creditMinor = args.applyCredit === true && viewer !== null && viewer.tenantId === tier.tenantId ? viewer.walletCreditMinor : 0;
     return computeModularQuote({
-      days: args.days,
+      days,
       componentChoices: args.componentChoices,
       pricing,
       kitFeeMinor: DEFAULT_KIT_FEE_MINOR,
       protectionMinor: plan?.feeMinor ?? DEFAULT_PROTECTION_MINOR,
       protectionOptIn: args.protectionOptIn,
-      creditMinor: args.creditMinor,
+      creditMinor,
     });
   },
 });
 
-export const skusForTier = query({
+export const skusForTier = publicQuery({
   args: { tierId: v.id("tiers") },
   handler: async (ctx, { tierId }) => {
+    const tier = await ctx.db.get(tierId);
+    if (tier === null || !tier.active) return [];
     const rows = await ctx.db.query("kitSkus").withIndex("by_tier", (q) => q.eq("tierId", tierId)).collect();
     return rows
       .filter((s) => s.active)
@@ -65,14 +70,14 @@ export const skusForTier = query({
   },
 });
 
-/* ── Admin: catalogue + component pricing (R10) ───────────────────────────── */
+/* ── Staff: catalogue + component pricing ─────────────────────────────────── */
 
-/** All SKUs for a tenant, grouped with their tier name — Admin catalogue table. */
-export const listSkus = query({
-  args: { ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const rows = await ctx.db.query("kitSkus").withIndex("by_tenant", (q) => q.eq("tenantId", t._id)).collect();
+/** All SKUs of the caller's tenant, with their tier name — the Admin catalogue table. */
+export const listSkus = staffQuery({
+  permission: PERMISSIONS.CATALOGUE_MANAGE,
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("kitSkus").withIndex("by_tenant", (q) => q.eq("tenantId", ctx.user.tenantId)).collect();
     const out = [];
     for (const s of rows) {
       const tier = await ctx.db.get(s.tierId);
@@ -87,12 +92,13 @@ export const listSkus = query({
 });
 
 /** Per-tier component pricing rows (bag/clothing/footwear) for the Admin editor. */
-export const componentPricing = query({
-  args: { ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const tiers = await ctx.db.query("tiers").withIndex("by_tenant", (q) => q.eq("tenantId", t._id)).collect();
-    const rows = await ctx.db.query("componentPricing").withIndex("by_tenant", (q) => q.eq("tenantId", t._id)).collect();
+export const componentPricing = staffQuery({
+  permission: PERMISSIONS.CATALOGUE_MANAGE,
+  args: {},
+  handler: async (ctx) => {
+    const tenantId = ctx.user.tenantId;
+    const tiers = await ctx.db.query("tiers").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    const rows = await ctx.db.query("componentPricing").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
     return tiers
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((tier) => ({
@@ -106,17 +112,18 @@ export const componentPricing = query({
             buyoutMinor: r?.buyoutMinor ?? 0,
             depositMinor: r?.depositMinor ?? 0,
             replacementMinor: r?.replacementMinor ?? 0,
-            configured: !!r,
+            configured: r !== undefined,
           };
         }),
       }));
   },
 });
 
-/** Upsert one tier×component price row (CATALOGUE_MANAGE). Money in minor units. */
-export const setComponentPricing = mutation({
+/** Upsert one tier×component price row. Money in minor units. */
+export const setComponentPricing = staffMutation({
+  permission: PERMISSIONS.CATALOGUE_MANAGE,
+  audit: "catalogue.set_component_pricing",
   args: {
-    actorUserId: v.id("users"),
     tierId: v.id("tiers"),
     componentType: componentArg,
     dailyMinor: v.number(),
@@ -125,20 +132,20 @@ export const setComponentPricing = mutation({
     replacementMinor: v.number(),
   },
   handler: async (ctx, args) => {
-    const actor = await requireActor(ctx, args.actorUserId, PERMISSIONS.CATALOGUE_MANAGE);
-    for (const k of ["dailyMinor", "buyoutMinor", "depositMinor", "replacementMinor"] as const) {
-      if (!Number.isInteger(args[k]) || args[k] < 0) throw new ConvexError({ code: "INVALID_AMOUNT", field: k });
-    }
+    const tier = await getInTenant(ctx, ctx.user.tenantId, args.tierId);
+    const patch = {
+      dailyMinor: minorAmount(args.dailyMinor, { field: "dailyMinor" }),
+      buyoutMinor: minorAmount(args.buyoutMinor, { field: "buyoutMinor" }),
+      depositMinor: minorAmount(args.depositMinor, { field: "depositMinor" }),
+      replacementMinor: minorAmount(args.replacementMinor, { field: "replacementMinor" }),
+    };
     const existing = await ctx.db
       .query("componentPricing")
-      .withIndex("by_tier_component", (q) => q.eq("tierId", args.tierId).eq("componentType", args.componentType))
+      .withIndex("by_tier_component", (q) => q.eq("tierId", tier._id).eq("componentType", args.componentType))
       .first();
-    const patch = { dailyMinor: args.dailyMinor, buyoutMinor: args.buyoutMinor, depositMinor: args.depositMinor, replacementMinor: args.replacementMinor };
-    if (existing) {
-      await ctx.db.patch(existing._id, patch);
-    } else {
-      await ctx.db.insert("componentPricing", { tenantId: actor.tenantId, tierId: args.tierId, componentType: args.componentType, ...patch });
-    }
+    if (existing !== null) await ctx.db.patch(existing._id, patch);
+    else await ctx.db.insert("componentPricing", { tenantId: ctx.user.tenantId, tierId: tier._id, componentType: args.componentType, ...patch });
+    await ctx.audit({ entityType: "tiers", entityId: tier._id, metadata: { componentType: args.componentType, ...patch } });
     return { ok: true };
   },
 });

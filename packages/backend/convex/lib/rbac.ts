@@ -15,6 +15,10 @@ export const PERMISSIONS = {
   RESERVATIONS_REFUND: "reservations:refund",
   DEPOSIT_MANAGE: "deposit:manage",
   ORDERS_FULFIL: "orders:fulfil",
+  // Act on ANY spot, node and job of the tenant, not only one's own (back office).
+  // Providers do not hold this: an agent works at their node, an owner manages
+  // their spot, a driver or servicer works the jobs they accepted.
+  OPERATIONS_ALL: "operations:all",
   SPOTS_MANAGE: "spots:manage",
   TIERS_MANAGE: "tiers:manage",
   CATALOGUE_MANAGE: "catalogue:manage",
