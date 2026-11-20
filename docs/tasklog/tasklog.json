@@ -13,7 +13,8 @@
     "toolkit": "travel-rescue-operator-toolkit — tools for business clients",
     "hub": "travel-rescue-ecosystem — source bundle and gallery",
     "demo": "travel-rescue-public-demo — public demo",
-    "rebound": "rebound-ecosystem-bundle — the branded edition"
+    "rebound": "rebound-ecosystem-bundle — the branded edition",
+    "plink": "ride-hailing-* / food-delivery-services — the Plink super-app (a separate ecosystem; changes there go on a branch)"
   },
   "ownerNeeds": [
     {
@@ -79,6 +80,34 @@
       "why": "Removing the personal e-mail address and old brand name means rewriting that repository's history, which the rule forbids.",
       "unblocks": [
         "W15.5"
+      ]
+    },
+    {
+      "need": "A Sumsub account (sandbox app token and secret key)",
+      "why": "Identity checks run against recorded responses until then.",
+      "unblocks": [
+        "W16.2"
+      ]
+    },
+    {
+      "need": "Store links and the app identifiers for Travel Rescue and Rebound",
+      "why": "The listing in the super-app has nowhere to send people without them.",
+      "unblocks": [
+        "W20.2"
+      ]
+    },
+    {
+      "need": "The legal entity that provides each vertical, and its terms",
+      "why": "Each vertical must name who provides it; the texts are drafts.",
+      "unblocks": [
+        "W19.2"
+      ]
+    },
+    {
+      "need": "Go-ahead to push a branch to the Plink repositories",
+      "why": "The super-app side of the listing is a change in that project's repos.",
+      "unblocks": [
+        "W20.4"
       ]
     }
   ],
@@ -222,6 +251,16 @@
           "status": "todo",
           "doneWhen": "No README lists a simulated feature as shipped; versions in README, changelog and package agree.",
           "notes": "Canonical repo corrected 2026-11-20; the satellites' READMEs still overstate."
+        },
+        {
+          "id": "F.10",
+          "title": "Rule modules import no database code",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A test fails the build if anything under convex/lib imports from _generated or the Convex server.",
+          "notes": "From the super-app review (its swap-ability rule)."
         }
       ]
     },
@@ -251,7 +290,8 @@
             "customer"
           ],
           "status": "doing",
-          "doneWhen": "A new traveller can register, verify, sign in and out; providers without credentials stay hidden."
+          "doneWhen": "A new traveller can register, verify, sign in and out; providers without credentials stay hidden.",
+          "notes": "Backend done and tested. App screens written; browser run pending."
         },
         {
           "id": "W1.3",
@@ -259,8 +299,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo."
+          "status": "done",
+          "doneWhen": "With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.4",
@@ -268,8 +312,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff."
+          "status": "done",
+          "doneWhen": "An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.5",
@@ -277,8 +325,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "No public function has an actor, user, agent, driver, host or servicer id argument that names the caller."
+          "status": "done",
+          "doneWhen": "No public function has an actor, user, agent, driver, host or servicer id argument that names the caller.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.6",
@@ -286,8 +338,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "A caller from one tenant gets \"not found\" for every record of another; the tenant is never taken from client input for private data."
+          "status": "done",
+          "doneWhen": "A caller from one tenant gets \"not found\" for every record of another; the tenant is never taken from client input for private data.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.7",
@@ -295,8 +351,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "A customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them."
+          "status": "done",
+          "doneWhen": "A customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.8",
@@ -304,8 +364,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data."
+          "status": "done",
+          "doneWhen": "Only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.9",
@@ -313,8 +377,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured."
+          "status": "done",
+          "doneWhen": "Nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.10",
@@ -322,8 +390,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "An admin can disable a user, change roles and end all their sessions; an erased account holds no authority."
+          "status": "done",
+          "doneWhen": "An admin can disable a user, change roles and end all their sessions; an erased account holds no authority.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.11",
@@ -331,8 +403,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated."
+          "status": "done",
+          "doneWhen": "Keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.12",
@@ -340,8 +416,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Failed sign-ins, discount-code guesses and message floods are slowed per caller."
+          "status": "done",
+          "doneWhen": "Failed sign-ins, discount-code guesses and message floods are slowed per caller.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.13",
@@ -349,8 +429,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Shared validators reject non-finite numbers, out-of-range values and over-long text everywhere."
+          "status": "done",
+          "doneWhen": "Shared validators reject non-finite numbers, out-of-range values and over-long text everywhere.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.14",
@@ -358,8 +442,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure."
+          "status": "done",
+          "doneWhen": "Only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.15",
@@ -367,8 +455,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "A review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums."
+          "status": "done",
+          "doneWhen": "A review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.16",
@@ -376,8 +468,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims."
+          "status": "done",
+          "doneWhen": "Every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.17",
@@ -385,8 +481,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind."
+          "status": "done",
+          "doneWhen": "Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.18",
@@ -395,8 +495,9 @@
             "customer",
             "ops"
           ],
-          "status": "todo",
-          "doneWhen": "The metrics query refuses without a staff session holding the analytics permission."
+          "status": "doing",
+          "doneWhen": "The metrics query refuses without a staff session holding the analytics permission.",
+          "notes": "Backend refuses without a platform staff session (tested). The ops console still has to sign in."
         },
         {
           "id": "W1.19",
@@ -404,8 +505,9 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in."
+          "status": "doing",
+          "doneWhen": "Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in.",
+          "notes": "Migrated and typechecks; browser run pending."
         },
         {
           "id": "W1.20",
@@ -442,8 +544,12 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "All 38 run in the normal suite and assert that the attack is refused."
+          "status": "done",
+          "doneWhen": "All 38 run in the normal suite and assert that the attack is refused.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.5 (feature branch; released with 0.64.0)"
+          }
         }
       ]
     },
@@ -660,6 +766,27 @@
           ],
           "status": "todo",
           "doneWhen": "All 72 run in the normal suite and pass."
+        },
+        {
+          "id": "W2.24",
+          "title": "Review board for disputes",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A dispute is a case with both statements, the evidence and a suggested outcome; a person decides who pays (customer, provider or goodwill); one appeal goes to a different reviewer.",
+          "notes": "Model: Plink D52."
+        },
+        {
+          "id": "W2.25",
+          "title": "Risk checks before a booking is accepted",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Velocity limits and a per-place ceiling: an order above it waits for manual approval; the reasons are recorded.",
+          "notes": "Model: Plink D48."
         }
       ]
     },
@@ -760,6 +887,38 @@
           ],
           "status": "todo",
           "doneWhen": "A tenant can switch to PayPal and take a test payment."
+        },
+        {
+          "id": "W3.11",
+          "title": "Payment methods per country behind the one provider",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Each country lists the methods offered there (cards, wallets, local methods, cash where lawful); checkout shows only those.",
+          "notes": "Model: Plink D25. Reads its switches from W17."
+        },
+        {
+          "id": "W3.12",
+          "title": "Deposits as card holds with written rules",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The hold amount, when it is released and what happens for methods that cannot hold are settings, shown to the customer before paying.",
+          "notes": "Model: Plink D80."
+        },
+        {
+          "id": "W3.13",
+          "title": "Invoices behind one interface",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A paid booking produces an invoice from the right legal entity with the right tax lines, through an adapter that can be swapped.",
+          "notes": "Model: Plink D9/D21/D49."
         }
       ]
     },
@@ -1072,6 +1231,20 @@
           "status": "blocked",
           "doneWhen": "Signed builds are in TestFlight and Play internal testing.",
           "notes": "Needs the owner's Apple and Google developer accounts."
+        },
+        {
+          "id": "W6.13",
+          "title": "App version gate",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "The console can require or suggest an update per app; an outdated app says so.",
+          "notes": "From the super-app review."
         }
       ]
     },
@@ -1123,8 +1296,9 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "A delivery cannot be booked without an address inside a served area."
+          "status": "doing",
+          "doneWhen": "A delivery cannot be booked without an address inside a served area.",
+          "notes": "Address book and coverage check are in (0.64.0-dev.5): a delivery needs the caller's own address inside a served area, and the address decides the region. Place search still to do."
         },
         {
           "id": "W7.6",
@@ -1224,6 +1398,17 @@
           ],
           "status": "todo",
           "doneWhen": "Onboarding works offline and by swipe, and asks for notifications at the right moment."
+        },
+        {
+          "id": "W7.17",
+          "title": "Membership that behaves",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Trial, renewal, failed-payment retries, grace and lapse work; cancelling takes two taps and applies at period end.",
+          "notes": "Model: Plink D50."
         }
       ]
     },
@@ -1453,6 +1638,22 @@
           ],
           "status": "todo",
           "doneWhen": "Tables, forms, dialogs and charts come from one kit."
+        },
+        {
+          "id": "W9.10",
+          "title": "Light, dark and system skins",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin",
+            "ops",
+            "website"
+          ],
+          "status": "todo",
+          "doneWhen": "Every app has both skins with the same care, the choice is saved on the account, and a tenant theme defines both.",
+          "notes": "Model: Plink D19/D46."
         }
       ]
     },
@@ -1612,6 +1813,100 @@
           ],
           "status": "todo",
           "doneWhen": "A scan of the deployed console reports no missing header."
+        },
+        {
+          "id": "W10.17",
+          "title": "Place switcher",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "One control picks all places, a country, a region or a city; every page filters to it and settings save at that level.",
+          "notes": "Model: Plink D82. Needs W17."
+        },
+        {
+          "id": "W10.18",
+          "title": "One search for anything",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A single box finds a customer, provider, booking, kit, code or invoice.",
+          "notes": "Model: Plink admin 1.1."
+        },
+        {
+          "id": "W10.19",
+          "title": "Needs attention",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "The home page lists what is waiting: expiring documents, disputes, claims, approvals, failed payouts.",
+          "notes": "Model: Plink admin 1.3."
+        },
+        {
+          "id": "W10.20",
+          "title": "360° pages for a customer and for a provider",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Everything about one person on one page: profile, bookings, wallet, documents, devices, history.",
+          "notes": "Model: Plink admin 4.2/5.3."
+        },
+        {
+          "id": "W10.21",
+          "title": "A booking page that explains every amount",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Each figure shows how it was reached, with the ledger, the payouts and the custody trail beside it.",
+          "notes": "Model: Plink admin 2.6."
+        },
+        {
+          "id": "W10.22",
+          "title": "A reason on money actions; two people on the large ones",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Refunds, credits and adjustments need a reason; above a set amount a second person must approve.",
+          "notes": "Model: Plink maker–checker."
+        },
+        {
+          "id": "W10.23",
+          "title": "Abuse shield per place",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A switch tightens a city under attack; counters show a flood in progress.",
+          "notes": "Model: Plink D79."
+        },
+        {
+          "id": "W10.24",
+          "title": "Broadcasts, audiences and message templates",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Staff can message a saved segment by push, e-mail or in-app, from templates per language.",
+          "notes": "Model: Plink admin §9."
+        },
+        {
+          "id": "W10.25",
+          "title": "Lost items and the complaints book",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Lost-item reports have a queue; complaints required by Portuguese law are logged and exportable.",
+          "notes": "Model: Plink admin 11.3/11.4."
         }
       ]
     },
@@ -1704,6 +1999,20 @@
           ],
           "status": "todo",
           "doneWhen": "A provider connects a bank account from the app."
+        },
+        {
+          "id": "W11.9",
+          "title": "Academy: training that unlocks work",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A provider passes a short course graded on the server; passing \"Sealed custody\" is what allows handing kits over.",
+          "notes": "Model: Plink D77/D81."
         }
       ]
     },
@@ -1799,6 +2108,28 @@
           ],
           "status": "todo",
           "doneWhen": "A kit shows who supplied each piece, with a brand card and an offer to keep or buy."
+        },
+        {
+          "id": "W12.10",
+          "title": "Bookable placements with rules",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A slot has a schedule, audience, budget, frequency cap, brand-safety check and an approval step.",
+          "notes": "Model: Plink D32/D37/D39."
+        },
+        {
+          "id": "W12.11",
+          "title": "Disruption radar",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Strikes, baggage failures, closures and storms are detected per airport and city; staff see them and can publish a banner and move stock.",
+          "notes": "Adapted from Plink D51 (Event Radar)."
         }
       ]
     },
@@ -1882,6 +2213,29 @@
           ],
           "status": "todo",
           "doneWhen": "A hotel desk hands a kit to a guest without the guest needing the app."
+        },
+        {
+          "id": "W13.9",
+          "title": "Personal codes for hosts and hotels",
+          "repos": [
+            "customer",
+            "partner",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A host's QR brings customers; attributed bookings are credited to that host under terms set per place.",
+          "notes": "Model: Plink D47/D64."
+        },
+        {
+          "id": "W13.10",
+          "title": "Business accounts",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A company has cost centres and people who may issue vouchers, and gets one monthly invoice.",
+          "notes": "Model: Plink admin 4.3."
         }
       ]
     },
@@ -1965,6 +2319,18 @@
           ],
           "status": "todo",
           "doneWhen": "It never proposes a version lower than the one published."
+        },
+        {
+          "id": "W14.9",
+          "title": "Support desk",
+          "repos": [
+            "customer",
+            "admin",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Customer and provider messages reach one inbox with the booking beside the conversation; the choice of tool is written down.",
+          "notes": "Model: Plink D67."
         }
       ]
     },
@@ -2060,6 +2426,488 @@
           ],
           "status": "todo",
           "doneWhen": "Every image and claim reflects the shipped product."
+        }
+      ]
+    },
+    {
+      "id": "W16",
+      "title": "Identity verification",
+      "goal": "A client can require proof of identity where it matters — hosts, drivers, high-value customers — through a provider they choose and can change.",
+      "doneWhen": "A host completes a Sumsub check in test mode from the partner app; the result gates what they can do; switching the tenant to Persona needs no code change.",
+      "tasks": [
+        {
+          "id": "W16.1",
+          "title": "One interface for identity checks",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "start a check, read its status, receive its result and delete its data are defined once; providers are adapters behind it, and exactly one is active per tenant."
+        },
+        {
+          "id": "W16.2",
+          "title": "Sumsub adapter",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Access tokens are minted on the server, webhooks are signature-checked and de-duplicated, and results map to our statuses; covered by tests against recorded responses."
+        },
+        {
+          "id": "W16.3",
+          "title": "Persona adapter",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The same interface works with Persona; the two can be swapped in Admin."
+        },
+        {
+          "id": "W16.4",
+          "title": "Who must be verified, by place",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Per country and per role: never, at sign-up, before first payout, or above an order value. Read from the settings of W17."
+        },
+        {
+          "id": "W16.5",
+          "title": "Provider onboarding checklist",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "What a host, driver or servicer must submit depends on type and country; each item has a status, an expiry and a reviewer."
+        },
+        {
+          "id": "W16.6",
+          "title": "Verification in the apps",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "The person sees why it is needed, completes it in the app, and sees the outcome and what to do if it fails."
+        },
+        {
+          "id": "W16.7",
+          "title": "Review queue and overrides",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Staff see pending and failed checks, can approve with a reason or ask again, and every decision is audited."
+        },
+        {
+          "id": "W16.8",
+          "title": "Privacy of verification data",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "We store the outcome and a reference, never the documents; erasure asks the provider to delete; retention follows the country's rule."
+        }
+      ]
+    },
+    {
+      "id": "W17",
+      "title": "Markets: settings and policies by place",
+      "goal": "Every number and rule that can differ by country, region, city or zone is a setting an operator changes in the console — never a constant in code.",
+      "doneWhen": "Raising the late fee for one country in Admin changes the next quote there and nowhere else, and the console shows where the number came from.",
+      "tasks": [
+        {
+          "id": "W17.1",
+          "title": "Settings registry",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "One typed list of every place-dependent value with a default and safe bounds; nothing else in the code holds such a number."
+        },
+        {
+          "id": "W17.2",
+          "title": "Resolution by place and time",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "zone → city → region → country → default, with time-boxed overrides and a priority; pure and tested."
+        },
+        {
+          "id": "W17.3",
+          "title": "Move the constants",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Fees, rewards, limits, cancellation windows, deposit rules and the switches for delivery, lockers, cash and each vertical are read through the registry."
+        },
+        {
+          "id": "W17.4",
+          "title": "Settings console",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Staff edit a value at a level, schedule it, see who changed it and why it resolves as it does."
+        },
+        {
+          "id": "W17.5",
+          "title": "Territories for staff",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A staff member is scoped to countries, regions or cities; lists and actions outside their territory are not found."
+        },
+        {
+          "id": "W17.6",
+          "title": "World codes and borders",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Places use ISO 3166-1/-2 codes from a bundled catalogue; unknown codes are refused."
+        },
+        {
+          "id": "W17.7",
+          "title": "Country policy packs",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A country can be added from a pack — currency, languages, tax rates, age rule, consumer-law windows, data retention, required documents — and reviewed before going live."
+        },
+        {
+          "id": "W17.8",
+          "title": "More currencies",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A currency is a setting of a place; adding one needs no code; amounts never cross currencies."
+        },
+        {
+          "id": "W17.9",
+          "title": "Tax by rule",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Tax lines come from the place's rules for each kind of charge and appear on quotes, receipts and reports."
+        }
+      ]
+    },
+    {
+      "id": "W18",
+      "title": "Handbook for clients",
+      "goal": "Someone who licenses the platform can run it, brand it and change its parts from the documentation alone.",
+      "doneWhen": "A developer who has never seen the code adds a currency, swaps the payment provider and adds a sign-in method by following the handbook; an operator opens a market the same way.",
+      "tasks": [
+        {
+          "id": "W18.1",
+          "title": "Handbook frame and house style",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Markdown sources build to one branded, searchable site that ships in every release; a stale page fails the check."
+        },
+        {
+          "id": "W18.2",
+          "title": "Architecture and data model",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "How the apps, backend and packages fit; every table and what it is for (generated from the schema)."
+        },
+        {
+          "id": "W18.3",
+          "title": "Every function",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each backend function with its arguments, result and who may call it (generated; extends docs/API-ACCESS.md)."
+        },
+        {
+          "id": "W18.4",
+          "title": "Every setting",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Build settings, deployment settings and console settings: what each does, its default, how to set it."
+        },
+        {
+          "id": "W18.5",
+          "title": "Run it: local, deploy, upgrade, back up, recover",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Step-by-step runbooks, each tried from a clean machine."
+        },
+        {
+          "id": "W18.6",
+          "title": "Sign-in guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "How sign-in works; turning Google and Apple on; adding another provider; the first owner; invitations."
+        },
+        {
+          "id": "W18.7",
+          "title": "Payments guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Choosing and switching the provider; adding a provider; methods per country; payouts; invoices."
+        },
+        {
+          "id": "W18.8",
+          "title": "Identity verification guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Turning it on; Sumsub and Persona set-up; adding another provider; who is checked where."
+        },
+        {
+          "id": "W18.9",
+          "title": "Markets guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Adding a country, city, currency and language; policies per country; territories."
+        },
+        {
+          "id": "W18.10",
+          "title": "White-label guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Theme, logos, fonts, wording, e-mail, store listings; building a branded edition."
+        },
+        {
+          "id": "W18.11",
+          "title": "Operations manual",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Supply, people, custody, disputes, refunds, safety, reports — written for staff, not engineers."
+        },
+        {
+          "id": "W18.12",
+          "title": "Verticals and packaging guide",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Switching a vertical on or off; shipping one or both; listing in a partner app."
+        },
+        {
+          "id": "W18.13",
+          "title": "Security and compliance",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "What is protected and how; data map; retention; the audit trail; what a client must do themselves."
+        }
+      ]
+    },
+    {
+      "id": "W19",
+      "title": "Luggage-storage vertical",
+      "goal": "The inverse of the rescue kit on the same network: a traveller leaves bags at a spot for hours or days. A client can ship rescue kits, storage, or both.",
+      "doneWhen": "With only storage switched on, a traveller finds a spot, books two bags for a day, checks them in and out with a code, and the host is credited; with it off, nothing of it appears anywhere.",
+      "tasks": [
+        {
+          "id": "W19.1",
+          "title": "Verticals as switches",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Each vertical has an on/off per tenant and per place, its provider entity and its terms; an app shows only what is on."
+        },
+        {
+          "id": "W19.2",
+          "title": "Accepting a vertical's terms",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "First entry and every new version ask for acceptance; the record is kept."
+        },
+        {
+          "id": "W19.3",
+          "title": "Storage rules written down",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "What is priced (per bag, per day), sizes, opening hours, protection, late pick-up, forbidden items, liability — in docs/POLICIES.md."
+        },
+        {
+          "id": "W19.4",
+          "title": "Storage data model and state machine",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Storage bookings, bag tags and capacity per spot and day, with one transition function; tested."
+        },
+        {
+          "id": "W19.5",
+          "title": "Storage pricing and capacity",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Quotes by bags, days and place; a spot cannot be overbooked for any day."
+        },
+        {
+          "id": "W19.6",
+          "title": "Customer: find, book, drop off, pick up",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Search by place and time, book, show the code, get tags, extend, pick up, rate."
+        },
+        {
+          "id": "W19.7",
+          "title": "Host: accept, tag, store, hand back",
+          "repos": [
+            "partner"
+          ],
+          "status": "todo",
+          "doneWhen": "Scan the code, tag each bag with a photo, see what is in store, hand back against the code."
+        },
+        {
+          "id": "W19.8",
+          "title": "Protection and claims for stored bags",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Cover per bag, a claim flow, limits and decisions."
+        },
+        {
+          "id": "W19.9",
+          "title": "Console for storage",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Capacity, prices, hours, bookings, claims and host earnings for the vertical."
+        },
+        {
+          "id": "W19.10",
+          "title": "One app, two verticals",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The home screen offers what is switched on; a traveller can do both in one visit to a spot."
+        },
+        {
+          "id": "W19.11",
+          "title": "Packaging: one or both",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The release script builds rescue-only, storage-only or both; the excluded vertical's screens and functions are not in the package."
+        },
+        {
+          "id": "W19.12",
+          "title": "Our own design and words",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No name, logo, photo or text of any storage brand appears anywhere; a check enforces the name list."
+        }
+      ]
+    },
+    {
+      "id": "W20",
+      "title": "Listing in the Plink super-app",
+      "goal": "Travel Rescue appears in the super-app as an app to get — never inside it. Either side can switch it off.",
+      "doneWhen": "With both switches on, the super-app prototype shows the tile for the right country and it opens the store page; with either off, it is gone.",
+      "tasks": [
+        {
+          "id": "W20.1",
+          "title": "Listing contract written down",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The fields, who serves them, how often they are read, and what is never shared."
+        },
+        {
+          "id": "W20.2",
+          "title": "Public listing from our backend",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "One public document: name, tagline, icon, store links, website, countries, on/off. Nothing private."
+        },
+        {
+          "id": "W20.3",
+          "title": "Switch and preview in our console",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "An owner turns the listing on, edits its text and links, and sees the tile as it will appear."
+        },
+        {
+          "id": "W20.4",
+          "title": "Partner apps in the super-app backend",
+          "repos": [
+            "plink"
+          ],
+          "status": "todo",
+          "doneWhen": "A registry of listed apps, read from their listing on a schedule, with a switch per place."
+        },
+        {
+          "id": "W20.5",
+          "title": "Tile in the super-app",
+          "repos": [
+            "plink"
+          ],
+          "status": "todo",
+          "doneWhen": "The rider prototype shows listed apps where both switches are on; tapping opens the store or the website."
+        },
+        {
+          "id": "W20.6",
+          "title": "Switch in the super-app console",
+          "repos": [
+            "plink"
+          ],
+          "status": "todo",
+          "doneWhen": "Staff turn a listed app on or off per place and see when its listing was last read."
         }
       ]
     }

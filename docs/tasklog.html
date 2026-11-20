@@ -101,12 +101,12 @@
 
   <section class="card hero" aria-label="Overall progress">
     <div class="hero-top">
-      <span class="hero-num">6<span style="color:var(--muted);font-weight:700"> / 181</span></span>
-      <span class="hero-sub">tasks done · 3% · updated 2026-11-20</span>
+      <span class="hero-num">22<span style="color:var(--muted);font-weight:700"> / 253</span></span>
+      <span class="hero-sub">tasks done · 9% · updated 2026-11-20</span>
     </div>
-    <div class="bar" role="img" aria-label="6 of 181 done, 1 in progress, 6 waiting on the owner, 168 to do"><span class="seg seg-done" style="flex:6" title="Done: 6"></span><span class="seg seg-doing" style="flex:1" title="In progress: 1"></span><span class="seg seg-blocked" style="flex:6" title="Waiting on the owner: 6"></span><span class="seg seg-todo" style="flex:168" title="To do: 168"></span></div>
+    <div class="bar" role="img" aria-label="22 of 253 done, 4 in progress, 6 waiting on the owner, 221 to do"><span class="seg seg-done" style="flex:22" title="Done: 22"></span><span class="seg seg-doing" style="flex:4" title="In progress: 4"></span><span class="seg seg-blocked" style="flex:6" title="Waiting on the owner: 6"></span><span class="seg seg-todo" style="flex:221" title="To do: 221"></span></div>
     <div class="legend">
-      <span><span class="dot dot-done"></span>Done <b>6</b></span><span><span class="dot dot-doing"></span>In progress <b>1</b></span><span><span class="dot dot-blocked"></span>Waiting on the owner <b>6</b></span><span><span class="dot dot-todo"></span>To do <b>168</b></span>
+      <span><span class="dot dot-done"></span>Done <b>22</b></span><span><span class="dot dot-doing"></span>In progress <b>4</b></span><span><span class="dot dot-blocked"></span>Waiting on the owner <b>6</b></span><span><span class="dot dot-todo"></span>To do <b>221</b></span>
     </div>
   </section>
 
@@ -114,13 +114,13 @@
     <section class="card" aria-labelledby="h-now">
       <h2 id="h-now" style="margin-top:0">Now</h2>
       <ul class="list">
-        <li><span class="id">W1.2</span><span>Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">F.7</span><span>Continuous integration on every repository </span></li><li><span class="id">F.8</span><span>Linter and formatter on every repository </span></li><li><span class="id">F.9</span><span>Documents state what exists </span></li><li><span class="id">W1.3</span><span>Demo sign-in behind a deployment switch </span></li><li><span class="id">W1.4</span><span>Staff and provider accounts: invitation, first sign-in, password reset </span></li>
+        <li><span class="id">W1.2</span><span>Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">W1.18</span><span>Platform metrics behind a staff session <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">W1.19</span><span>Customer app: sign-in, sign-up, guarded routes, safe session storage <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">W7.5</span><span>Delivery: address step with place search and the right region <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">F.7</span><span>Continuous integration on every repository </span></li><li><span class="id">F.8</span><span>Linter and formatter on every repository </span></li><li><span class="id">F.9</span><span>Documents state what exists </span></li><li><span class="id">F.10</span><span>Rule modules import no database code </span></li><li><span class="id">W1.20</span><span>Provider apps on the new sign-in </span></li>
       </ul>
     </section>
     <section class="card" aria-labelledby="h-owner">
       <h2 id="h-owner" style="margin-top:0">Waiting on the owner</h2>
       <ul class="list">
-        <li class="need" style="grid-template-columns:1fr"><span><b>Merge the open pull request on travel-rescue-public-demo</b><span>Its main branch only accepts pull requests; the viewer security fix is waiting there.</span> <em>Unblocks F.5</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Stripe account with Connect enabled — test keys first</b><span>To run real test-mode charges, deposit holds, refunds and partner payouts.</span> <em>Unblocks W3.9</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Apple Developer and Google Play accounts, and the app identifiers to use</b><span>Store builds cannot be made or signed without them.</span> <em>Unblocks W6.12</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Google and Apple sign-in credentials</b><span>Social sign-in stays switched off until they exist; e-mail sign-in works without them.</span> <em>Unblocks W1.2</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>An e-mail sending domain (Resend key)</b><span>Verification codes, receipts and password resets are logged locally until then.</span> <em>Unblocks W1.2, W1.4, W6.5</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>A maps key, or agreement to use open map data</b><span>Decides the native map library and place search.</span> <em>Unblocks W6.3</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>A production Convex project</b><span>Everything runs on a local deployment today.</span> <em>Unblocks W15.6</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Legal review of Terms, Privacy, Kit Protection and Rescue Guarantee</b><span>They are drafts.</span> <em>Unblocks W15.7</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Permission to bypass the pull-request rule once on travel-rescue-public-demo</b><span>Removing the personal e-mail address and old brand name means rewriting that repository's history, which the rule forbids.</span> <em>Unblocks W15.5</em></span></li>
+        <li class="need" style="grid-template-columns:1fr"><span><b>Merge the open pull request on travel-rescue-public-demo</b><span>Its main branch only accepts pull requests; the viewer security fix is waiting there.</span> <em>Unblocks F.5</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Stripe account with Connect enabled — test keys first</b><span>To run real test-mode charges, deposit holds, refunds and partner payouts.</span> <em>Unblocks W3.9</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Apple Developer and Google Play accounts, and the app identifiers to use</b><span>Store builds cannot be made or signed without them.</span> <em>Unblocks W6.12</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Google and Apple sign-in credentials</b><span>Social sign-in stays switched off until they exist; e-mail sign-in works without them.</span> <em>Unblocks W1.2</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>An e-mail sending domain (Resend key)</b><span>Verification codes, receipts and password resets are logged locally until then.</span> <em>Unblocks W1.2, W1.4, W6.5</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>A maps key, or agreement to use open map data</b><span>Decides the native map library and place search.</span> <em>Unblocks W6.3</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>A production Convex project</b><span>Everything runs on a local deployment today.</span> <em>Unblocks W15.6</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Legal review of Terms, Privacy, Kit Protection and Rescue Guarantee</b><span>They are drafts.</span> <em>Unblocks W15.7</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Permission to bypass the pull-request rule once on travel-rescue-public-demo</b><span>Removing the personal e-mail address and old brand name means rewriting that repository's history, which the rule forbids.</span> <em>Unblocks W15.5</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>A Sumsub account (sandbox app token and secret key)</b><span>Identity checks run against recorded responses until then.</span> <em>Unblocks W16.2</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Store links and the app identifiers for Travel Rescue and Rebound</b><span>The listing in the super-app has nowhere to send people without them.</span> <em>Unblocks W20.2</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>The legal entity that provides each vertical, and its terms</b><span>Each vertical must name who provides it; the texts are drafts.</span> <em>Unblocks W19.2</em></span></li><li class="need" style="grid-template-columns:1fr"><span><b>Go-ahead to push a branch to the Plink repositories</b><span>The super-app side of the listing is a change in that project's repos.</span> <em>Unblocks W20.4</em></span></li>
       </ul>
     </section>
   </div>
@@ -133,7 +133,7 @@
     <label class="sr" for="repo" style="position:absolute;left:-9999px">Repository</label>
     <select id="repo" aria-label="Filter by repository">
       <option value="">Every repository</option>
-      <option value="customer">customer</option><option value="admin">admin</option><option value="partner">partner</option><option value="driver">driver</option><option value="servicer">servicer</option><option value="ops">ops</option><option value="website">website</option><option value="toolkit">toolkit</option><option value="hub">hub</option><option value="demo">demo</option><option value="rebound">rebound</option>
+      <option value="customer">customer</option><option value="admin">admin</option><option value="partner">partner</option><option value="driver">driver</option><option value="servicer">servicer</option><option value="ops">ops</option><option value="website">website</option><option value="toolkit">toolkit</option><option value="hub">hub</option><option value="demo">demo</option><option value="rebound">rebound</option><option value="plink">plink</option>
     </select>
     <input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks">
     <button type="button" class="linkbtn" id="toggle">Expand all</button>
@@ -145,11 +145,11 @@
         <span class="ws-id">F</span>
         <span class="ws-main">
           <span class="ws-title">Foundations and hygiene</span>
-          <span class="ws-count"><span class="js-count">5 of 9 done</span> · 1 waiting</span>
+          <span class="ws-count"><span class="js-count">5 of 10 done</span> · 1 waiting</span>
         </span>
-        <span class="ws-pct">56%</span>
+        <span class="ws-pct">50%</span>
       </summary>
-      <div class="bar" role="img" aria-label="5 of 9 done, 0 in progress, 1 waiting on the owner, 3 to do"><span class="seg seg-done" style="flex:5" title="Done: 5"></span><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:3" title="To do: 3"></span></div>
+      <div class="bar" role="img" aria-label="5 of 10 done, 0 in progress, 1 waiting on the owner, 4 to do"><span class="seg seg-done" style="flex:5" title="Done: 5"></span><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:4" title="To do: 4"></span></div>
       <p class="ws-goal">Know the real state, stop the bleeding, and make progress visible.</p>
       <p class="ws-when"><span class="k">Finished when</span> Every repository checks itself on each push and its documents describe what really exists.</p>
       <ul class="tasks">
@@ -251,6 +251,17 @@
           <p class="task-note">Canonical repo corrected 2026-11-20; the satellites' READMEs still overstate.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span><span class="chip" title="travel-rescue-website — marketing site">website</span><span class="chip" title="travel-rescue-operator-toolkit — tools for business clients">toolkit</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="f.10 rule modules import no database code a test fails the build if anything under convex/lib imports from _generated or the convex server. from the super-app review (its swap-ability rule).">
+          <div class="task-head">
+            <span class="task-id">F.10</span>
+            <span class="task-title">Rule modules import no database code</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A test fails the build if anything under convex/lib imports from _generated or the Convex server.</p>
+          <p class="task-note">From the super-app review (its swap-ability rule).</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -259,11 +270,11 @@
         <span class="ws-id">W1</span>
         <span class="ws-main">
           <span class="ws-title">Identity and access</span>
-          <span class="ws-count"><span class="js-count">1 of 23 done</span> · 1 in progress</span>
+          <span class="ws-count"><span class="js-count">17 of 23 done</span> · 3 in progress</span>
         </span>
-        <span class="ws-pct">4%</span>
+        <span class="ws-pct">74%</span>
       </summary>
-      <div class="bar" role="img" aria-label="1 of 23 done, 1 in progress, 0 waiting on the owner, 21 to do"><span class="seg seg-done" style="flex:1" title="Done: 1"></span><span class="seg seg-doing" style="flex:1" title="In progress: 1"></span><span class="seg seg-todo" style="flex:21" title="To do: 21"></span></div>
+      <div class="bar" role="img" aria-label="17 of 23 done, 3 in progress, 0 waiting on the owner, 3 to do"><span class="seg seg-done" style="flex:17" title="Done: 17"></span><span class="seg seg-doing" style="flex:3" title="In progress: 3"></span><span class="seg seg-todo" style="flex:3" title="To do: 3"></span></div>
       <p class="ws-goal">The backend decides who is calling from the sign-in session and nothing else, and every record is checked against that caller.</p>
       <p class="ws-when"><span class="k">Finished when</span> The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.</p>
       <ul class="tasks">
@@ -278,201 +289,201 @@
           <p class="task-shipped">Done 2026-11-20 · customer 0.63.1</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="doing" data-repos="customer" data-text="w1.2 sign-in with convex auth: e-mail and password, e-mail code, google, apple a new traveller can register, verify, sign in and out; providers without credentials stay hidden. ">
+        <li class="task" data-status="doing" data-repos="customer" data-text="w1.2 sign-in with convex auth: e-mail and password, e-mail code, google, apple a new traveller can register, verify, sign in and out; providers without credentials stay hidden. backend done and tested. app screens written; browser run pending.">
           <div class="task-head">
             <span class="task-id">W1.2</span>
             <span class="task-title">Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple</span>
             <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A new traveller can register, verify, sign in and out; providers without credentials stay hidden.</p>
-          
+          <p class="task-note">Backend done and tested. App screens written; browser run pending.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.3 demo sign-in behind a deployment switch with the switch off the demo functions refuse; with it on they only ever return accounts marked as demo. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.3 demo sign-in behind a deployment switch with the switch off the demo functions refuse; with it on they only ever return accounts marked as demo. ">
           <div class="task-head">
             <span class="task-id">W1.3</span>
             <span class="task-title">Demo sign-in behind a deployment switch</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.4 staff and provider accounts: invitation, first sign-in, password reset an admin invites a driver by e-mail; the driver sets a password and signs in. no self-signup for staff. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.4 staff and provider accounts: invitation, first sign-in, password reset an admin invites a driver by e-mail; the driver sets a password and signs in. no self-signup for staff. ">
           <div class="task-head">
             <span class="task-id">W1.4</span>
             <span class="task-title">Staff and provider accounts: invitation, first sign-in, password reset</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.5 caller derived from the session in every function no public function has an actor, user, agent, driver, host or servicer id argument that names the caller. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.5 caller derived from the session in every function no public function has an actor, user, agent, driver, host or servicer id argument that names the caller. ">
           <div class="task-head">
             <span class="task-id">W1.5</span>
             <span class="task-title">Caller derived from the session in every function</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> No public function has an actor, user, agent, driver, host or servicer id argument that names the caller.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.6 tenant separation a caller from one tenant gets &quot;not found&quot; for every record of another; the tenant is never taken from client input for private data. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.6 tenant separation a caller from one tenant gets &quot;not found&quot; for every record of another; the tenant is never taken from client input for private data. ">
           <div class="task-head">
             <span class="task-id">W1.6</span>
             <span class="task-title">Tenant separation</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A caller from one tenant gets &quot;not found&quot; for every record of another; the tenant is never taken from client input for private data.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.7 ownership and assignment checks a customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.7 ownership and assignment checks a customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them. ">
           <div class="task-head">
             <span class="task-id">W1.7</span>
             <span class="task-title">Ownership and assignment checks</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.8 close the 49 unauthenticated functions only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.8 close the 49 unauthenticated functions only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data. ">
           <div class="task-head">
             <span class="task-id">W1.8</span>
             <span class="task-title">Close the 49 unauthenticated functions</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.9 role governance nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.9 role governance nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured. ">
           <div class="task-head">
             <span class="task-id">W1.9</span>
             <span class="task-title">Role governance</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.10 user and session lifecycle an admin can disable a user, change roles and end all their sessions; an erased account holds no authority. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.10 user and session lifecycle an admin can disable a user, change roles and end all their sessions; an erased account holds no authority. ">
           <div class="task-head">
             <span class="task-id">W1.10</span>
             <span class="task-title">User and session lifecycle</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> An admin can disable a user, change roles and end all their sessions; an erased account holds no authority.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.11 real encryption for stored keys keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.11 real encryption for stored keys keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated. ">
           <div class="task-head">
             <span class="task-id">W1.11</span>
             <span class="task-title">Real encryption for stored keys</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.12 rate limits failed sign-ins, discount-code guesses and message floods are slowed per caller. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.12 rate limits failed sign-ins, discount-code guesses and message floods are slowed per caller. ">
           <div class="task-head">
             <span class="task-id">W1.12</span>
             <span class="task-title">Rate limits</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Failed sign-ins, discount-code guesses and message floods are slowed per caller.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.13 input bounds shared validators reject non-finite numbers, out-of-range values and over-long text everywhere. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.13 input bounds shared validators reject non-finite numbers, out-of-range values and over-long text everywhere. ">
           <div class="task-head">
             <span class="task-id">W1.13</span>
             <span class="task-title">Input bounds</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Shared validators reject non-finite numbers, out-of-range values and over-long text everywhere.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.14 file uploads only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.14 file uploads only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure. ">
           <div class="task-head">
             <span class="task-id">W1.14</span>
             <span class="task-title">File uploads</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.15 reviews that cannot be forged a review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.15 reviews that cannot be forged a review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums. ">
           <div class="task-head">
             <span class="task-id">W1.15</span>
             <span class="task-title">Reviews that cannot be forged</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.16 audit trail written in one place every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.16 audit trail written in one place every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims. ">
           <div class="task-head">
             <span class="task-id">W1.16</span>
             <span class="task-title">Audit trail written in one place</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.17 privacy requests export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.17 privacy requests export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind. ">
           <div class="task-head">
             <span class="task-id">W1.17</span>
             <span class="task-title">Privacy requests</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer ops" data-text="w1.18 platform metrics behind a staff session the metrics query refuses without a staff session holding the analytics permission. ">
+        <li class="task" data-status="doing" data-repos="customer ops" data-text="w1.18 platform metrics behind a staff session the metrics query refuses without a staff session holding the analytics permission. backend refuses without a platform staff session (tested). the ops console still has to sign in.">
           <div class="task-head">
             <span class="task-id">W1.18</span>
             <span class="task-title">Platform metrics behind a staff session</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> The metrics query refuses without a staff session holding the analytics permission.</p>
-          
+          <p class="task-note">Backend refuses without a platform staff session (tested). The ops console still has to sign in.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.19 customer app: sign-in, sign-up, guarded routes, safe session storage signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. ">
+        <li class="task" data-status="doing" data-repos="customer" data-text="w1.19 customer app: sign-in, sign-up, guarded routes, safe session storage signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. migrated and typechecks; browser run pending.">
           <div class="task-head">
             <span class="task-id">W1.19</span>
             <span class="task-title">Customer app: sign-in, sign-up, guarded routes, safe session storage</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in.</p>
-          
+          <p class="task-note">Migrated and typechecks; browser run pending.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
@@ -509,15 +520,15 @@
           
           <div class="chips"><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.23 attack tests adopted as regression tests all 38 run in the normal suite and assert that the attack is refused. ">
+        <li class="task" data-status="done" data-repos="customer" data-text="w1.23 attack tests adopted as regression tests all 38 run in the normal suite and assert that the attack is refused. ">
           <div class="task-head">
             <span class="task-id">W1.23</span>
             <span class="task-title">Attack tests adopted as regression tests</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-done"><span class="glyph" aria-hidden="true"></span>Done</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> All 38 run in the normal suite and assert that the attack is refused.</p>
           
-          
+          <p class="task-shipped">Done 2026-11-20 · customer 0.64.0-dev.5 (feature branch; released with 0.64.0)</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
@@ -527,11 +538,11 @@
         <span class="ws-id">W2</span>
         <span class="ws-main">
           <span class="ws-title">Money and state</span>
-          <span class="ws-count"><span class="js-count">0 of 23 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 25 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 23 done, 0 in progress, 0 waiting on the owner, 23 to do"><span class="seg seg-todo" style="flex:23" title="To do: 23"></span></div>
+      <div class="bar" role="img" aria-label="0 of 25 done, 0 in progress, 0 waiting on the owner, 25 to do"><span class="seg seg-todo" style="flex:25" title="To do: 25"></span></div>
       <p class="ws-goal">Every booking, refund, deposit, payout and stock movement is correct, happens once, and can be reconciled.</p>
       <p class="ws-when"><span class="k">Finished when</span> The 72 money tests pass in the normal suite.</p>
       <ul class="tasks">
@@ -787,6 +798,28 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w2.24 review board for disputes a dispute is a case with both statements, the evidence and a suggested outcome; a person decides who pays (customer, provider or goodwill); one appeal goes to a different reviewer. model: plink d52.">
+          <div class="task-head">
+            <span class="task-id">W2.24</span>
+            <span class="task-title">Review board for disputes</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A dispute is a case with both statements, the evidence and a suggested outcome; a person decides who pays (customer, provider or goodwill); one appeal goes to a different reviewer.</p>
+          <p class="task-note">Model: Plink D52.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w2.25 risk checks before a booking is accepted velocity limits and a per-place ceiling: an order above it waits for manual approval; the reasons are recorded. model: plink d48.">
+          <div class="task-head">
+            <span class="task-id">W2.25</span>
+            <span class="task-title">Risk checks before a booking is accepted</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Velocity limits and a per-place ceiling: an order above it waits for manual approval; the reasons are recorded.</p>
+          <p class="task-note">Model: Plink D48.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -795,11 +828,11 @@
         <span class="ws-id">W3</span>
         <span class="ws-main">
           <span class="ws-title">Payments on Stripe Connect</span>
-          <span class="ws-count"><span class="js-count">0 of 10 done</span> · 1 waiting</span>
+          <span class="ws-count"><span class="js-count">0 of 13 done</span> · 1 waiting</span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 10 done, 0 in progress, 1 waiting on the owner, 9 to do"><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
+      <div class="bar" role="img" aria-label="0 of 13 done, 0 in progress, 1 waiting on the owner, 12 to do"><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:12" title="To do: 12"></span></div>
       <p class="ws-goal">Real money through one provider that allows physical rentals and partner payouts. Lemon Squeezy closes on 2027-03-31 and never allowed this kind of business.</p>
       <p class="ws-when"><span class="k">Finished when</span> A test-mode booking charges, holds a deposit, refunds and pays partners, visible in the Stripe dashboard.</p>
       <ul class="tasks">
@@ -912,6 +945,39 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w3.11 payment methods per country behind the one provider each country lists the methods offered there (cards, wallets, local methods, cash where lawful); checkout shows only those. model: plink d25. reads its switches from w17.">
+          <div class="task-head">
+            <span class="task-id">W3.11</span>
+            <span class="task-title">Payment methods per country behind the one provider</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Each country lists the methods offered there (cards, wallets, local methods, cash where lawful); checkout shows only those.</p>
+          <p class="task-note">Model: Plink D25. Reads its switches from W17.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w3.12 deposits as card holds with written rules the hold amount, when it is released and what happens for methods that cannot hold are settings, shown to the customer before paying. model: plink d80.">
+          <div class="task-head">
+            <span class="task-id">W3.12</span>
+            <span class="task-title">Deposits as card holds with written rules</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The hold amount, when it is released and what happens for methods that cannot hold are settings, shown to the customer before paying.</p>
+          <p class="task-note">Model: Plink D80.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w3.13 invoices behind one interface a paid booking produces an invoice from the right legal entity with the right tax lines, through an adapter that can be swapped. model: plink d9/d21/d49.">
+          <div class="task-head">
+            <span class="task-id">W3.13</span>
+            <span class="task-title">Invoices behind one interface</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A paid booking produces an invoice from the right legal entity with the right tax lines, through an adapter that can be swapped.</p>
+          <p class="task-note">Model: Plink D9/D21/D49.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1082,11 +1148,11 @@
         <span class="ws-id">W6</span>
         <span class="ws-main">
           <span class="ws-title">Native readiness</span>
-          <span class="ws-count"><span class="js-count">0 of 12 done</span> · 1 waiting</span>
+          <span class="ws-count"><span class="js-count">0 of 13 done</span> · 1 waiting</span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 12 done, 0 in progress, 1 waiting on the owner, 11 to do"><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:11" title="To do: 11"></span></div>
+      <div class="bar" role="img" aria-label="0 of 13 done, 0 in progress, 1 waiting on the owner, 12 to do"><span class="seg seg-blocked" style="flex:1" title="Waiting on the owner: 1"></span><span class="seg seg-todo" style="flex:12" title="To do: 12"></span></div>
       <p class="ws-goal">The four mobile apps can be installed from the stores and use the phone properly.</p>
       <p class="ws-when"><span class="k">Finished when</span> Installable iOS and Android builds complete a booking end to end.</p>
       <ul class="tasks">
@@ -1221,6 +1287,17 @@
           <p class="task-note">Needs the owner's Apple and Google developer accounts.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer partner driver servicer admin" data-text="w6.13 app version gate the console can require or suggest an update per app; an outdated app says so. from the super-app review.">
+          <div class="task-head">
+            <span class="task-id">W6.13</span>
+            <span class="task-title">App version gate</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The console can require or suggest an update per app; an outdated app says so.</p>
+          <p class="task-note">From the super-app review.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1229,11 +1306,11 @@
         <span class="ws-id">W7</span>
         <span class="ws-main">
           <span class="ws-title">Customer experience</span>
-          <span class="ws-count"><span class="js-count">0 of 16 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 17 done</span> · 1 in progress</span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 16 done, 0 in progress, 0 waiting on the owner, 16 to do"><span class="seg seg-todo" style="flex:16" title="To do: 16"></span></div>
+      <div class="bar" role="img" aria-label="0 of 17 done, 1 in progress, 0 waiting on the owner, 16 to do"><span class="seg seg-doing" style="flex:1" title="In progress: 1"></span><span class="seg seg-todo" style="flex:16" title="To do: 16"></span></div>
       <p class="ws-goal">Every screen the traveller sees is complete, clear at a stressful moment, and pleasant to use.</p>
       <p class="ws-when"><span class="k">Finished when</span> The screen table in docs/audit/03-customer-app.md reads &quot;complete&quot; for every route.</p>
       <ul class="tasks">
@@ -1281,14 +1358,14 @@
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w7.5 delivery: address step with place search and the right region a delivery cannot be booked without an address inside a served area. ">
+        <li class="task" data-status="doing" data-repos="customer" data-text="w7.5 delivery: address step with place search and the right region a delivery cannot be booked without an address inside a served area. address book and coverage check are in (0.64.0-dev.5): a delivery needs the caller's own address inside a served area, and the address decides the region. place search still to do.">
           <div class="task-head">
             <span class="task-id">W7.5</span>
             <span class="task-title">Delivery: address step with place search and the right region</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A delivery cannot be booked without an address inside a served area.</p>
-          
+          <p class="task-note">Address book and coverage check are in (0.64.0-dev.5): a delivery needs the caller's own address inside a served area, and the address decides the region. Place search still to do.</p>
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
@@ -1412,6 +1489,17 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w7.17 membership that behaves trial, renewal, failed-payment retries, grace and lapse work; cancelling takes two taps and applies at period end. model: plink d50.">
+          <div class="task-head">
+            <span class="task-id">W7.17</span>
+            <span class="task-title">Membership that behaves</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Trial, renewal, failed-payment retries, grace and lapse work; cancelling takes two taps and applies at period end.</p>
+          <p class="task-note">Model: Plink D50.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1545,11 +1633,11 @@
         <span class="ws-id">W9</span>
         <span class="ws-main">
           <span class="ws-title">Design system and imagery</span>
-          <span class="ws-count"><span class="js-count">0 of 9 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 10 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 9 done, 0 in progress, 0 waiting on the owner, 9 to do"><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
+      <div class="bar" role="img" aria-label="0 of 10 done, 0 in progress, 0 waiting on the owner, 10 to do"><span class="seg seg-todo" style="flex:10" title="To do: 10"></span></div>
       <p class="ws-goal">One visual language across all eight apps, with real imagery instead of placeholders.</p>
       <p class="ws-when"><span class="k">Finished when</span> No hard-coded colour or random stock photo remains, and every app reads as the same product.</p>
       <ul class="tasks">
@@ -1651,6 +1739,17 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span><span class="chip" title="travel-rescue-website — marketing site">website</span><span class="chip" title="travel-rescue-operator-toolkit — tools for business clients">toolkit</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer partner driver servicer admin ops website" data-text="w9.10 light, dark and system skins every app has both skins with the same care, the choice is saved on the account, and a tenant theme defines both. model: plink d19/d46.">
+          <div class="task-head">
+            <span class="task-id">W9.10</span>
+            <span class="task-title">Light, dark and system skins</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Every app has both skins with the same care, the choice is saved on the account, and a tenant theme defines both.</p>
+          <p class="task-note">Model: Plink D19/D46.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span><span class="chip" title="travel-rescue-website — marketing site">website</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1659,11 +1758,11 @@
         <span class="ws-id">W10</span>
         <span class="ws-main">
           <span class="ws-title">Admin console and operations</span>
-          <span class="ws-count"><span class="js-count">0 of 16 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 25 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 16 done, 0 in progress, 0 waiting on the owner, 16 to do"><span class="seg seg-todo" style="flex:16" title="To do: 16"></span></div>
+      <div class="bar" role="img" aria-label="0 of 25 done, 0 in progress, 0 waiting on the owner, 25 to do"><span class="seg seg-todo" style="flex:25" title="To do: 25"></span></div>
       <p class="ws-goal">An operator can run a market from the console without touching the database.</p>
       <p class="ws-when"><span class="k">Finished when</span> A market created in the console is bookable in the customer app, staffed and stocked.</p>
       <ul class="tasks">
@@ -1842,6 +1941,105 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w10.17 place switcher one control picks all places, a country, a region or a city; every page filters to it and settings save at that level. model: plink d82. needs w17.">
+          <div class="task-head">
+            <span class="task-id">W10.17</span>
+            <span class="task-title">Place switcher</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> One control picks all places, a country, a region or a city; every page filters to it and settings save at that level.</p>
+          <p class="task-note">Model: Plink D82. Needs W17.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w10.18 one search for anything a single box finds a customer, provider, booking, kit, code or invoice. model: plink admin 1.1.">
+          <div class="task-head">
+            <span class="task-id">W10.18</span>
+            <span class="task-title">One search for anything</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A single box finds a customer, provider, booking, kit, code or invoice.</p>
+          <p class="task-note">Model: Plink admin 1.1.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w10.19 needs attention the home page lists what is waiting: expiring documents, disputes, claims, approvals, failed payouts. model: plink admin 1.3.">
+          <div class="task-head">
+            <span class="task-id">W10.19</span>
+            <span class="task-title">Needs attention</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The home page lists what is waiting: expiring documents, disputes, claims, approvals, failed payouts.</p>
+          <p class="task-note">Model: Plink admin 1.3.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w10.20 360° pages for a customer and for a provider everything about one person on one page: profile, bookings, wallet, documents, devices, history. model: plink admin 4.2/5.3.">
+          <div class="task-head">
+            <span class="task-id">W10.20</span>
+            <span class="task-title">360° pages for a customer and for a provider</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Everything about one person on one page: profile, bookings, wallet, documents, devices, history.</p>
+          <p class="task-note">Model: Plink admin 4.2/5.3.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w10.21 a booking page that explains every amount each figure shows how it was reached, with the ledger, the payouts and the custody trail beside it. model: plink admin 2.6.">
+          <div class="task-head">
+            <span class="task-id">W10.21</span>
+            <span class="task-title">A booking page that explains every amount</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Each figure shows how it was reached, with the ledger, the payouts and the custody trail beside it.</p>
+          <p class="task-note">Model: Plink admin 2.6.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin customer" data-text="w10.22 a reason on money actions; two people on the large ones refunds, credits and adjustments need a reason; above a set amount a second person must approve. model: plink maker–checker.">
+          <div class="task-head">
+            <span class="task-id">W10.22</span>
+            <span class="task-title">A reason on money actions; two people on the large ones</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Refunds, credits and adjustments need a reason; above a set amount a second person must approve.</p>
+          <p class="task-note">Model: Plink maker–checker.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin customer" data-text="w10.23 abuse shield per place a switch tightens a city under attack; counters show a flood in progress. model: plink d79.">
+          <div class="task-head">
+            <span class="task-id">W10.23</span>
+            <span class="task-title">Abuse shield per place</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A switch tightens a city under attack; counters show a flood in progress.</p>
+          <p class="task-note">Model: Plink D79.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin customer" data-text="w10.24 broadcasts, audiences and message templates staff can message a saved segment by push, e-mail or in-app, from templates per language. model: plink admin §9.">
+          <div class="task-head">
+            <span class="task-id">W10.24</span>
+            <span class="task-title">Broadcasts, audiences and message templates</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Staff can message a saved segment by push, e-mail or in-app, from templates per language.</p>
+          <p class="task-note">Model: Plink admin §9.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin customer" data-text="w10.25 lost items and the complaints book lost-item reports have a queue; complaints required by portuguese law are logged and exportable. model: plink admin 11.3/11.4.">
+          <div class="task-head">
+            <span class="task-id">W10.25</span>
+            <span class="task-title">Lost items and the complaints book</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Lost-item reports have a queue; complaints required by Portuguese law are logged and exportable.</p>
+          <p class="task-note">Model: Plink admin 11.3/11.4.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1850,11 +2048,11 @@
         <span class="ws-id">W11</span>
         <span class="ws-main">
           <span class="ws-title">Provider apps</span>
-          <span class="ws-count"><span class="js-count">0 of 8 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 9 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 8 done, 0 in progress, 0 waiting on the owner, 8 to do"><span class="seg seg-todo" style="flex:8" title="To do: 8"></span></div>
+      <div class="bar" role="img" aria-label="0 of 9 done, 0 in progress, 0 waiting on the owner, 9 to do"><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
       <p class="ws-goal">Staff, couriers and inspectors can do their whole job in their app, with nothing faked.</p>
       <p class="ws-when"><span class="k">Finished when</span> A booking is fulfilled, delivered, returned and inspected using only the apps.</p>
       <ul class="tasks">
@@ -1945,6 +2143,17 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer partner driver servicer admin" data-text="w11.9 academy: training that unlocks work a provider passes a short course graded on the server; passing &quot;sealed custody&quot; is what allows handing kits over. model: plink d77/d81.">
+          <div class="task-head">
+            <span class="task-id">W11.9</span>
+            <span class="task-title">Academy: training that unlocks work</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A provider passes a short course graded on the server; passing &quot;Sealed custody&quot; is what allows handing kits over.</p>
+          <p class="task-note">Model: Plink D77/D81.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -1953,11 +2162,11 @@
         <span class="ws-id">W12</span>
         <span class="ws-main">
           <span class="ws-title">Brand partnerships</span>
-          <span class="ws-count"><span class="js-count">0 of 9 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 11 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 9 done, 0 in progress, 0 waiting on the owner, 9 to do"><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
+      <div class="bar" role="img" aria-label="0 of 11 done, 0 in progress, 0 waiting on the owner, 11 to do"><span class="seg seg-todo" style="flex:11" title="To do: 11"></span></div>
       <p class="ws-goal">Brands earn their place in the kits. Admission is curated; inside the approved set, brands compete for slots on quality as well as money.</p>
       <p class="ws-when"><span class="k">Finished when</span> A brand applies, is approved, wins a slot for a season, and sees what it got for it.</p>
       <ul class="tasks">
@@ -2059,6 +2268,28 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w12.10 bookable placements with rules a slot has a schedule, audience, budget, frequency cap, brand-safety check and an approval step. model: plink d32/d37/d39.">
+          <div class="task-head">
+            <span class="task-id">W12.10</span>
+            <span class="task-title">Bookable placements with rules</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A slot has a schedule, audience, budget, frequency cap, brand-safety check and an approval step.</p>
+          <p class="task-note">Model: Plink D32/D37/D39.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w12.11 disruption radar strikes, baggage failures, closures and storms are detected per airport and city; staff see them and can publish a banner and move stock. adapted from plink d51 (event radar).">
+          <div class="task-head">
+            <span class="task-id">W12.11</span>
+            <span class="task-title">Disruption radar</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Strikes, baggage failures, closures and storms are detected per airport and city; staff see them and can publish a banner and move stock.</p>
+          <p class="task-note">Adapted from Plink D51 (Event Radar).</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -2067,11 +2298,11 @@
         <span class="ws-id">W13</span>
         <span class="ws-main">
           <span class="ws-title">Distribution partners</span>
-          <span class="ws-count"><span class="js-count">0 of 8 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 10 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 8 done, 0 in progress, 0 waiting on the owner, 8 to do"><span class="seg seg-todo" style="flex:8" title="To do: 8"></span></div>
+      <div class="bar" role="img" aria-label="0 of 10 done, 0 in progress, 0 waiting on the owner, 10 to do"><span class="seg seg-todo" style="flex:10" title="To do: 10"></span></div>
       <p class="ws-goal">Travellers reach a kit through the party they already trust at that moment: the airline that lost the bag, the insurer handling the claim, the hotel desk.</p>
       <p class="ws-when"><span class="k">Finished when</span> A partner issues a voucher, the traveller redeems it for a kit, and the partner is billed.</p>
       <ul class="tasks">
@@ -2162,6 +2393,28 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer partner admin" data-text="w13.9 personal codes for hosts and hotels a host's qr brings customers; attributed bookings are credited to that host under terms set per place. model: plink d47/d64.">
+          <div class="task-head">
+            <span class="task-id">W13.9</span>
+            <span class="task-title">Personal codes for hosts and hotels</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A host's QR brings customers; attributed bookings are credited to that host under terms set per place.</p>
+          <p class="task-note">Model: Plink D47/D64.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w13.10 business accounts a company has cost centres and people who may issue vouchers, and gets one monthly invoice. model: plink admin 4.3.">
+          <div class="task-head">
+            <span class="task-id">W13.10</span>
+            <span class="task-title">Business accounts</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A company has cost centres and people who may issue vouchers, and gets one monthly invoice.</p>
+          <p class="task-note">Model: Plink admin 4.3.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -2170,11 +2423,11 @@
         <span class="ws-id">W14</span>
         <span class="ws-main">
           <span class="ws-title">Website, toolkit and internal-ops</span>
-          <span class="ws-count"><span class="js-count">0 of 8 done</span></span>
+          <span class="ws-count"><span class="js-count">0 of 9 done</span></span>
         </span>
         <span class="ws-pct">0%</span>
       </summary>
-      <div class="bar" role="img" aria-label="0 of 8 done, 0 in progress, 0 waiting on the owner, 8 to do"><span class="seg seg-todo" style="flex:8" title="To do: 8"></span></div>
+      <div class="bar" role="img" aria-label="0 of 9 done, 0 in progress, 0 waiting on the owner, 9 to do"><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
       <p class="ws-goal">The three web surfaces are honest, useful and consistent with the product.</p>
       <p class="ws-when"><span class="k">Finished when</span> Each does what its own README says.</p>
       <ul class="tasks">
@@ -2265,6 +2518,17 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin ops" data-text="w14.9 support desk customer and provider messages reach one inbox with the booking beside the conversation; the choice of tool is written down. model: plink d67.">
+          <div class="task-head">
+            <span class="task-id">W14.9</span>
+            <span class="task-title">Support desk</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Customer and provider messages reach one inbox with the booking beside the conversation; the choice of tool is written down.</p>
+          <p class="task-note">Model: Plink D67.</p>
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>
@@ -2368,6 +2632,609 @@
           
           
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span><span class="chip" title="travel-rescue-internal-ops — the platform team's console">ops</span><span class="chip" title="travel-rescue-website — marketing site">website</span><span class="chip" title="travel-rescue-operator-toolkit — tools for business clients">toolkit</span><span class="chip" title="travel-rescue-ecosystem — source bundle and gallery">hub</span><span class="chip" title="rebound-ecosystem-bundle — the branded edition">rebound</span></div>
+        </li></ul>
+      <p class="none" hidden>No task in this workstream matches the filter.</p>
+    </details>
+    <details class="ws" id="W16" >
+      <summary>
+        <span class="ws-id">W16</span>
+        <span class="ws-main">
+          <span class="ws-title">Identity verification</span>
+          <span class="ws-count"><span class="js-count">0 of 8 done</span></span>
+        </span>
+        <span class="ws-pct">0%</span>
+      </summary>
+      <div class="bar" role="img" aria-label="0 of 8 done, 0 in progress, 0 waiting on the owner, 8 to do"><span class="seg seg-todo" style="flex:8" title="To do: 8"></span></div>
+      <p class="ws-goal">A client can require proof of identity where it matters — hosts, drivers, high-value customers — through a provider they choose and can change.</p>
+      <p class="ws-when"><span class="k">Finished when</span> A host completes a Sumsub check in test mode from the partner app; the result gates what they can do; switching the tenant to Persona needs no code change.</p>
+      <ul class="tasks">
+        <li class="task" data-status="todo" data-repos="customer" data-text="w16.1 one interface for identity checks start a check, read its status, receive its result and delete its data are defined once; providers are adapters behind it, and exactly one is active per tenant. ">
+          <div class="task-head">
+            <span class="task-id">W16.1</span>
+            <span class="task-title">One interface for identity checks</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> start a check, read its status, receive its result and delete its data are defined once; providers are adapters behind it, and exactly one is active per tenant.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w16.2 sumsub adapter access tokens are minted on the server, webhooks are signature-checked and de-duplicated, and results map to our statuses; covered by tests against recorded responses. ">
+          <div class="task-head">
+            <span class="task-id">W16.2</span>
+            <span class="task-title">Sumsub adapter</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Access tokens are minted on the server, webhooks are signature-checked and de-duplicated, and results map to our statuses; covered by tests against recorded responses.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w16.3 persona adapter the same interface works with persona; the two can be swapped in admin. ">
+          <div class="task-head">
+            <span class="task-id">W16.3</span>
+            <span class="task-title">Persona adapter</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The same interface works with Persona; the two can be swapped in Admin.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w16.4 who must be verified, by place per country and per role: never, at sign-up, before first payout, or above an order value. read from the settings of w17. ">
+          <div class="task-head">
+            <span class="task-id">W16.4</span>
+            <span class="task-title">Who must be verified, by place</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Per country and per role: never, at sign-up, before first payout, or above an order value. Read from the settings of W17.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w16.5 provider onboarding checklist what a host, driver or servicer must submit depends on type and country; each item has a status, an expiry and a reviewer. ">
+          <div class="task-head">
+            <span class="task-id">W16.5</span>
+            <span class="task-title">Provider onboarding checklist</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> What a host, driver or servicer must submit depends on type and country; each item has a status, an expiry and a reviewer.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer partner driver servicer" data-text="w16.6 verification in the apps the person sees why it is needed, completes it in the app, and sees the outcome and what to do if it fails. ">
+          <div class="task-head">
+            <span class="task-id">W16.6</span>
+            <span class="task-title">Verification in the apps</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The person sees why it is needed, completes it in the app, and sees the outcome and what to do if it fails.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span><span class="chip" title="travel-rescue-driver — couriers">driver</span><span class="chip" title="travel-rescue-servicer — kit inspectors">servicer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w16.7 review queue and overrides staff see pending and failed checks, can approve with a reason or ask again, and every decision is audited. ">
+          <div class="task-head">
+            <span class="task-id">W16.7</span>
+            <span class="task-title">Review queue and overrides</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Staff see pending and failed checks, can approve with a reason or ask again, and every decision is audited.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w16.8 privacy of verification data we store the outcome and a reference, never the documents; erasure asks the provider to delete; retention follows the country's rule. ">
+          <div class="task-head">
+            <span class="task-id">W16.8</span>
+            <span class="task-title">Privacy of verification data</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> We store the outcome and a reference, never the documents; erasure asks the provider to delete; retention follows the country's rule.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li></ul>
+      <p class="none" hidden>No task in this workstream matches the filter.</p>
+    </details>
+    <details class="ws" id="W17" >
+      <summary>
+        <span class="ws-id">W17</span>
+        <span class="ws-main">
+          <span class="ws-title">Markets: settings and policies by place</span>
+          <span class="ws-count"><span class="js-count">0 of 9 done</span></span>
+        </span>
+        <span class="ws-pct">0%</span>
+      </summary>
+      <div class="bar" role="img" aria-label="0 of 9 done, 0 in progress, 0 waiting on the owner, 9 to do"><span class="seg seg-todo" style="flex:9" title="To do: 9"></span></div>
+      <p class="ws-goal">Every number and rule that can differ by country, region, city or zone is a setting an operator changes in the console — never a constant in code.</p>
+      <p class="ws-when"><span class="k">Finished when</span> Raising the late fee for one country in Admin changes the next quote there and nowhere else, and the console shows where the number came from.</p>
+      <ul class="tasks">
+        <li class="task" data-status="todo" data-repos="customer" data-text="w17.1 settings registry one typed list of every place-dependent value with a default and safe bounds; nothing else in the code holds such a number. ">
+          <div class="task-head">
+            <span class="task-id">W17.1</span>
+            <span class="task-title">Settings registry</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> One typed list of every place-dependent value with a default and safe bounds; nothing else in the code holds such a number.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w17.2 resolution by place and time zone → city → region → country → default, with time-boxed overrides and a priority; pure and tested. ">
+          <div class="task-head">
+            <span class="task-id">W17.2</span>
+            <span class="task-title">Resolution by place and time</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> zone → city → region → country → default, with time-boxed overrides and a priority; pure and tested.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w17.3 move the constants fees, rewards, limits, cancellation windows, deposit rules and the switches for delivery, lockers, cash and each vertical are read through the registry. ">
+          <div class="task-head">
+            <span class="task-id">W17.3</span>
+            <span class="task-title">Move the constants</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Fees, rewards, limits, cancellation windows, deposit rules and the switches for delivery, lockers, cash and each vertical are read through the registry.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w17.4 settings console staff edit a value at a level, schedule it, see who changed it and why it resolves as it does. ">
+          <div class="task-head">
+            <span class="task-id">W17.4</span>
+            <span class="task-title">Settings console</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Staff edit a value at a level, schedule it, see who changed it and why it resolves as it does.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w17.5 territories for staff a staff member is scoped to countries, regions or cities; lists and actions outside their territory are not found. ">
+          <div class="task-head">
+            <span class="task-id">W17.5</span>
+            <span class="task-title">Territories for staff</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A staff member is scoped to countries, regions or cities; lists and actions outside their territory are not found.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w17.6 world codes and borders places use iso 3166-1/-2 codes from a bundled catalogue; unknown codes are refused. ">
+          <div class="task-head">
+            <span class="task-id">W17.6</span>
+            <span class="task-title">World codes and borders</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Places use ISO 3166-1/-2 codes from a bundled catalogue; unknown codes are refused.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w17.7 country policy packs a country can be added from a pack — currency, languages, tax rates, age rule, consumer-law windows, data retention, required documents — and reviewed before going live. ">
+          <div class="task-head">
+            <span class="task-id">W17.7</span>
+            <span class="task-title">Country policy packs</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A country can be added from a pack — currency, languages, tax rates, age rule, consumer-law windows, data retention, required documents — and reviewed before going live.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w17.8 more currencies a currency is a setting of a place; adding one needs no code; amounts never cross currencies. ">
+          <div class="task-head">
+            <span class="task-id">W17.8</span>
+            <span class="task-title">More currencies</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A currency is a setting of a place; adding one needs no code; amounts never cross currencies.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w17.9 tax by rule tax lines come from the place's rules for each kind of charge and appear on quotes, receipts and reports. ">
+          <div class="task-head">
+            <span class="task-id">W17.9</span>
+            <span class="task-title">Tax by rule</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Tax lines come from the place's rules for each kind of charge and appear on quotes, receipts and reports.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li></ul>
+      <p class="none" hidden>No task in this workstream matches the filter.</p>
+    </details>
+    <details class="ws" id="W18" >
+      <summary>
+        <span class="ws-id">W18</span>
+        <span class="ws-main">
+          <span class="ws-title">Handbook for clients</span>
+          <span class="ws-count"><span class="js-count">0 of 13 done</span></span>
+        </span>
+        <span class="ws-pct">0%</span>
+      </summary>
+      <div class="bar" role="img" aria-label="0 of 13 done, 0 in progress, 0 waiting on the owner, 13 to do"><span class="seg seg-todo" style="flex:13" title="To do: 13"></span></div>
+      <p class="ws-goal">Someone who licenses the platform can run it, brand it and change its parts from the documentation alone.</p>
+      <p class="ws-when"><span class="k">Finished when</span> A developer who has never seen the code adds a currency, swaps the payment provider and adds a sign-in method by following the handbook; an operator opens a market the same way.</p>
+      <ul class="tasks">
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.1 handbook frame and house style markdown sources build to one branded, searchable site that ships in every release; a stale page fails the check. ">
+          <div class="task-head">
+            <span class="task-id">W18.1</span>
+            <span class="task-title">Handbook frame and house style</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Markdown sources build to one branded, searchable site that ships in every release; a stale page fails the check.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.2 architecture and data model how the apps, backend and packages fit; every table and what it is for (generated from the schema). ">
+          <div class="task-head">
+            <span class="task-id">W18.2</span>
+            <span class="task-title">Architecture and data model</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> How the apps, backend and packages fit; every table and what it is for (generated from the schema).</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.3 every function each backend function with its arguments, result and who may call it (generated; extends docs/api-access.md). ">
+          <div class="task-head">
+            <span class="task-id">W18.3</span>
+            <span class="task-title">Every function</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Each backend function with its arguments, result and who may call it (generated; extends docs/API-ACCESS.md).</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.4 every setting build settings, deployment settings and console settings: what each does, its default, how to set it. ">
+          <div class="task-head">
+            <span class="task-id">W18.4</span>
+            <span class="task-title">Every setting</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Build settings, deployment settings and console settings: what each does, its default, how to set it.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.5 run it: local, deploy, upgrade, back up, recover step-by-step runbooks, each tried from a clean machine. ">
+          <div class="task-head">
+            <span class="task-id">W18.5</span>
+            <span class="task-title">Run it: local, deploy, upgrade, back up, recover</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Step-by-step runbooks, each tried from a clean machine.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.6 sign-in guide how sign-in works; turning google and apple on; adding another provider; the first owner; invitations. ">
+          <div class="task-head">
+            <span class="task-id">W18.6</span>
+            <span class="task-title">Sign-in guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> How sign-in works; turning Google and Apple on; adding another provider; the first owner; invitations.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.7 payments guide choosing and switching the provider; adding a provider; methods per country; payouts; invoices. ">
+          <div class="task-head">
+            <span class="task-id">W18.7</span>
+            <span class="task-title">Payments guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Choosing and switching the provider; adding a provider; methods per country; payouts; invoices.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.8 identity verification guide turning it on; sumsub and persona set-up; adding another provider; who is checked where. ">
+          <div class="task-head">
+            <span class="task-id">W18.8</span>
+            <span class="task-title">Identity verification guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Turning it on; Sumsub and Persona set-up; adding another provider; who is checked where.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.9 markets guide adding a country, city, currency and language; policies per country; territories. ">
+          <div class="task-head">
+            <span class="task-id">W18.9</span>
+            <span class="task-title">Markets guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Adding a country, city, currency and language; policies per country; territories.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.10 white-label guide theme, logos, fonts, wording, e-mail, store listings; building a branded edition. ">
+          <div class="task-head">
+            <span class="task-id">W18.10</span>
+            <span class="task-title">White-label guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Theme, logos, fonts, wording, e-mail, store listings; building a branded edition.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.11 operations manual supply, people, custody, disputes, refunds, safety, reports — written for staff, not engineers. ">
+          <div class="task-head">
+            <span class="task-id">W18.11</span>
+            <span class="task-title">Operations manual</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Supply, people, custody, disputes, refunds, safety, reports — written for staff, not engineers.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.12 verticals and packaging guide switching a vertical on or off; shipping one or both; listing in a partner app. ">
+          <div class="task-head">
+            <span class="task-id">W18.12</span>
+            <span class="task-title">Verticals and packaging guide</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Switching a vertical on or off; shipping one or both; listing in a partner app.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w18.13 security and compliance what is protected and how; data map; retention; the audit trail; what a client must do themselves. ">
+          <div class="task-head">
+            <span class="task-id">W18.13</span>
+            <span class="task-title">Security and compliance</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> What is protected and how; data map; retention; the audit trail; what a client must do themselves.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li></ul>
+      <p class="none" hidden>No task in this workstream matches the filter.</p>
+    </details>
+    <details class="ws" id="W19" >
+      <summary>
+        <span class="ws-id">W19</span>
+        <span class="ws-main">
+          <span class="ws-title">Luggage-storage vertical</span>
+          <span class="ws-count"><span class="js-count">0 of 12 done</span></span>
+        </span>
+        <span class="ws-pct">0%</span>
+      </summary>
+      <div class="bar" role="img" aria-label="0 of 12 done, 0 in progress, 0 waiting on the owner, 12 to do"><span class="seg seg-todo" style="flex:12" title="To do: 12"></span></div>
+      <p class="ws-goal">The inverse of the rescue kit on the same network: a traveller leaves bags at a spot for hours or days. A client can ship rescue kits, storage, or both.</p>
+      <p class="ws-when"><span class="k">Finished when</span> With only storage switched on, a traveller finds a spot, books two bags for a day, checks them in and out with a code, and the host is credited; with it off, nothing of it appears anywhere.</p>
+      <ul class="tasks">
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w19.1 verticals as switches each vertical has an on/off per tenant and per place, its provider entity and its terms; an app shows only what is on. ">
+          <div class="task-head">
+            <span class="task-id">W19.1</span>
+            <span class="task-title">Verticals as switches</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Each vertical has an on/off per tenant and per place, its provider entity and its terms; an app shows only what is on.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.2 accepting a vertical's terms first entry and every new version ask for acceptance; the record is kept. ">
+          <div class="task-head">
+            <span class="task-id">W19.2</span>
+            <span class="task-title">Accepting a vertical's terms</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> First entry and every new version ask for acceptance; the record is kept.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.3 storage rules written down what is priced (per bag, per day), sizes, opening hours, protection, late pick-up, forbidden items, liability — in docs/policies.md. ">
+          <div class="task-head">
+            <span class="task-id">W19.3</span>
+            <span class="task-title">Storage rules written down</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> What is priced (per bag, per day), sizes, opening hours, protection, late pick-up, forbidden items, liability — in docs/POLICIES.md.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.4 storage data model and state machine storage bookings, bag tags and capacity per spot and day, with one transition function; tested. ">
+          <div class="task-head">
+            <span class="task-id">W19.4</span>
+            <span class="task-title">Storage data model and state machine</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Storage bookings, bag tags and capacity per spot and day, with one transition function; tested.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.5 storage pricing and capacity quotes by bags, days and place; a spot cannot be overbooked for any day. ">
+          <div class="task-head">
+            <span class="task-id">W19.5</span>
+            <span class="task-title">Storage pricing and capacity</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Quotes by bags, days and place; a spot cannot be overbooked for any day.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.6 customer: find, book, drop off, pick up search by place and time, book, show the code, get tags, extend, pick up, rate. ">
+          <div class="task-head">
+            <span class="task-id">W19.6</span>
+            <span class="task-title">Customer: find, book, drop off, pick up</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Search by place and time, book, show the code, get tags, extend, pick up, rate.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="partner" data-text="w19.7 host: accept, tag, store, hand back scan the code, tag each bag with a photo, see what is in store, hand back against the code. ">
+          <div class="task-head">
+            <span class="task-id">W19.7</span>
+            <span class="task-title">Host: accept, tag, store, hand back</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Scan the code, tag each bag with a photo, see what is in store, hand back against the code.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-partner — spot staff and agents">partner</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer admin" data-text="w19.8 protection and claims for stored bags cover per bag, a claim flow, limits and decisions. ">
+          <div class="task-head">
+            <span class="task-id">W19.8</span>
+            <span class="task-title">Protection and claims for stored bags</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Cover per bag, a claim flow, limits and decisions.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w19.9 console for storage capacity, prices, hours, bookings, claims and host earnings for the vertical. ">
+          <div class="task-head">
+            <span class="task-id">W19.9</span>
+            <span class="task-title">Console for storage</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Capacity, prices, hours, bookings, claims and host earnings for the vertical.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.10 one app, two verticals the home screen offers what is switched on; a traveller can do both in one visit to a spot. ">
+          <div class="task-head">
+            <span class="task-id">W19.10</span>
+            <span class="task-title">One app, two verticals</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The home screen offers what is switched on; a traveller can do both in one visit to a spot.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.11 packaging: one or both the release script builds rescue-only, storage-only or both; the excluded vertical's screens and functions are not in the package. ">
+          <div class="task-head">
+            <span class="task-id">W19.11</span>
+            <span class="task-title">Packaging: one or both</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The release script builds rescue-only, storage-only or both; the excluded vertical's screens and functions are not in the package.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w19.12 our own design and words no name, logo, photo or text of any storage brand appears anywhere; a check enforces the name list. ">
+          <div class="task-head">
+            <span class="task-id">W19.12</span>
+            <span class="task-title">Our own design and words</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> No name, logo, photo or text of any storage brand appears anywhere; a check enforces the name list.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li></ul>
+      <p class="none" hidden>No task in this workstream matches the filter.</p>
+    </details>
+    <details class="ws" id="W20" >
+      <summary>
+        <span class="ws-id">W20</span>
+        <span class="ws-main">
+          <span class="ws-title">Listing in the Plink super-app</span>
+          <span class="ws-count"><span class="js-count">0 of 6 done</span></span>
+        </span>
+        <span class="ws-pct">0%</span>
+      </summary>
+      <div class="bar" role="img" aria-label="0 of 6 done, 0 in progress, 0 waiting on the owner, 6 to do"><span class="seg seg-todo" style="flex:6" title="To do: 6"></span></div>
+      <p class="ws-goal">Travel Rescue appears in the super-app as an app to get — never inside it. Either side can switch it off.</p>
+      <p class="ws-when"><span class="k">Finished when</span> With both switches on, the super-app prototype shows the tile for the right country and it opens the store page; with either off, it is gone.</p>
+      <ul class="tasks">
+        <li class="task" data-status="todo" data-repos="customer" data-text="w20.1 listing contract written down the fields, who serves them, how often they are read, and what is never shared. ">
+          <div class="task-head">
+            <span class="task-id">W20.1</span>
+            <span class="task-title">Listing contract written down</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The fields, who serves them, how often they are read, and what is never shared.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="customer" data-text="w20.2 public listing from our backend one public document: name, tagline, icon, store links, website, countries, on/off. nothing private. ">
+          <div class="task-head">
+            <span class="task-id">W20.2</span>
+            <span class="task-title">Public listing from our backend</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> One public document: name, tagline, icon, store links, website, countries, on/off. Nothing private.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="admin" data-text="w20.3 switch and preview in our console an owner turns the listing on, edits its text and links, and sees the tile as it will appear. ">
+          <div class="task-head">
+            <span class="task-id">W20.3</span>
+            <span class="task-title">Switch and preview in our console</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> An owner turns the listing on, edits its text and links, and sees the tile as it will appear.</p>
+          
+          
+          <div class="chips"><span class="chip" title="travel-rescue-admin — admin and merchant console">admin</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="plink" data-text="w20.4 partner apps in the super-app backend a registry of listed apps, read from their listing on a schedule, with a switch per place. ">
+          <div class="task-head">
+            <span class="task-id">W20.4</span>
+            <span class="task-title">Partner apps in the super-app backend</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> A registry of listed apps, read from their listing on a schedule, with a switch per place.</p>
+          
+          
+          <div class="chips"><span class="chip" title="ride-hailing-* / food-delivery-services — the Plink super-app (a separate ecosystem; changes there go on a branch)">plink</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="plink" data-text="w20.5 tile in the super-app the rider prototype shows listed apps where both switches are on; tapping opens the store or the website. ">
+          <div class="task-head">
+            <span class="task-id">W20.5</span>
+            <span class="task-title">Tile in the super-app</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> The rider prototype shows listed apps where both switches are on; tapping opens the store or the website.</p>
+          
+          
+          <div class="chips"><span class="chip" title="ride-hailing-* / food-delivery-services — the Plink super-app (a separate ecosystem; changes there go on a branch)">plink</span></div>
+        </li>
+        <li class="task" data-status="todo" data-repos="plink" data-text="w20.6 switch in the super-app console staff turn a listed app on or off per place and see when its listing was last read. ">
+          <div class="task-head">
+            <span class="task-id">W20.6</span>
+            <span class="task-title">Switch in the super-app console</span>
+            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+          </div>
+          <p class="task-done"><span class="k">Done when</span> Staff turn a listed app on or off per place and see when its listing was last read.</p>
+          
+          
+          <div class="chips"><span class="chip" title="ride-hailing-* / food-delivery-services — the Plink super-app (a separate ecosystem; changes there go on a branch)">plink</span></div>
         </li></ul>
       <p class="none" hidden>No task in this workstream matches the filter.</p>
     </details>

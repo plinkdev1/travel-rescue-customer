@@ -30,6 +30,24 @@ In order. The first two protect everything after them. **Task-level status lives
 | 7 | **Interface completion** 🌐 — booking detail with QR, directions, return flow; sizes; delivery address; error/empty states; accessibility; translations wired incl. RTL; admin on small screens + confirmations | 🔄 first fixes 2026-11-20 | The screen tables in `docs/audit/03`–`05` read "complete" |
 | 8 | **Operations** 🔵 — admin can set up providers, hosts, spots, stock; moderation; staff off-boarding; a real gate on internal-ops | ⏳ | A market created in admin is bookable in the customer app |
 
+### Added November 2026 — owner requests
+
+After the blockers above. Task-level detail in [`TASKLOG.md`](TASKLOG.md); the reasoning behind the
+adoptions is in [`docs/SUPERAPP-REVIEW.md`](docs/SUPERAPP-REVIEW.md).
+
+| # | Workstream | Status | Done when |
+|---|---|---|---|
+| 16 | **Identity verification** 🌐 — one interface, Sumsub first and Persona second, exactly one active per tenant; who must be verified is a setting per country and role; documents never stored by us | ⏳ | A host completes a Sumsub check in test mode; switching to Persona needs no code change |
+| 17 | **Markets: settings and policies by place** 🌐 — every number and rule that differs by country, region, city or zone is a setting with safe bounds; staff scoped to territories; country policy packs; more currencies; tax by rule | ⏳ | Raising a fee for one country changes the next quote there and nowhere else |
+| 18 | **Handbook for clients** 🌐 — architecture, every function, every setting, runbooks, and a guide for each thing a client may swap: sign-in methods, payment provider and methods, identity provider, currencies, countries, branding | ⏳ | A developer new to the code adds a currency and swaps a provider from the handbook alone |
+| 19 | **Luggage-storage vertical** 🌐 — the inverse flow on the same network (leave bags at a spot), switchable per tenant and place, packaged as rescue-only, storage-only or both; our own design and words | ⏳ | With only storage on, a traveller books, checks in and checks out two bags; with it off, nothing of it appears |
+| 20 | **Listing in the Plink super-app** 🌐 — a tile that leads to the store or the website, never the app inside the app; a switch on each side | ⏳ | With both switches on the tile shows for the right country; with either off it is gone |
+
+Also added to existing workstreams from the super-app review: a review board for disputes and risk
+checks (2), payment methods per country, card holds and invoices (3), light/dark skins (9), a place
+switcher, one search, 360° pages and two-person approval in the console (10), training that unlocks
+work (11), bookable placements and a disruption radar (12), personal codes and business accounts (13).
+
 ---
 
 ## ✅ Shipped — original platform (Phases 0–11, epics E1–E12)
