@@ -95,8 +95,9 @@ export function AddressPicker({ value, onChange }: { value: Id<"addresses"> | un
           <Pressable
             key={a._id}
             accessibilityRole="radio"
-            accessibilityState={{ selected, disabled: !served }}
-            onPress={served ? () => onChange(a._id) : undefined}
+            aria-checked={selected}
+            disabled={!served}
+            onPress={() => onChange(a._id)}
             style={{ flexDirection: "row", alignItems: "center", gap: 12, opacity: served ? 1 : 0.6 }}
           >
             <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={22} color={selected ? t.colors.brand.cta : t.colors.text.secondary} />
@@ -133,7 +134,7 @@ export function AddressPicker({ value, onChange }: { value: Id<"addresses"> | un
         <View style={{ gap: 12, paddingTop: addresses && addresses.length > 0 ? 8 : 0, borderTopWidth: addresses && addresses.length > 0 ? 1 : 0, borderTopColor: t.colors.surface.muted }}>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
             {LABELS.map((name) => (
-              <Pressable key={name} onPress={() => setLabel(name)} accessibilityRole="button" accessibilityState={{ selected: label === name }}>
+              <Pressable key={name} onPress={() => setLabel(name)} accessibilityRole="radio" accessibilityLabel={name} aria-checked={label === name}>
                 <Pill label={name} bg={label === name ? t.colors.brand.cta : t.colors.surface.muted} color={label === name ? t.colors.brand.onPrimary : t.colors.text.ink} />
               </Pressable>
             ))}
@@ -151,8 +152,9 @@ export function AddressPicker({ value, onChange }: { value: Id<"addresses"> | un
                     setRegionId(r._id);
                     setPin(r.centerGeo);
                   }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: r._id === regionId }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={r.cityName}
+                  aria-checked={r._id === regionId}
                 >
                   <Pill label={r.cityName} bg={r._id === regionId ? t.colors.brand.cta : t.colors.surface.muted} color={r._id === regionId ? t.colors.brand.onPrimary : t.colors.text.ink} />
                 </Pressable>

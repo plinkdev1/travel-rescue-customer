@@ -38,7 +38,8 @@ of truth for spec + design parity is `demodocs/` (PRD + luggage-storage platform
 ```
 apps/customer/        Expo app (built Phase 1+)
 packages/backend/     Convex project (schema, functions, auth) — canonical, deploys from here
-packages/api/         @rebound/api — generated Convex API + typed client (published, Phase 4)
+packages/api/         @rebound/api — the backend's public API as one generated, typed file (`pnpm api`); the satellites carry a copy
+e2e/live/             browser journeys for the satellite apps against a real local backend (see its README)
 packages/ui/          @rebound/ui — design tokens + cross-platform primitives
 packages/i18n/        @rebound/i18n — EN-canonical locale catalogues
 packages/config/      shared tsconfig / eslint / theme presets
@@ -53,7 +54,26 @@ pnpm --filter @rebound/backend test       # vitest + convex-test (in-memory, no 
 pnpm --filter @rebound/backend typecheck   # tsc --noEmit
 pnpm --filter @rebound/backend dev         # convex dev  (REQUIRES Convex egress — see below)
 pnpm --filter @rebound/backend seed        # convex run seed:run  (requires a running deployment)
+pnpm api --sync                            # regenerate the typed API and copy it into the satellite repos
+pnpm shared                                # copy translations + the provider apps' shared layer into the satellites
+pnpm api --check && pnpm shared --check    # fail if any copy has drifted (run before every push)
 ```
+
+### What the other repositories hold as copies
+
+Three things are copied into the satellites until workstream 4 publishes them as packages. Change
+the original, then sync — never edit a copy:
+
+- **The typed backend API** — original `packages/backend` → `packages/api/convexApi.ts` → each
+  satellite's `lib/convexApi.ts`. Run `pnpm api --sync` after adding, removing or changing what a
+  public function takes or returns; then `typecheck` each satellite — the compiler lists every
+  screen the change touches.
+- **Translations** — original `packages/i18n/src` → `lib/locale/` in admin, partner, driver, servicer.
+- **The provider apps' shared layer** (sign-in, session gate, account, settings, header, form
+  pieces) — original **`travel-rescue-partner`** → driver and servicer. What differs per app is in
+  each one's `lib/app.ts`. The file list is in `scripts/sync-shared.mjs`.
+
+After changing a satellite's screens, run its journey (`e2e/live/README.md`).
 
 ### Convex egress (important)
 

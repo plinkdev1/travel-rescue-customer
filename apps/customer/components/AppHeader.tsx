@@ -176,7 +176,7 @@ export function AppHeader({ active }: { active: string }) {
               onPress={() => router.replace(n.route)}
               accessibilityRole="tab"
               accessibilityLabel={NAV_LABEL[n.key]}
-              accessibilityState={{ selected: isActive }}
+              aria-selected={isActive}
               style={{
                 width: NAV_SIZE,
                 height: NAV_SIZE,

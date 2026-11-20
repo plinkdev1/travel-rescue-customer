@@ -118,8 +118,9 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: disabled === true, busy: loading === true }}
-      onPress={disabled || loading ? undefined : onPress}
+      disabled={disabled === true || loading === true}
+      aria-busy={loading === true}
+      onPress={onPress}
       style={({ pressed }) => [
         {
           height: 56,

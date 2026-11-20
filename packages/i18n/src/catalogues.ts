@@ -21,8 +21,11 @@ export type Catalogue = {
   // Provider apps (partner / servicer / driver). Optional — missing locales fall back to EN.
   yourQueue?: string; availableLegs?: string; serviceQueue?: string; earnings?: string; totalEarned?: string; profileSettings?: string; providerType?: string; accept?: string; navigate?: string; complete?: string; noItems?: string;
   // Admin console nav.
-  aOverview?: string; aReservations?: string; aIntegrations?: string; aPayments?: string; aFees?: string; aProviders?: string; aWhiteLabel?: string; aMarkets?: string; aRoles?: string; aMonetization?: string; aAudit?: string;
-} & Partial<AccountStrings>;
+  aOverview?: string; aReservations?: string; aIntegrations?: string; aPayments?: string; aFees?: string; aProviders?: string; aWhiteLabel?: string; aMarkets?: string; aRoles?: string; aMonetization?: string; aAudit?: string; aUsers?: string; aBrand?: string; aReviews?: string;
+  // Admin: nodes, catalogue, custody, protection, deployment. Missing locales fall back to EN.
+  aNodes?: string; aCatalogue?: string; aCustody?: string; aProtection?: string; aDeployment?: string;
+  aCatalogueManage?: string;
+} & Partial<AccountStrings> & Partial<WorkStrings>;
 
 /**
  * Sign-in, account and error messages. English only for now: every other locale
@@ -200,6 +203,151 @@ export const accountEn = {
 
 export type AccountStrings = { [K in keyof typeof accountEn]: string };
 
+/**
+ * The provider apps (partner, driver, servicer): sign-in, the screen for an
+ * account with no work yet, sealed-custody work, and the refusals the backend
+ * gives a provider. English only for now, like `accountEn`.
+ * Tokens: {email}, {app}, {brand}, {seal}, {name}.
+ */
+export const workEn = {
+  // Sign-in
+  wk_signInTitle: "Sign in to work",
+  wk_signInSubtitle_partner: "Hand over kits, take returns in and see what you've earned.",
+  wk_signInSubtitle_driver: "Take delivery and return legs and see what you've earned.",
+  wk_signInSubtitle_servicer: "Inspect, launder and repair returned kits and see what you've earned.",
+  wk_createSubtitle: "Use the address your operator invited. We'll e-mail you a link to confirm it.",
+  wk_createNote: "Work in this app comes from an invitation. Once your account exists, the invitation appears here to accept.",
+  wk_demoNote: "No account needed — opens a shared demo account with sample work.",
+  wk_demoAs_agent: "Try the demo as an agent",
+  wk_demoAs_host: "Try the demo as a host",
+  wk_demoAs_spot_owner: "Try the demo as hub staff",
+  wk_demoAs_driver: "Try the demo as a driver",
+  wk_demoAs_servicer: "Try the demo as a servicer",
+  wk_app_customer: "traveller",
+  wk_app_partner: "Partner",
+  wk_app_driver: "Driver",
+  wk_app_servicer: "Servicer",
+  wk_app_admin: "Admin",
+  wk_app_ops: "Operations",
+  wk_role_partner: "agent",
+  wk_role_driver: "driver",
+  wk_role_servicer: "servicer",
+  // "{brand} invited you as {roles}."
+  wk_roleName_owner: "an owner",
+  wk_roleName_admin: "an administrator",
+  wk_roleName_merchant: "a brand partner",
+  wk_roleName_spot_owner: "a spot owner",
+  wk_roleName_agent: "an agent",
+  wk_roleName_driver: "a driver",
+  wk_roleName_servicer: "a servicer",
+  wk_roleName_host: "a host",
+  wk_roleName_platform_admin: "platform staff",
+  wk_roleName_customer: "a traveller",
+  // Signed in, but nothing to do here
+  wk_noAccessTitle: "No work in this app yet",
+  wk_noAccessBody: "{email} is signed in, but hasn't been given work in the {app} app. Your operator can invite this address from Admin → Users & access.",
+  wk_noAccessInvited: "Accept the invitation below to start.",
+  wk_otherAccount: "Use a different account",
+  // Account
+  wk_account: "Your account",
+  wk_personal: "Personal details",
+  wk_personalBody: "Your name and phone number, as travellers and your operator see them.",
+  wk_security: "Sign-in & security",
+  wk_securityBody: "E-mail address, password, signed-in devices, your data.",
+  wk_phoneHint: "With country code, e.g. +351 912 345 678. Shown to your operator; a traveller sees it only through the app.",
+  // Provider profile
+  wk_profile: "Your provider profile",
+  wk_type_spot: "Fixed spot",
+  wk_type_agent: "Flexible agent",
+  wk_type_driver: "Driver",
+  wk_type_servicer: "Servicer",
+  wk_type_host: "Host",
+  wk_typeSetByOperator: "Your provider type is set by your operator.",
+  wk_status_active: "Active",
+  wk_status_paused: "Paused",
+  wk_status_pending: "Waiting for approval",
+  wk_takingJobs: "Taking jobs",
+  wk_takingJobsOff: "Paused — you won't be offered new jobs until you switch this back on.",
+  wk_pendingBody: "Your operator is reviewing your profile. You'll be able to take jobs once it's approved.",
+  wk_pausedByOperator: "Your operator has paused your account. Contact them to resume.",
+  wk_services: "Services you offer",
+  wk_servicesHint: "Switch off what you can't do right now. Your operator decides which services you may offer.",
+  wk_serviceLocked: "Not approved for you",
+  wk_serviceTypes: "What you service",
+  wk_serviceTypesHint: "Set by your operator.",
+  wk_serviceType_laundry: "Laundry",
+  wk_serviceType_repair: "Repair",
+  wk_serviceType_replace: "Replacement",
+  wk_serviceType_recycle: "Recycling",
+  wk_vehicle: "Vehicle",
+  wk_vehiclePlaceholder: "e.g. scooter, e-bike, van",
+  wk_saveProfile: "Save profile",
+  wk_noProfile: "This account has no provider profile, so there is nothing to set here.",
+  wk_mapsApp: "Navigation app",
+  wk_version: "{app} · v{version}",
+  // Sealed custody
+  wk_sealNumber: "Seal number",
+  wk_sealTypeHint: "Type the number printed on the seal, exactly as it reads.",
+  wk_sealDemo: "Demo: the seal on this bag would read {seal}.",
+  wk_sealDemoUse: "Use it",
+  wk_stageTitle: "Where is this kit going?",
+  wk_stageBody: "Choose the point that will hand it to the traveller.",
+  wk_stageNone: "There is no hand-over point to send kits to yet. Ask your operator to add one.",
+  wk_stageDone: "Sent to {name}.",
+  wk_sealDone: "Sealed.",
+  wk_dispenseDone: "Handed over.",
+  wk_receiveDone: "Return received.",
+  wk_receiveMismatch: "Return received — but the seal number isn't the one the traveller recorded. It has been flagged for review; keep the bag closed.",
+  wk_qcOpened: "Opened for inspection.",
+  wk_qcPassed: "Passed — the deposit is released.",
+  wk_qcFailed: "Failed — sent to the back office as damage or loss.",
+  wk_qcElsewhere: "Returned kits here are inspected by your servicing team.",
+  // Jobs
+  wk_offerNote: "You'll see the traveller's name and exact address once you accept.",
+  wk_areaOnly: "Area only",
+  wk_walkIn: "Rent to a walk-in",
+  wk_walkInBody: "Set up a traveller who has no phone, right at your counter.",
+  wk_chatClosed: "This booking has ended, so the chat is closed.",
+  wk_chatHidden: "Message removed by a moderator.",
+  wk_loading: "Loading…",
+  wk_back: "Back",
+  wk_errorTitle: "This didn't open",
+  wk_tryAgain: "Try again",
+  wk_backToStart: "Back to start",
+  // Refusals a provider can meet
+  err_JOB_TAKEN: "Someone else has already taken this job.",
+  err_JOB_NOT_OPEN: "This job is no longer open.",
+  err_JOB_NOT_FOUND: "That job is no longer available.",
+  err_JOB_ALREADY_COMPLETED: "This job has already been completed.",
+  err_LEG_TAKEN: "Another driver has already taken this leg.",
+  err_LEG_NOT_OPEN: "This leg is no longer open.",
+  err_LEG_ALREADY_COMPLETED: "This leg has already been completed and paid.",
+  err_CAPABILITY_REQUIRED: "Your profile doesn't include this kind of job. Ask your operator to add it.",
+  err_CAPABILITY_NOT_APPROVED: "Your operator hasn't approved that service for you.",
+  err_PAUSED_BY_OPERATOR: "Your operator has paused your account. Contact them to resume.",
+  err_NOT_A_PROVIDER: "This account has no provider profile.",
+  err_STATUS_NOT_ALLOWED_HERE: "That step is done by the back office, not in this app.",
+  err_NO_HOST_SPOT: "Your account isn't linked to a rescue point yet. Ask your operator to link your place.",
+  err_NOT_YOUR_NODE: "That belongs to a different location from the one you work at.",
+  err_NOT_YOUR_SPOT: "That spot isn't yours to manage.",
+  err_NODE_CANNOT_DISPENSE: "This location isn't set up to hand kits over.",
+  err_NODE_CANNOT_RECEIVE: "This location isn't set up to take returns in.",
+  err_NOT_A_QC_HUB: "Kits are inspected at a QC hub, not here.",
+  err_NOT_AN_ASSEMBLY_HUB: "Kits are assembled at an assembly hub, not here.",
+  err_OPEN_AT_SEALED_NODE: "A sealed kit must never be opened at this location.",
+  err_KIT_NOT_SEALED: "Seal the kit before sending it on.",
+  err_INVALID_KIT_TRANSITION: "That isn't possible for this kit right now.",
+  err_SEAL_INTEGRITY_FAILED: "That number doesn't match this kit's seal. Read it off the bag again — and don't hand the bag over if the seal looks broken.",
+  err_SEAL_ATTEMPTS_EXCEEDED: "Too many wrong seal numbers. This handover is locked until the back office has looked at it.",
+  err_CUSTODY_REVIEW_REQUIRED: "The return seal didn't match, so the back office decides this one.",
+  err_RESERVATION_OR_KIT_NOT_FOUND: "This booking has no kit assigned yet.",
+  err_CHAT_LOCKED: "Chat opens once the booking is confirmed.",
+  err_CHAT_READONLY: "This booking has ended, so the chat is closed.",
+  err_BLOCKED: "You can't message this person.",
+} as const;
+
+export type WorkStrings = { [K in keyof typeof workEn]: string };
+
 const en: Catalogue = {
   continue: "Continue", skip: "Skip", getStarted: "Get started", save: "Save", cancel: "Cancel", seeAll: "See all", gotIt: "Got it",
   navSearch: "Search", navDelivery: "Delivery", navBookings: "Bookings", navProfile: "Profile",
@@ -214,8 +362,11 @@ const en: Catalogue = {
   authTitle: "Sign in to see your booking", authSubtitle: "Create an account or sign in to make and manage your booking.", continueDemo: "Continue as demo traveller", orLabel: "or", continueEmail: "Continue with email", setupInAdmin: "Set up in Admin → Integrations to enable",
   st_confirmed: "Confirmed", st_active: "Active", st_completed: "Completed", st_returned: "Returned", st_cancelled: "Cancelled", st_dispatched: "Dispatched",
   yourQueue: "Your queue", availableLegs: "Available legs", serviceQueue: "Service queue", earnings: "Earnings", totalEarned: "Total earned", profileSettings: "Profile & settings", providerType: "Provider type", accept: "Accept", navigate: "Navigate", complete: "Complete", noItems: "Nothing right now",
-  aOverview: "Overview", aReservations: "Reservations", aIntegrations: "Integrations", aPayments: "Payments", aFees: "Fees & payouts", aProviders: "Providers", aWhiteLabel: "White-label", aMarkets: "Markets", aRoles: "Roles & access", aMonetization: "Monetization", aAudit: "Audit log",
+  aOverview: "Overview", aReservations: "Reservations", aIntegrations: "Integrations", aPayments: "Payments", aFees: "Fees & payouts", aProviders: "Providers", aWhiteLabel: "White-label", aMarkets: "Markets", aRoles: "Roles & access", aMonetization: "Monetization", aAudit: "Audit log", aUsers: "Users & access", aBrand: "Brand portal", aReviews: "Reviews",
+  aNodes: "Nodes & trust", aCatalogue: "Catalogue & pricing", aCustody: "Custody audit", aProtection: "Protection claims", aDeployment: "Deployment",
+  aCatalogueManage: "Tiers & add-ons",
   ...accountEn,
+  ...workEn,
 };
 
 const es: Catalogue = {

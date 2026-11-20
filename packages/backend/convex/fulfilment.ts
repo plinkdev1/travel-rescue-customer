@@ -486,7 +486,16 @@ export const nodeContext = userQuery({
     const node = await homeNodeOf(ctx, ctx.user);
     if (node === null) return { node: null, can: null };
     return {
-      node: { _id: node._id, name: node.name, type: node.type, trustTier: node.trustTier, roles: node.roles },
+      // Its region and position let the app offer the nearest hand-over points when a kit is sent on.
+      node: {
+        _id: node._id,
+        name: node.name,
+        type: node.type,
+        trustTier: node.trustTier,
+        roles: node.roles,
+        serviceRegionId: node.serviceRegionId,
+        geo: node.geo,
+      },
       can: nodeCaps(node),
     };
   },

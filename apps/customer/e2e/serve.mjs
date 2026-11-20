@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Tiny static server for the customer web export (`apps/customer/dist`) with SPA
- * fallback. Used as Playwright's `webServer` for e2e — see `playwright.config.ts`.
+ * Tiny static server for a web export (by default the customer's,
+ * `apps/customer/dist`) with SPA fallback. Used as Playwright's `webServer` for
+ * e2e — see `playwright.config.ts` — and by hand for the live journeys.
  *
  * The shell boots with NO backend (onboarding renders a brand splash while the
  * content queries are pending); data-driven specs additionally need a seeded
@@ -13,7 +14,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(dir, "../dist");
+// E2E_DIR serves another export instead (a satellite app's, for the journeys in /e2e/live).
+const distDir = path.resolve(process.env.E2E_DIR ?? path.join(dir, "../dist"));
 const PORT = Number(process.env.E2E_PORT ?? 4310);
 
 const MIME = {

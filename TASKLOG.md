@@ -5,19 +5,22 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-11-20** · **24 of 253 tasks done (9%)** · 2 in progress · 221 to do · 6 waiting on the owner
+**Updated 2026-11-20** · **27 of 253 tasks done (11%)** · 5 in progress · 215 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 ## Now
 
 - 🔄 **W1.18** Platform metrics behind a staff session
+- 🔄 **W4.1** Typed backend contract for the other apps
+- 🔄 **W4.2** Shared kit for the provider apps
 - 🔄 **W7.5** Delivery: address step with place search and the right region
+- 🔄 **W11.6** Confirmation on irreversible steps; visible failures; no double taps
 - ⏳ **F.7** Continuous integration on every repository
 - ⏳ **F.8** Linter and formatter on every repository
 - ⏳ **F.9** Documents state what exists
 - ⏳ **F.10** Rule modules import no database code
-- ⏳ **W1.20** Provider apps on the new sign-in
+- ⏳ **W1.21** Admin console on the new sign-in
 
 ## Waiting on the owner
 
@@ -42,7 +45,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | # | Workstream | Done | Progress |
 |---|---|---|---|
 | F | [Foundations and hygiene](#f--foundations-and-hygiene) | 5/10 | 50% |
-| W1 | [Identity and access](#w1--identity-and-access) | 19/23 | 83% |
+| W1 | [Identity and access](#w1--identity-and-access) | 20/23 | 87% |
 | W2 | [Money and state](#w2--money-and-state) | 0/25 | 0% |
 | W3 | [Payments on Stripe Connect](#w3--payments-on-stripe-connect) | 0/13 | 0% |
 | W4 | [One source of truth](#w4--one-source-of-truth) | 0/6 | 0% |
@@ -52,7 +55,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W8 | [Languages](#w8--languages) | 0/10 | 0% |
 | W9 | [Design system and imagery](#w9--design-system-and-imagery) | 0/10 | 0% |
 | W10 | [Admin console and operations](#w10--admin-console-and-operations) | 0/25 | 0% |
-| W11 | [Provider apps](#w11--provider-apps) | 0/9 | 0% |
+| W11 | [Provider apps](#w11--provider-apps) | 2/9 | 22% |
 | W12 | [Brand partnerships](#w12--brand-partnerships) | 0/11 | 0% |
 | W13 | [Distribution partners](#w13--distribution-partners) | 0/10 | 0% |
 | W14 | [Website, toolkit and internal-ops](#w14--website-toolkit-and-internal-ops) | 0/9 | 0% |
@@ -90,7 +93,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.
 
-**Progress.** 19 of 23 done · 1 in progress · 3 to do · 0 waiting on the owner
+**Progress.** 20 of 23 done · 1 in progress · 2 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
@@ -113,7 +116,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W1.17 | Privacy requests | customer | ✅ Done | Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 | W1.18 | Platform metrics behind a staff session | customer, ops | 🔄 In progress | The metrics query refuses without a staff session holding the analytics permission. _Backend refuses without a platform staff session (tested). The ops console still has to sign in._ |
 | W1.19 | Customer app: sign-in, sign-up, guarded routes, safe session storage | customer | ✅ Done | Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. _34 browser checks: apps/customer/e2e/live/journey.cjs_ Done 2026-11-20 — customer 0.64.0-dev.6 (feature branch; released with 0.64.0) |
-| W1.20 | Provider apps on the new sign-in | partner, driver, servicer | ⏳ To do | Each app requires a session for every screen and sends no identity arguments. |
+| W1.20 | Provider apps on the new sign-in | partner, driver, servicer | ✅ Done | Each app requires a session for every screen and sends no identity arguments. _Every screen sits behind a session gate; the typed API has no identity arguments left to send. Verified in a browser: partner 59 checks, driver 31, servicer 32 (e2e/live)._ Done 2026-11-20 — partner 0.10.0 · driver 0.9.0 · servicer 0.9.0 |
 | W1.21 | Admin console on the new sign-in | admin | ⏳ To do | Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded. |
 | W1.22 | Internal-ops console behind staff sign-in | ops | ⏳ To do | The console shows nothing until a platform staff member signs in. |
 | W1.23 | Attack tests adopted as regression tests | customer | ✅ Done | All 38 run in the normal suite and assert that the attack is refused. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
@@ -184,12 +187,12 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** A renamed backend function fails the other apps' build, and a rebrand is one command.
 
-**Progress.** 0 of 6 done · 0 in progress · 6 to do · 0 waiting on the owner
+**Progress.** 0 of 6 done · 2 in progress · 4 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
-| W4.1 | Typed backend contract for the other apps | customer, admin, partner, driver, servicer, ops | ⏳ To do | Every app compiles against the backend's real function names, arguments and results. |
-| W4.2 | Shared kit for the provider apps | customer, partner, driver, servicer | ⏳ To do | Sign-in, session, navigation, primitives, onboarding, inbox, earnings and settings exist once and are synced into each app by a script that fails on drift. |
+| W4.1 | Typed backend contract for the other apps | customer, admin, partner, driver, servicer, ops | 🔄 In progress | Every app compiles against the backend's real function names, arguments and results. _Generated from the backend's source with exact arguments and results (pnpm api). Customer, partner, driver and servicer compile against it; admin and internal-ops follow with their sign-in migration._ |
+| W4.2 | Shared kit for the provider apps | customer, partner, driver, servicer | 🔄 In progress | Sign-in, session, navigation, primitives, onboarding, inbox, earnings and settings exist once and are synced into each app by a script that fails on drift. _Sign-in, session gate, header, primitives, onboarding, inbox, settings, account and security are one set of files, copied by pnpm shared (which fails on drift). Earnings are still per app until W11.3 gives them one shape._ |
 | W4.3 | Shared design tokens and translations for every app | customer, admin, partner, driver, servicer, ops, website, toolkit | ⏳ To do | No app carries its own copy of the colours, type scale or translation files. |
 | W4.4 | Bring Rebound-only work into the source | customer, admin, driver | ⏳ To do | The driver earnings breakdown, translated add-on and referral text, app icons and native settings from the Rebound copy are in the white-label source. |
 | W4.5 | Brand packs and an edition generator | customer, rebound | ⏳ To do | One command builds the Rebound edition from the source plus a brand pack: name, colours, logos, app identity, catalogue, legal text. |
@@ -348,16 +351,16 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** A booking is fulfilled, delivered, returned and inspected using only the apps.
 
-**Progress.** 0 of 9 done · 0 in progress · 9 to do · 0 waiting on the owner
+**Progress.** 2 of 9 done · 1 in progress · 6 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
 | W11.1 | Queues show the right work, nearest first, with the return side | partner, driver, customer | ⏳ To do | A started return can be found again; "nearest" is true. |
 | W11.2 | Driver: where to collect, where to drop, accepted state | driver, customer | ⏳ To do | Each leg shows origin and destination and cannot be completed unaccepted. |
 | W11.3 | Partner earnings from the real ledger | partner, customer | ⏳ To do | The total equals the partner's payout rows. |
-| W11.4 | Station: right location, inspection for the right role, visible mismatches | partner, customer | ⏳ To do | Nothing on the screen ends in "forbidden". |
-| W11.5 | Profile changes that save | partner, customer | ⏳ To do | Capabilities need approval and never erase the home location. |
-| W11.6 | Confirmation on irreversible steps; visible failures; no double taps | partner, driver, servicer | ⏳ To do | Complete, fail and pay-out actions confirm, show progress and report errors. |
+| W11.4 | Station: right location, inspection for the right role, visible mismatches | partner, customer | ✅ Done | Nothing on the screen ends in "forbidden". _The station shows the signed-in person's own node; inspection is offered only to those who may inspect; a seal mismatch is shown in words; a sealed kit is sent to the nearest hand-over point of the hub's own city._ Done 2026-11-20 — partner 0.10.0 |
+| W11.5 | Profile changes that save | partner, customer | ✅ Done | Capabilities need approval and never erase the home location. _A provider switches only among the services the operator approved, pauses and resumes, and keeps their place of work. Backend test T10 and the partner journey._ Done 2026-11-20 — partner 0.10.0 |
+| W11.6 | Confirmation on irreversible steps; visible failures; no double taps | partner, driver, servicer | 🔄 In progress | Complete, fail and pay-out actions confirm, show progress and report errors. _Every action shows progress, blocks a second tap and reports a refusal in words. Still to add: an explicit confirmation before completing a leg, failing QC and paying out._ |
 | W11.7 | Chat safety and custody history in the provider apps | partner, driver, servicer | ⏳ To do | Staff can report and block, and see a kit's custody trail. |
 | W11.8 | Partner payout account onboarding | partner, driver, servicer | ⏳ To do | A provider connects a bank account from the app. |
 | W11.9 | Academy: training that unlocks work | customer, partner, driver, servicer, admin | ⏳ To do | A provider passes a short course graded on the server; passing "Sealed custody" is what allows handing kits over. _Model: Plink D77/D81._ |

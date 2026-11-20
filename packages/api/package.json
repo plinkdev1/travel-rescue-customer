@@ -1,0 +1,11 @@
+{
+  "name": "@rebound/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The backend's public API as one self-contained, typed file — for the apps that live in other repositories.",
+  "types": "convexApi.ts",
+  "main": "convexApi.ts",
+  "peerDependencies": {
+    "convex": "^1.51.0"
+  }
+}

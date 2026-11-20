@@ -143,7 +143,7 @@ export function Notice({
 export function TextLink({ label, onPress, align = "center", disabled }: { label: string; onPress?: () => void; align?: "center" | "left"; disabled?: boolean }) {
   const t = useTheme();
   return (
-    <Pressable onPress={disabled ? undefined : onPress} hitSlop={8} accessibilityRole="link" style={{ paddingVertical: 6, alignSelf: align === "center" ? "center" : "flex-start", opacity: disabled ? 0.5 : 1 }}>
+    <Pressable onPress={onPress} disabled={disabled === true} hitSlop={8} accessibilityRole="link" style={{ paddingVertical: 6, alignSelf: align === "center" ? "center" : "flex-start", opacity: disabled ? 0.5 : 1 }}>
       <Text style={{ color: t.colors.brand.cta, fontWeight: "700", fontSize: 15, fontFamily: t.typography.fontFamily.body }}>{label}</Text>
     </Pressable>
   );
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
           <Pressable
             key={option.value}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => onChange(option.value)}
             style={{ flex: 1, height: 42, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: selected ? t.colors.surface.page : "transparent" }}
           >
@@ -178,8 +178,10 @@ export function ToggleRow({ label, value, onChange, disabled }: { label: string;
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked: value, disabled }}
-      onPress={disabled ? undefined : () => onChange(!value)}
+      accessibilityLabel={label}
+      aria-checked={value}
+      disabled={disabled === true}
+      onPress={() => onChange(!value)}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6, opacity: disabled ? 0.5 : 1 }}
     >
       <Body color={t.colors.text.ink} style={{ flex: 1 }}>

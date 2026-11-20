@@ -524,8 +524,13 @@
             "driver",
             "servicer"
           ],
-          "status": "todo",
-          "doneWhen": "Each app requires a session for every screen and sends no identity arguments."
+          "status": "done",
+          "doneWhen": "Each app requires a session for every screen and sends no identity arguments.",
+          "notes": "Every screen sits behind a session gate; the typed API has no identity arguments left to send. Verified in a browser: partner 59 checks, driver 31, servicer 32 (e2e/live).",
+          "done": {
+            "date": "2026-11-20",
+            "version": "partner 0.10.0 · driver 0.9.0 · servicer 0.9.0"
+          }
         },
         {
           "id": "W1.21",
@@ -946,8 +951,9 @@
             "servicer",
             "ops"
           ],
-          "status": "todo",
-          "doneWhen": "Every app compiles against the backend's real function names, arguments and results."
+          "status": "doing",
+          "doneWhen": "Every app compiles against the backend's real function names, arguments and results.",
+          "notes": "Generated from the backend's source with exact arguments and results (pnpm api). Customer, partner, driver and servicer compile against it; admin and internal-ops follow with their sign-in migration."
         },
         {
           "id": "W4.2",
@@ -958,8 +964,9 @@
             "driver",
             "servicer"
           ],
-          "status": "todo",
-          "doneWhen": "Sign-in, session, navigation, primitives, onboarding, inbox, earnings and settings exist once and are synced into each app by a script that fails on drift."
+          "status": "doing",
+          "doneWhen": "Sign-in, session, navigation, primitives, onboarding, inbox, earnings and settings exist once and are synced into each app by a script that fails on drift.",
+          "notes": "Sign-in, session gate, header, primitives, onboarding, inbox, settings, account and security are one set of files, copied by pnpm shared (which fails on drift). Earnings are still per app until W11.3 gives them one shape."
         },
         {
           "id": "W4.3",
@@ -1961,8 +1968,13 @@
             "partner",
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Nothing on the screen ends in \"forbidden\"."
+          "status": "done",
+          "doneWhen": "Nothing on the screen ends in \"forbidden\".",
+          "notes": "The station shows the signed-in person's own node; inspection is offered only to those who may inspect; a seal mismatch is shown in words; a sealed kit is sent to the nearest hand-over point of the hub's own city.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "partner 0.10.0"
+          }
         },
         {
           "id": "W11.5",
@@ -1971,8 +1983,13 @@
             "partner",
             "customer"
           ],
-          "status": "todo",
-          "doneWhen": "Capabilities need approval and never erase the home location."
+          "status": "done",
+          "doneWhen": "Capabilities need approval and never erase the home location.",
+          "notes": "A provider switches only among the services the operator approved, pauses and resumes, and keeps their place of work. Backend test T10 and the partner journey.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "partner 0.10.0"
+          }
         },
         {
           "id": "W11.6",
@@ -1982,8 +1999,9 @@
             "driver",
             "servicer"
           ],
-          "status": "todo",
-          "doneWhen": "Complete, fail and pay-out actions confirm, show progress and report errors."
+          "status": "doing",
+          "doneWhen": "Complete, fail and pay-out actions confirm, show progress and report errors.",
+          "notes": "Every action shows progress, blocks a second tap and reports a refusal in words. Still to add: an explicit confirmation before completing a leg, failing QC and paying out."
         },
         {
           "id": "W11.7",

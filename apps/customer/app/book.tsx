@@ -107,7 +107,7 @@ function Calendar({
               disabled={past}
               accessibilityRole="button"
               accessibilityLabel={new Date(ts).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" })}
-              accessibilityState={{ selected: inRange, disabled: past }}
+              aria-selected={inRange}
               style={{ width: `${100 / 7}%`, height: 44, alignItems: "center", justifyContent: "center" }}
             >
               {/* Continuous band behind the selected days; half-width on the edges so the ends stay round. */}
@@ -543,7 +543,7 @@ export default function Book() {
 
             {signedIn && walletUsable ? (
               <Card>
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: useCredit }} onPress={() => setUseCredit(!useCredit)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Pressable accessibilityRole="checkbox" aria-checked={useCredit} onPress={() => setUseCredit(!useCredit)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <Ionicons name="wallet-outline" size={22} color={t.colors.accent.plum} />
                   <View style={{ flex: 1 }}>
                     <Body size="bodyLg" color={t.colors.text.ink} weight="700">

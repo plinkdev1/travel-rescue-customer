@@ -389,8 +389,14 @@ describe("audit — nobody hands out more authority than they hold", () => {
     expect((await get(t, applicantUser._id)).providerProfile?.status).toBe("pending");
     await expect(applicant.mutation(api.partner.updateProfile, everything)).rejects.toThrow(/CAPABILITY_NOT_APPROVED/);
 
+    // The shared demo agent's profile is as seeded for every visitor: it cannot be paused or narrowed.
+    const demoAgent = await demoUser(t, "agent");
+    await expect((await asDemo(t, "agent")).mutation(api.partner.updateProfile, { paused: true })).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    await expect((await asDemo(t, "agent")).mutation(api.partner.updateProfile, { capabilities: ["handover"] })).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    expect((await get(t, demoAgent._id)).providerProfile).toEqual(demoAgent.providerProfile);
+
     // An approved agent chooses among what they were approved for — and keeps their node and node duties.
-    const agentUser = await demoUser(t, "agent");
+    const agentUser = await newUser(t, { roles: ["agent"], name: "Approved Agent", providerProfile: demoAgent.providerProfile });
     const agent = await as(t, agentUser._id);
     const before = agentUser.providerProfile!;
     expect(before.homeNodeId).toBeDefined();

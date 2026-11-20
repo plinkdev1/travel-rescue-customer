@@ -26,6 +26,7 @@ import { staffMutation, userMutation, userQuery } from "./lib/functions";
 import { notify } from "./lib/notify";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
+import { requireNotDemo } from "./lib/session";
 import { boundedNumber, latLng, optionalText } from "./lib/validators";
 import { settleReservationParties } from "./payouts";
 import { creditReferrerOnFirstCompletion } from "./referral";
@@ -284,6 +285,9 @@ export const updateProfile = userMutation({
     paused: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    // The demo providers are shared by every visitor: one visitor pausing the
+    // demo agent, or switching its services off, would empty the next one's queue.
+    requireNotDemo(ctx.user);
     const profile = ctx.user.providerProfile;
     if (profile === undefined) throw new ConvexError({ code: "NOT_A_PROVIDER" });
     const approved: readonly string[] = profile.approvedCapabilities ?? profile.capabilities;
