@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.63.1] — 2026-11-20
+
+Platform — **Convex 1.41 → 1.51 and `convex-test` 0.0.38 → 0.0.73**, upgraded together (the newer test library fails 99 tests on the older Convex). This is the base the new sign-in library needs: deployment-signed access tokens, per-request metadata for rate limits, and typed environment variables in the generated server module. `@convex-dev/auth` 2.1.0 is installed but not yet wired — that is the next step of workstream 1 (identity and access). Backend suite green (180 tests); typecheck clean in all four packages; the local deployment runs on the new version.
+
 ## [0.63.0] — 2026-11-20
 
 Task log — **one status register for both ecosystems**: `docs/tasklog/tasklog.json` (16 workstreams, 181 tasks, each with a test for "done", plus the short list of things only the owner can provide) generates `TASKLOG.md` and a filterable, searchable `docs/tasklog.html` (light and dark, phone and desktop). `pnpm tasklog` writes both; `pnpm tasklog --check` fails when they are stale; `node scripts/tasklog.mjs set <id> <status>` updates a task. The plan now also covers the owner's November brief: framework upgrades everywhere, Stripe Connect in place of Lemon Squeezy, eight complete languages, design system and imagery, admin personalisation, brand partnerships, distribution partners (airlines, insurers, hotels) and a generated Rebound edition.

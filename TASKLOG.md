@@ -5,7 +5,7 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-11-20** · **5 of 181 tasks done (3%)** · 0 in progress · 170 to do · 6 waiting on the owner
+**Updated 2026-11-20** · **6 of 181 tasks done (3%)** · 0 in progress · 169 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
@@ -14,8 +14,8 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 - ⏳ **F.7** Continuous integration on every repository
 - ⏳ **F.8** Linter and formatter on every repository
 - ⏳ **F.9** Documents state what exists
-- ⏳ **W1.1** Upgrade Convex and its test library
 - ⏳ **W1.2** Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple
+- ⏳ **W1.3** Demo sign-in behind a deployment switch
 
 ## Waiting on the owner
 
@@ -36,7 +36,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | # | Workstream | Done | Progress |
 |---|---|---|---|
 | F | [Foundations and hygiene](#f--foundations-and-hygiene) | 5/9 | 56% |
-| W1 | [Identity and access](#w1--identity-and-access) | 0/23 | 0% |
+| W1 | [Identity and access](#w1--identity-and-access) | 1/23 | 4% |
 | W2 | [Money and state](#w2--money-and-state) | 0/23 | 0% |
 | W3 | [Payments on Stripe Connect](#w3--payments-on-stripe-connect) | 0/10 | 0% |
 | W4 | [One source of truth](#w4--one-source-of-truth) | 0/6 | 0% |
@@ -78,11 +78,11 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.
 
-**Progress.** 0 of 23 done · 0 in progress · 23 to do · 0 waiting on the owner
+**Progress.** 1 of 23 done · 0 in progress · 22 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
-| W1.1 | Upgrade Convex and its test library | customer | ⏳ To do | Convex 1.51 and the current convex-test; 180 tests green. |
+| W1.1 | Upgrade Convex and its test library | customer | ✅ Done | Convex 1.51 and the current convex-test; 180 tests green. Done 2026-11-20 — customer 0.63.1 |
 | W1.2 | Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple | customer | ⏳ To do | A new traveller can register, verify, sign in and out; providers without credentials stay hidden. |
 | W1.3 | Demo sign-in behind a deployment switch | customer | ⏳ To do | With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo. |
 | W1.4 | Staff and provider accounts: invitation, first sign-in, password reset | customer | ⏳ To do | An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff. |

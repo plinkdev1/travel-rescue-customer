@@ -15,7 +15,7 @@
     "@rebound/backend": "workspace:*",
     "@rebound/i18n": "workspace:*",
     "@rebound/ui": "workspace:*",
-    "convex": "^1.41.0",
+    "convex": "^1.51.0",
     "expo": "~52.0.0",
     "expo-constants": "~17.0.0",
     "expo-font": "~13.0.0",
