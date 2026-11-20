@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
-import { ConvexProvider } from "convex/react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { convex } from "../lib/convex";
+import { AuthProvider } from "../lib/auth";
 import { ThemeProvider } from "../theme/theme";
 import { installWebHead } from "../lib/webBootstrap";
 
@@ -13,7 +12,9 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <ConvexProvider client={convex}>
+    // AuthProvider is the Convex provider too: it connects to the backend and
+    // carries the session on every call.
+    <AuthProvider>
       <ThemeProvider>
         <SafeAreaProvider>
           <StatusBar style="light" />
@@ -26,6 +27,6 @@ export default function RootLayout() {
           />
         </SafeAreaProvider>
       </ThemeProvider>
-    </ConvexProvider>
+    </AuthProvider>
   );
 }

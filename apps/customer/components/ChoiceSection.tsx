@@ -9,7 +9,7 @@
 import React from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api, type Id } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { Body, Card, Heading } from "./ui";
@@ -135,9 +135,12 @@ export function ChoiceSection({
       ? { regionId: effectiveRegion as Id<"serviceRegions">, purpose: "return", limit: 4 }
       : "skip",
   );
+  // Choosing a driver is part of booking, which needs an account: signed out,
+  // the list is simply not offered (a driver is assigned as usual).
+  const { isAuthenticated } = useConvexAuth();
   const drivers = useQuery(
     api.driver.availableForHire,
-    fulfillmentMode === "delivery" ? { limit: 5 } : "skip",
+    fulfillmentMode === "delivery" && isAuthenticated ? { limit: 5 } : "skip",
   );
 
   const differentCity = effectiveRegion && defaultRegionId && effectiveRegion !== defaultRegionId;

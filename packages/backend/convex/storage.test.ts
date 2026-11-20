@@ -5,7 +5,13 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { asDemo, demoUser, seeded, type Backend } from "./test.setup";
+import { as, asDemo, newUser, seeded, type Backend, type Role } from "./test.setup";
+
+/** A real account with the given roles (the shared demo accounts cannot upload). */
+async function account(t: Backend, ...roles: Role[]) {
+  const user = await newUser(t, { roles: roles.length > 0 ? roles : ["customer"] });
+  return { user, client: await as(t, user._id) };
+}
 
 const store = (t: Backend, type: string, bytes = "image-bytes") =>
   t.run(async (ctx) => (await ctx.storage.store(new Blob([bytes], { type }))) as Id<"_storage">);
@@ -13,7 +19,7 @@ const store = (t: Backend, type: string, bytes = "image-bytes") =>
 describe("file storage", () => {
   test("upload → register → attach → show; replacing an avatar deletes the old file", async () => {
     const t = await seeded();
-    const customer = await asDemo(t, "customer");
+    const { user, client: customer } = await account(t);
 
     const upload = await customer.mutation(api.storage.generateUploadUrl, { purpose: "avatar" });
     expect(typeof upload.url).toBe("string");
@@ -22,7 +28,7 @@ describe("file storage", () => {
     const first = await store(t, "image/png");
     expect(await customer.mutation(api.storage.register, { storageId: first, purpose: "avatar" })).toMatchObject({ contentType: "image/png" });
     await customer.mutation(api.users.setAvatar, { storageId: first });
-    expect((await demoUser(t, "customer")).avatarStorageId).toBe(first);
+    expect((await t.run(async (ctx) => (await ctx.db.get(user._id))!)).avatarStorageId).toBe(first);
     expect(typeof (await customer.query(api.users.me, {}))?.avatarUrl).toBe("string");
     // An avatar is public: anyone can be shown it.
     expect(typeof (await t.query(api.storage.url, { storageId: first }))).toBe("string");
@@ -40,10 +46,12 @@ describe("file storage", () => {
   test("only a signed-in caller can upload, and only what the purpose allows", async () => {
     const t = await seeded();
     await expect(t.mutation(api.storage.generateUploadUrl, { purpose: "avatar" })).rejects.toThrow(/UNAUTHENTICATED/);
-    const customer = await asDemo(t, "customer");
+    const { client: customer } = await account(t);
     // Brand and theme assets are for staff who manage them.
     await expect(customer.mutation(api.storage.generateUploadUrl, { purpose: "theme_asset" })).rejects.toThrow(/FORBIDDEN/);
-    expect(typeof (await (await asDemo(t, "admin")).mutation(api.storage.generateUploadUrl, { purpose: "theme_asset" })).url).toBe("string");
+    expect(typeof (await (await account(t, "admin")).client.mutation(api.storage.generateUploadUrl, { purpose: "theme_asset" })).url).toBe("string");
+    // The shared demo accounts cannot upload at all — not even the demo administrator.
+    await expect((await asDemo(t, "admin")).mutation(api.storage.generateUploadUrl, { purpose: "theme_asset" })).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
 
     // The wrong type is refused — and the upload is deleted, not left lying around.
     for (const type of ["text/html", "image/svg+xml", "application/javascript"]) {
@@ -58,8 +66,8 @@ describe("file storage", () => {
 
   test("a file can only be used by the account that registered it, for what it was registered as", async () => {
     const t = await seeded();
-    const customer = await asDemo(t, "customer");
-    const driver = await asDemo(t, "driver");
+    const { client: customer } = await account(t);
+    const { client: driver } = await account(t, "driver");
 
     const unregistered = await store(t, "image/png");
     await expect(customer.mutation(api.users.setAvatar, { storageId: unregistered })).rejects.toThrow(/FILE_NOT_FOUND/);
@@ -82,7 +90,7 @@ describe("file storage", () => {
 
   test("the daily clean-up removes uploads nobody registered, and leaves attached files alone", async () => {
     const t = await seeded();
-    const customer = await asDemo(t, "customer");
+    const { client: customer } = await account(t);
     const avatar = await store(t, "image/png");
     await customer.mutation(api.storage.register, { storageId: avatar, purpose: "avatar" });
     await customer.mutation(api.users.setAvatar, { storageId: avatar });

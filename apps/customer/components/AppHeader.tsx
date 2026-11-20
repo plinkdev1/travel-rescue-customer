@@ -11,7 +11,7 @@ import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "convex/react";
 import { api } from "../lib/api";
-import { useMe } from "../lib/session";
+import { useMe } from "../lib/auth";
 import { useTheme, useBrand } from "../theme/theme";
 import { IconButton } from "./ui";
 
@@ -78,7 +78,7 @@ export function AppHeader({ active }: { active: string }) {
   const { width } = useWindowDimensions();
   const { brandName } = useBrand();
   const me = useMe();
-  const unread = useQuery(api.notifications.unreadCount, me ? { userId: me._id } : "skip") ?? 0;
+  const unread = useQuery(api.notifications.unreadCount, me ? {} : "skip") ?? 0;
 
   const navWidth = (NAV.length + 1) * NAV_SIZE + NAV.length * NAV_GAP;
   const wordmark = fitWordmark(

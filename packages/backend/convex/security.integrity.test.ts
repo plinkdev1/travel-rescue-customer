@@ -212,8 +212,10 @@ describe("audit — input bounds", () => {
     const open = rateable.find((e) => !e.alreadyRated)!;
     await expect(client.mutation(api.reviews.create, { reservationId: done._id, subjectType: open.subjectType, subjectId: open.subjectId, stars: 5, text: big })).rejects.toThrow(/INVALID_INPUT/);
 
-    await expect(client.mutation(api.users.updateProfile, { name: "N".repeat(81) })).rejects.toThrow(/INVALID_INPUT/);
-    await expect(client.mutation(api.users.updateProfile, { name: big })).rejects.toThrow(/INVALID_INPUT/);
+    const real = await as(t, (await newUser(t))._id); // (the shared demo account cannot be renamed at all)
+    await expect(real.mutation(api.users.updateProfile, { name: "N".repeat(81) })).rejects.toThrow(/INVALID_INPUT/);
+    await expect(real.mutation(api.users.updateProfile, { name: big })).rejects.toThrow(/INVALID_INPUT/);
+    await expect(real.mutation(api.users.updateProfile, { phone: "not a phone number" })).rejects.toThrow(/INVALID_INPUT/);
 
     // The health probe's writer was a public, unbounded insert. It is internal now.
     expect((healthcheck.record as unknown as { isInternal?: boolean; isPublic?: boolean }).isInternal).toBe(true);

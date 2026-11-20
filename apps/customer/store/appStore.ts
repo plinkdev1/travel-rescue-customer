@@ -1,7 +1,8 @@
 /**
  * Local UI state (Zustand). Convex remains the server-state source of truth; this
  * holds device preferences + the in-flight booking draft. Persisted on web via
- * localStorage; falls back to in-memory where unavailable.
+ * localStorage; falls back to in-memory where unavailable. Nothing secret lives
+ * here: the session is kept by lib/auth.tsx.
  */
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
@@ -17,17 +18,20 @@ export type BookingDraft = {
   quantity: number;
   waiver: boolean;
   fulfillmentMode: "spot_pickup" | "delivery" | "locker";
+  addOnIds?: string[];
+  deliveryAddressId?: string;
 };
 
 type AppState = {
   onboardingComplete: boolean;
   setOnboardingComplete: (v: boolean) => void;
-  signedIn: boolean;
-  userEmail: string | null;
-  // Real auth session token (auth.currentUser resolves identity from it).
-  sessionToken: string | null;
-  signIn: (email?: string, token?: string) => void;
-  signOut: () => void;
+  /**
+   * Where to go once the person has signed in — set by whatever sent them to the
+   * sign-in screen (the booking funnel, a guarded screen). It survives the
+   * round-trip through an e-mailed link, which opens the app afresh.
+   */
+  returnTo: string | null;
+  setReturnTo: (path: string | null) => void;
   mapsProvider: MapsProvider;
   setMapsProvider: (p: MapsProvider) => void;
   locale: string;
@@ -57,11 +61,8 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       onboardingComplete: false,
       setOnboardingComplete: (v) => set({ onboardingComplete: v }),
-      signedIn: false,
-      userEmail: null,
-      sessionToken: null,
-      signIn: (email, token) => set({ signedIn: true, userEmail: email ?? null, sessionToken: token ?? null }),
-      signOut: () => set({ signedIn: false, userEmail: null, sessionToken: null }),
+      returnTo: null,
+      setReturnTo: (path) => set({ returnTo: path }),
       mapsProvider: "google",
       setMapsProvider: (p) => set({ mapsProvider: p }),
       locale: "en",
@@ -72,6 +73,18 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "rebound-customer",
+      // v2: the session moved out of this store (lib/auth.tsx keeps it, in the
+      // Keychain on a phone). Whatever an older version saved here — including
+      // its session token — is dropped.
+      version: 2,
+      migrate: (persisted) => {
+        const old = (persisted ?? {}) as Partial<AppState>;
+        return {
+          onboardingComplete: old.onboardingComplete ?? false,
+          mapsProvider: old.mapsProvider ?? "google",
+          locale: old.locale ?? "en",
+        } as AppState;
+      },
       storage: createJSONStorage(() =>
         typeof window !== "undefined" && window.localStorage
           ? window.localStorage
@@ -79,11 +92,12 @@ export const useAppStore = create<AppState>()(
       ),
       partialize: (s) => ({
         onboardingComplete: s.onboardingComplete,
-        signedIn: s.signedIn,
-        userEmail: s.userEmail,
-        sessionToken: s.sessionToken,
+        returnTo: s.returnTo,
         mapsProvider: s.mapsProvider,
         locale: s.locale,
+        // The booking in progress is kept so that signing up half-way through
+        // (which leaves the app to open an e-mail) does not lose it.
+        draft: s.draft,
       }),
     },
   ),

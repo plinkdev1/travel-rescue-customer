@@ -3,11 +3,14 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
-import { api } from "../lib/api";
+import { api, type Id } from "../lib/api";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
-import { useMe } from "../lib/session";
+import { useSession } from "../lib/auth";
+import { errorMessage } from "../lib/errors";
 import { AppHeader } from "../components/AppHeader";
+import { LoadingBlock, SignInPrompt } from "../components/Gate";
+import { Notice } from "../components/forms";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
 import { statusTone, useStatusLabel } from "../lib/status";
@@ -36,16 +39,23 @@ export default function Bookings() {
   const { t: tr } = useT();
   const statusLabel = useStatusLabel();
   const router = useRouter();
-  const demo = useMe();
-  const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
+  const session = useSession();
+  const reservations = useQuery(api.reservations.listMine, session.status === "signedIn" ? {} : "skip");
   const cancelRes = useMutation(api.reservations.cancel);
   const [cancelId, setCancelId] = useState<string | null>(null);
-  const doCancel = async (rid: string) => {
-    if (!demo) return;
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const doCancel = async (reservationId: Id<"reservations">) => {
+    if (cancelling) return;
+    setCancelling(true);
+    setCancelError(null);
     try {
-      await cancelRes({ actorUserId: demo._id as any, reservationId: rid as any });
-    } finally {
+      await cancelRes({ reservationId });
       setCancelId(null);
+    } catch (error) {
+      setCancelError(errorMessage(tr, error));
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -57,8 +67,10 @@ export default function Bookings() {
           {tr("yourBookings")}
         </Heading>
 
-        {reservations === undefined ? (
-          <Body>Loading…</Body>
+        {session.status === "signedOut" ? (
+          <SignInPrompt icon="bag-handle-outline" body={tr("g_bookings")} returnTo="/bookings" />
+        ) : reservations === undefined ? (
+          <LoadingBlock />
         ) : reservations.length === 0 ? (
           <Card style={{ alignItems: "center", gap: 8, paddingVertical: 40 }}>
             <Ionicons name="bag-handle-outline" size={40} color={t.colors.text.secondary} />
@@ -103,13 +115,14 @@ export default function Bookings() {
                     cancelId === r._id ? (
                       <View style={{ gap: 8 }}>
                         <Body size="bodySm" weight="700" color="#9A2C2C">Cancel this booking? Your deposit hold is released.</Body>
+                        {cancelError ? <Notice tone="error">{cancelError}</Notice> : null}
                         <View style={{ flexDirection: "row", gap: 8 }}>
-                          <Button label="Yes, cancel" variant="secondary" onPress={() => doCancel(r._id)} style={{ flex: 1, height: 44 }} />
-                          <Button label="Keep" onPress={() => setCancelId(null)} style={{ flex: 1, height: 44 }} />
+                          <Button label="Yes, cancel" variant="secondary" onPress={() => doCancel(r._id)} loading={cancelling} style={{ flex: 1, height: 44 }} />
+                          <Button label="Keep" onPress={() => { setCancelId(null); setCancelError(null); }} disabled={cancelling} style={{ flex: 1, height: 44 }} />
                         </View>
                       </View>
                     ) : (
-                      <Pressable onPress={() => setCancelId(r._id)} style={{ alignSelf: "flex-start", paddingVertical: 4 }}>
+                      <Pressable onPress={() => { setCancelId(r._id); setCancelError(null); }} style={{ alignSelf: "flex-start", paddingVertical: 4 }}>
                         <Body weight="700" color="#9A2C2C">Cancel booking</Body>
                       </Pressable>
                     )

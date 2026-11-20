@@ -194,4 +194,21 @@ describe("demo sign-in", () => {
     const customer = await asDemo(t, "customer");
     expect((await customer.query(api.reservations.listMine, {})).length).toBeGreaterThan(0);
   });
+
+  test("a demo account is shared, so a visitor cannot change who it appears to be or upload to it", async () => {
+    const t = await seeded();
+    const customer = await asDemo(t, "customer");
+    const before = await demoUser(t, "customer");
+    for (const change of [{ name: "Something rude" }, { phone: "+351900000000" }, { marketingOptIn: true }]) {
+      await expect(customer.mutation(api.users.updateProfile, change)).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    }
+    await expect(customer.mutation(api.storage.generateUploadUrl, { purpose: "avatar" })).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    await expect(customer.mutation(api.storage.generateUploadUrl, { purpose: "review_photo" })).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    await expect(customer.mutation(api.users.removeAvatar, {})).rejects.toThrow(/DEMO_ACCOUNT_RESTRICTED/);
+    // The language of the visit is the visitor's own choice.
+    await customer.mutation(api.users.updateProfile, { locale: "pt-PT" });
+    const after = await demoUser(t, "customer");
+    expect([after.name, after.phone, after.marketingOptIn]).toEqual([before.name, before.phone, before.marketingOptIn]);
+    expect(after.locale).toBe("pt-PT");
+  });
 });

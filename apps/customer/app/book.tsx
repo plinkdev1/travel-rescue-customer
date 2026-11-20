@@ -10,24 +10,17 @@ import { Body, Button, Card, Heading, StickyFooter } from "../components/ui";
 import { ChoiceSection } from "../components/ChoiceSection";
 import { formatMoney } from "../lib/format";
 import { useAppStore } from "../store/appStore";
-import { useMe } from "../lib/session";
+import { useSession } from "../lib/auth";
+import { errorCode, errorMessage } from "../lib/errors";
+import { useT } from "../lib/i18n";
+import { rememberReturnTo } from "../lib/nav";
+import { AddressPicker } from "../components/AddressPicker";
+import { Notice } from "../components/forms";
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Turn a failed booking into a sentence the traveller can act on. */
-function bookingErrorMessage(e: unknown): string {
-  const code = (e as { data?: { code?: string } } | null)?.data?.code;
-  switch (code) {
-    case "NO_CAPACITY":
-      return "That kit just sold out at this spot. Pick another tier or another spot — nothing was charged.";
-    case "TIER_NOT_FOUND":
-      return "That kit is no longer available. Go back and choose another one — nothing was charged.";
-    case "NO_ACTIVE_REGION":
-      return "We don't serve this area yet — nothing was charged.";
-    default:
-      return "We couldn't complete your booking. Nothing was charged — check your connection and try again.";
-  }
-}
+/** A fresh id for one booking attempt: sending it again returns the booking it made. */
+const newRequestId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 const startOfDay = (n: number) => {
   const d = new Date(n);
@@ -181,25 +174,44 @@ export default function Book() {
       ? (params.mode as typeof draft.fulfillmentMode)
       : draft.fulfillmentMode;
 
-  const [step, setStep] = useState(params.step ? Number(params.step) : 0);
-  const [startAt, setStartAt] = useState(() => startOfDay(Date.now() + DAY));
-  const [endAt, setEndAt] = useState(() => startOfDay(Date.now() + 3 * DAY));
+  const { t: tr } = useT();
+  const session = useSession();
+  const signedIn = session.status === "signedIn";
+  const initialStep = Math.min(2, Math.max(0, Number(params.step ?? 0) || 0));
+  // The review step needs a kit: without one (a stale link), start at choosing it.
+  const [step, setStep] = useState(() => (initialStep === 2 && !(params.tierId ?? draft.tierId) ? 1 : initialStep));
+  // Dates come back from the draft when the funnel is re-opened (after signing in, say).
+  const draftDatesValid = draft.startAt !== undefined && draft.endAt !== undefined && draft.startAt >= startOfDay(Date.now()) && draft.endAt >= draft.startAt;
+  const [startAt, setStartAt] = useState(() => (draftDatesValid ? draft.startAt! : startOfDay(Date.now() + DAY)));
+  const [endAt, setEndAt] = useState(() => (draftDatesValid ? draft.endAt! : startOfDay(Date.now() + 3 * DAY)));
   const [tierId, setTierId] = useState<string | undefined>(params.tierId ?? draft.tierId);
   const effectiveSpotId = params.spotId ?? draft.spotId;
-  const me = useMe();
   const createReservation = useMutation(api.reservations.createReservation);
   const [quantity, setQuantity] = useState(draft.quantity ?? 1);
   const [waiver, setWaiver] = useState(draft.waiver ?? false);
-  const [code, setCode] = useState("");
   const [reserved, setReserved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // One id per booking attempt, so a retry after a dropped connection cannot book twice.
+  const [requestId] = useState(newRequestId);
   // Optional paid add-ons / seasonal packages the traveller can attach to the kit.
-  const [addOnIds, setAddOnIds] = useState<string[]>([]);
+  const [addOnIds, setAddOnIds] = useState<string[]>(draft.addOnIds ?? []);
   // Customer choice (E12): home-city return region + intake point + preferred driver.
   const [returnRegionId, setReturnRegionId] = useState<string | undefined>(draft.regionId);
   const [returnSpotId, setReturnSpotId] = useState<string | undefined>(undefined);
   const [driverId, setDriverId] = useState<string | undefined>(undefined);
+  // Delivery: where to. (Chosen from the signed-in person's own addresses.)
+  const [deliveryAddressId, setDeliveryAddressId] = useState<Id<"addresses"> | undefined>(draft.deliveryAddressId as Id<"addresses"> | undefined);
+  const [useCredit, setUseCredit] = useState(true);
+
+  // A discount code is checked once by the server ("claimed") and then applies
+  // to quotes and to the booking; typing a code changes nothing by itself.
+  const claimed = useQuery(api.discounts.mine, signedIn ? {} : "skip");
+  const claimCode = useMutation(api.discounts.claim);
+  const clearCode = useMutation(api.discounts.clear);
+  const [code, setCode] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   // Add-ons are scoped to the chosen tier's level (and their seasonal window).
   const selectedTier = (tiers ?? []).find((tr) => tr._id === tierId);
@@ -223,13 +235,46 @@ export default function Book() {
           quantity,
           spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
           waiver,
-          discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+          discountCode: claimed?.code,
+          applyCredit: signedIn && useCredit,
           fulfillmentMode,
           addOnIds: selectedAddOnIds.length ? (selectedAddOnIds as Id<"addOns">[]) : undefined,
+          deliveryAddressId: fulfillmentMode === "delivery" && signedIn ? deliveryAddressId : undefined,
         }
       : "skip",
   );
   const currency = quote?.currency ?? "EUR";
+  const walletMinor = session.user?.walletCreditMinor ?? 0;
+  const walletUsable = walletMinor > 0 && session.user?.walletCurrency === currency;
+
+  /** Keep what has been chosen, so it survives a trip to the sign-in screen. */
+  const saveDraft = () =>
+    setDraft({ tierId, startAt, endAt, quantity, waiver, spotId: effectiveSpotId, fulfillmentMode, addOnIds: selectedAddOnIds, deliveryAddressId });
+  const goSignIn = () => {
+    saveDraft();
+    rememberReturnTo("/book?step=2");
+    router.push("/signin");
+  };
+
+  const applyCode = async () => {
+    const wanted = code.trim();
+    if (!wanted || codeBusy) return;
+    if (!signedIn) {
+      goSignIn();
+      return;
+    }
+    setCodeBusy(true);
+    setCodeError(null);
+    try {
+      const result = await claimCode({ code: wanted });
+      if (result.valid) setCode("");
+      else setCodeError(result.reason === "EXPIRED" ? "That code has expired." : result.reason === "EXHAUSTED" ? "That code has been used up." : "That code isn't valid.");
+    } catch (cause) {
+      setCodeError(errorMessage(tr, cause));
+    } finally {
+      setCodeBusy(false);
+    }
+  };
 
   const titles = ["When do you need it?", "Choose your kit", "Review & confirm"];
   const canContinue = step === 0 ? startAt > 0 : step === 1 ? !!tierId : true;
@@ -243,16 +288,20 @@ export default function Book() {
     // must not create a second reservation.
     if (submitting || reserved) return;
     if (!tierId) return;
-    if (!me) {
-      router.push("/signin");
+    if (session.status === "loading") return;
+    if (!signedIn) {
+      goSignIn();
       return;
     }
-    setDraft({ tierId, startAt, endAt, quantity, waiver });
+    if (fulfillmentMode === "delivery" && deliveryAddressId === undefined) {
+      setSubmitError(tr("err_ADDRESS_REQUIRED"));
+      return;
+    }
+    saveDraft();
     setSubmitError(null);
     setSubmitting(true);
     try {
       await createReservation({
-        userId: me._id,
         tierId: tierId as Id<"tiers">,
         startAt,
         endAt,
@@ -260,16 +309,21 @@ export default function Book() {
         fulfillmentMode,
         spotId: effectiveSpotId ? (effectiveSpotId as Id<"spots">) : undefined,
         waiver,
-        discountCode: code.trim() ? code.trim().toUpperCase() : undefined,
+        discountCode: claimed?.code,
+        applyCredit: useCredit,
         addOnIds: selectedAddOnIds.length ? (selectedAddOnIds as Id<"addOns">[]) : undefined,
+        deliveryAddressId: fulfillmentMode === "delivery" ? deliveryAddressId : undefined,
         returnRegionId: returnRegionId ? (returnRegionId as Id<"serviceRegions">) : undefined,
         returnSpotId: returnSpotId ? (returnSpotId as Id<"spots">) : undefined,
         deliveryDriverId: driverId ? (driverId as Id<"users">) : undefined,
+        clientRequestId: requestId,
       });
       // Only a resolved mutation counts as a booking.
       setReserved(true);
     } catch (e) {
-      setSubmitError(bookingErrorMessage(e));
+      // A code the backend names gets its own sentence; anything else — a dropped
+      // connection included — gets the reassurance that nothing was charged.
+      setSubmitError(errorCode(e) !== null ? errorMessage(tr, e) : tr("err_BOOKING_FAILED"));
     } finally {
       setSubmitting(false);
     }
@@ -404,6 +458,23 @@ export default function Book() {
               </Card>
             ) : null}
 
+            {fulfillmentMode === "delivery" ? (
+              signedIn ? (
+                <AddressPicker value={deliveryAddressId} onChange={setDeliveryAddressId} />
+              ) : (
+                <Card style={{ gap: 10 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Ionicons name="location-outline" size={20} color={t.colors.accent.plum} />
+                    <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                      Deliver to
+                    </Body>
+                  </View>
+                  <Body size="bodySm">{tr("g_book")}</Body>
+                  <Button label={tr("au_signIn")} icon="log-in-outline" variant="secondary" onPress={goSignIn} style={{ height: 46 }} />
+                </Card>
+              )
+            ) : null}
+
             <ChoiceSection
               fulfillmentMode={fulfillmentMode}
               defaultRegionId={draft.regionId}
@@ -419,33 +490,71 @@ export default function Book() {
               <Body size="bodyLg" color={t.colors.text.ink} weight="700">
                 Discount code
               </Body>
-              <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-                <TextInput
-                  value={code}
-                  onChangeText={setCode}
-                  autoCapitalize="characters"
-                  placeholder="TRAVEL10"
-                  placeholderTextColor={t.colors.text.secondary}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    height: 48,
-                    borderRadius: 12,
-                    paddingHorizontal: 14,
-                    backgroundColor: t.colors.surface.muted,
-                    color: t.colors.text.ink,
-                    fontSize: 16,
-                    fontWeight: "700",
-                  }}
-                />
-                {quote?.appliedCode ? <Ionicons name="checkmark-circle" size={26} color={t.colors.success.text} /> : null}
-              </View>
-              {code.trim() && quote && !quote.appliedCode ? (
+              {claimed ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <Ionicons name="checkmark-circle" size={24} color={t.colors.success.text} />
+                  <View style={{ flex: 1 }}>
+                    <Body weight="800" color={t.colors.text.ink}>
+                      {claimed.code}
+                    </Body>
+                    <Body size="bodySm">{quote?.appliedCode ? "Applied to this booking." : "This code doesn't apply to this booking."}</Body>
+                  </View>
+                  <Pressable onPress={() => void clearCode({})} hitSlop={8} accessibilityRole="button">
+                    <Body weight="700" color={t.colors.brand.cta}>
+                      Remove
+                    </Body>
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                  <TextInput
+                    value={code}
+                    onChangeText={(value) => {
+                      setCode(value);
+                      setCodeError(null);
+                    }}
+                    accessibilityLabel="Discount code"
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    placeholder="TRAVEL10"
+                    placeholderTextColor={t.colors.text.secondary}
+                    onSubmitEditing={applyCode}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      height: 48,
+                      borderRadius: 12,
+                      paddingHorizontal: 14,
+                      backgroundColor: t.colors.surface.muted,
+                      color: t.colors.text.ink,
+                      fontSize: 16,
+                      fontWeight: "700",
+                    }}
+                  />
+                  <Button label="Apply" variant="secondary" onPress={applyCode} loading={codeBusy} disabled={!code.trim()} style={{ height: 48, paddingHorizontal: 18 }} />
+                </View>
+              )}
+              {codeError ? (
                 <Body size="bodySm" color="#9A2C2C">
-                  That code isn&apos;t valid.
+                  {codeError}
                 </Body>
               ) : null}
             </Card>
+
+            {signedIn && walletUsable ? (
+              <Card>
+                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: useCredit }} onPress={() => setUseCredit(!useCredit)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                  <Ionicons name="wallet-outline" size={22} color={t.colors.accent.plum} />
+                  <View style={{ flex: 1 }}>
+                    <Body size="bodyLg" color={t.colors.text.ink} weight="700">
+                      Use my wallet credit
+                    </Body>
+                    <Body size="bodySm">{formatMoney(walletMinor, currency)} available</Body>
+                  </View>
+                  <Ionicons name={useCredit ? "checkbox" : "square-outline"} size={24} color={useCredit ? t.colors.brand.cta : t.colors.text.secondary} />
+                </Pressable>
+              </Card>
+            ) : null}
 
             <PriceBreakdown quote={quote} currency={currency} />
           </View>
@@ -478,9 +587,14 @@ export default function Book() {
             </Body>
           </View>
         ) : null}
+        {step === 2 && session.status === "signedOut" ? (
+          <Notice tone="info" style={{ marginBottom: 10 }}>
+            {tr("g_book")}
+          </Notice>
+        ) : null}
         <Button
-          label={step < 2 ? "Continue" : fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
-          icon={step < 2 ? "arrow-forward" : "lock-closed"}
+          label={step < 2 ? "Continue" : !signedIn && session.status !== "loading" ? tr("au_signIn") : fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
+          icon={step < 2 ? "arrow-forward" : signedIn ? "lock-closed" : "log-in-outline"}
           disabled={!canContinue}
           loading={submitting}
           onPress={onContinue}
@@ -518,7 +632,7 @@ export default function Book() {
             <Body style={{ textAlign: "center" }}>
               Your booking is confirmed. You&apos;ll find the details and your pickup code under Bookings.
             </Body>
-            {me?.isDemo ? (
+            {session.user?.isDemo ? (
               <Body size="bodySm" style={{ textAlign: "center" }}>
                 Demo mode — no payment was taken.
               </Body>

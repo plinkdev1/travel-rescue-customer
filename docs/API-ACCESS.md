@@ -7,7 +7,7 @@ Every function a client can call, and who may call it. The caller is always
 resolved from the session; no function takes an identity as an argument, and
 a function that needs a session works only on the caller's own tenant.
 
-**256 functions.** 4 anyone (adds the caller's own data when signed in) · 22 anyone · 1 platform staff · 73 sign-in · 63 signed in · 93 staff (permission)
+**261 functions.** 4 anyone (adds the caller's own data when signed in) · 22 anyone · 1 platform staff · 73 sign-in · 68 signed in · 93 staff (permission)
 
 The e-mail sign-in functions exist once per app (`auth/customer`, `auth/partner`,
 `auth/driver`, `auth/servicer`, `auth/admin`, `auth/ops`) so that e-mailed links
@@ -15,6 +15,11 @@ land on the app the person started in: `signUpWithEmailPassword`, `completeSignU
 
 | Function | Kind | Who may call it |
 | --- | --- | --- |
+| `addresses:add` | mutation | signed in |
+| `addresses:list` | query | signed in |
+| `addresses:remove` | mutation | signed in |
+| `addresses:setDefault` | mutation | signed in |
+| `addresses:update` | mutation | signed in |
 | `admin:brandPortal` | query | staff with `brand:portal` |
 | `admin:clearIntegrationSecret` | mutation | staff with `integrations:manage` |
 | `admin:createRegion` | mutation | staff with `regions:manage` |

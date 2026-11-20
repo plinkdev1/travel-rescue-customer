@@ -113,3 +113,41 @@ export function geohashesForRadius(lat: number, lng: number, radiusMeters: numbe
 export function geohashPrefixRange(prefix: string): { start: string; end: string } {
   return { start: prefix, end: prefix + "~" };
 }
+
+// ---------------------------------------------------------------------------
+// Coverage — is a point inside a served area?
+// ---------------------------------------------------------------------------
+
+export type Bounds = { ne: LatLng; sw: LatLng };
+
+/** Inside a north-east / south-west box (inclusive). Boxes do not cross the antimeridian. */
+export function withinBounds(point: LatLng, bounds: Bounds): boolean {
+  return point.lat <= bounds.ne.lat && point.lat >= bounds.sw.lat && point.lng <= bounds.ne.lng && point.lng >= bounds.sw.lng;
+}
+
+/**
+ * Inside a polygon given as an ordered ring of points (ray casting). The ring
+ * may be open or closed; fewer than three points cover nothing.
+ */
+export function pointInPolygon(point: LatLng, ring: readonly LatLng[]): boolean {
+  if (ring.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i];
+    const b = ring[j];
+    const crosses = a.lat > point.lat !== b.lat > point.lat;
+    if (crosses && point.lng < ((b.lng - a.lng) * (point.lat - a.lat)) / (b.lat - a.lat) + a.lng) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Does a service region cover a point? Its geofence decides when it has one;
+ * otherwise its bounding box does.
+ */
+export function regionCovers(region: { bounds: Bounds; geofence?: readonly LatLng[] | null }, point: LatLng): boolean {
+  if (region.geofence !== undefined && region.geofence !== null && region.geofence.length >= 3) {
+    return pointInPolygon(point, region.geofence);
+  }
+  return withinBounds(point, region.bounds);
+}

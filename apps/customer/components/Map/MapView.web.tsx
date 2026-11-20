@@ -34,6 +34,7 @@ export default function MapView({
   markers,
   selectedId,
   onSelectMarker,
+  onPressMap,
   tint = "#4F46E5",
 }: MapViewProps) {
   const elRef = useRef<HTMLDivElement | null>(null);
@@ -41,6 +42,8 @@ export default function MapView({
   const layerRef = useRef<any>(null);
   const selectRef = useRef(onSelectMarker);
   selectRef.current = onSelectMarker;
+  const pressRef = useRef(onPressMap);
+  pressRef.current = onPressMap;
 
   // Initialise the map once Leaflet's global is available.
   useEffect(() => {
@@ -61,6 +64,9 @@ export default function MapView({
         maxZoom: 19,
         attribution: "© OpenStreetMap",
       }).addTo(map);
+      map.on("click", (event: { latlng: { lat: number; lng: number } }) => {
+        pressRef.current?.({ lat: event.latlng.lat, lng: event.latlng.lng });
+      });
       mapRef.current = map;
       layerRef.current = L.layerGroup().addTo(map);
       draw();

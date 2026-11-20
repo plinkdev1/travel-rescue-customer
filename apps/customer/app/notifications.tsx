@@ -4,7 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../lib/api";
 import { useTheme } from "../theme/theme";
-import { useMe } from "../lib/session";
+import { useSession } from "../lib/auth";
+import { useT } from "../lib/i18n";
+import { LoadingBlock, SignInPrompt } from "../components/Gate";
 import { PageHeader } from "../components/PageHeader";
 import { Body, Card, Heading } from "../components/ui";
 
@@ -29,8 +31,10 @@ function timeAgo(ts: number): string {
 
 export default function Notifications() {
   const t = useTheme();
-  const me = useMe();
-  const inbox = useQuery(api.notifications.listForUser, me ? { userId: me._id } : "skip");
+  const { t: tr } = useT();
+  const session = useSession();
+  const signedIn = session.status === "signedIn";
+  const inbox = useQuery(api.notifications.list, signedIn ? {} : "skip");
   const markAllRead = useMutation(api.notifications.markAllRead);
   const markRead = useMutation(api.notifications.markRead);
 
@@ -40,12 +44,18 @@ export default function Notifications() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 12 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Heading level={2}>Inbox</Heading>
-          {me && (inbox?.unread ?? 0) > 0 ? (
-            <Pressable onPress={() => markAllRead({ userId: me._id })}>
+          {signedIn && (inbox?.unread ?? 0) > 0 ? (
+            <Pressable onPress={() => markAllRead({})}>
               <Body weight="700" color={t.colors.brand.cta}>Mark all read</Body>
             </Pressable>
           ) : null}
         </View>
+
+        {session.status === "signedOut" ? (
+          <SignInPrompt icon="notifications-outline" body={tr("g_notifications")} returnTo="/notifications" />
+        ) : inbox === undefined ? (
+          <LoadingBlock />
+        ) : null}
 
         {inbox && inbox.items.length === 0 ? (
           <Card style={{ alignItems: "center", gap: 8, paddingVertical: 28 }}>

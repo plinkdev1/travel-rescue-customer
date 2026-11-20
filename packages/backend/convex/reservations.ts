@@ -13,6 +13,7 @@
 import { ConvexError, v } from "convex/values";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import { regionCovering } from "./addresses";
 import { claimedCode, normalizeCode, redeemClaim } from "./discounts";
 import { displayName, getInTenant, notFound, requireOwnReservation, requireReservation } from "./lib/access";
 import { applyRule, DEFAULT_FEE_CONFIG } from "./lib/fees";
@@ -50,6 +51,8 @@ const quoteArgs = {
   applyCredit: v.optional(v.boolean()),
   fulfillmentMode: v.optional(fulfillmentModeArg),
   addOnIds: v.optional(v.array(v.id("addOns"))),
+  /** For a delivery: where to. It must be the caller's own, and inside a served area. */
+  deliveryAddressId: v.optional(v.id("addresses")),
 };
 
 type QuoteArgs = {
@@ -63,6 +66,7 @@ type QuoteArgs = {
   applyCredit?: boolean;
   fulfillmentMode?: "spot_pickup" | "delivery" | "locker";
   addOnIds?: Id<"addOns">[];
+  deliveryAddressId?: Id<"addresses">;
 };
 
 /** Selected add-ons that may be sold with this tier, in this currency, right now. */
@@ -113,6 +117,17 @@ async function quoteFor(ctx: QueryCtx, viewer: Doc<"users"> | null, args: QuoteA
       throw new ConvexError({ code: "SPOT_NOT_AVAILABLE" });
     }
     region = await ctx.db.get(spot.serviceRegionId);
+  }
+  // A delivery goes to an address, and the address decides the region: it has
+  // to be the caller's own and inside an area this tenant serves.
+  if (args.fulfillmentMode === "delivery" && args.deliveryAddressId !== undefined) {
+    const address = await ctx.db.get(args.deliveryAddressId);
+    if (address === null || member === null || address.userId !== member._id) notFound();
+    const covering = await regionCovering(ctx, tier.tenantId, address.geo);
+    if (covering === null || (spot !== null && spot.serviceRegionId !== covering._id)) {
+      throw new ConvexError({ code: "ADDRESS_OUTSIDE_SERVICE_AREA" });
+    }
+    region = covering;
   }
   if (region === null) {
     region = await ctx.db
@@ -198,7 +213,6 @@ export const createReservation = userMutation({
   args: {
     ...quoteArgs,
     fulfillmentMode: fulfillmentModeArg,
-    deliveryAddressId: v.optional(v.id("addresses")),
     // Customer choice: where to collect, where to return (home city + intake
     // point) and a preferred delivery driver.
     handlerSpotId: v.optional(v.id("spots")),
@@ -238,6 +252,7 @@ export const createReservation = userMutation({
     // Everything the booking refers to must be the caller's tenant's.
     const tier = await ctx.db.get(args.tierId);
     if (tier === null || tier.tenantId !== user.tenantId) throw new ConvexError({ code: "TIER_NOT_FOUND" });
+    if (args.fulfillmentMode === "delivery" && args.deliveryAddressId === undefined) throw new ConvexError({ code: "ADDRESS_REQUIRED" });
     const q = await quoteFor(ctx, user, args, now);
     const { tenant, quote, currency } = q;
     if (!tenant.fulfillmentModes.includes(args.fulfillmentMode)) throw new ConvexError({ code: "FULFILMENT_MODE_UNAVAILABLE" });
@@ -247,13 +262,8 @@ export const createReservation = userMutation({
       throw new ConvexError({ code: "DISCOUNT_NOT_APPLICABLE" });
     }
 
-    if (args.fulfillmentMode === "delivery") {
-      if (args.deliveryAddressId === undefined) throw new ConvexError({ code: "ADDRESS_REQUIRED" });
-      const address = await ctx.db.get(args.deliveryAddressId);
-      if (address === null || address.userId !== user._id) notFound();
-    } else if (q.spot === null) {
-      throw new ConvexError({ code: "SPOT_REQUIRED" });
-    }
+    // (A delivery's address was checked by the quote: the caller's own, in a served area.)
+    if (args.fulfillmentMode !== "delivery" && q.spot === null) throw new ConvexError({ code: "SPOT_REQUIRED" });
 
     const handlerSpotId = args.handlerSpotId ?? (args.fulfillmentMode === "spot_pickup" ? args.spotId : undefined);
     const handlerSpot = handlerSpotId === undefined ? null : await getInTenant(ctx, user.tenantId, handlerSpotId);

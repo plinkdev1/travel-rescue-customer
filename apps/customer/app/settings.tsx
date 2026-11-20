@@ -2,8 +2,11 @@ import React from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useConvexAuth, useMutation } from "convex/react";
+import { api } from "../lib/api";
 import { locales } from "@rebound/i18n";
-import { useTheme } from "../theme/theme";
+import { useBrand, useTheme } from "../theme/theme";
+import { APP_VERSION } from "../lib/version";
 import { PageHeader } from "../components/PageHeader";
 import { Body, Card, Heading } from "../components/ui";
 import { useAppStore } from "../store/appStore";
@@ -36,7 +39,16 @@ export default function Settings() {
   const t = useTheme();
   const router = useRouter();
   const { t: tr } = useT();
+  const { brandName } = useBrand();
   const { mapsProvider, setMapsProvider, locale, setLocale } = useAppStore();
+  const { isAuthenticated } = useConvexAuth();
+  const updateProfile = useMutation(api.users.updateProfile);
+  // The language applies on this device at once; signed in, it is also saved on
+  // the account so that e-mails and notifications arrive in it.
+  const chooseLocale = (code: string) => {
+    setLocale(code);
+    if (isAuthenticated) void updateProfile({ locale: code }).catch(() => undefined); // a language this brand does not offer stays a device preference
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
@@ -61,7 +73,7 @@ export default function Settings() {
             {locales.map((l, i) => (
               <View key={l.code}>
                 {i > 0 ? <View style={{ height: 1, backgroundColor: t.colors.surface.muted }} /> : null}
-                <Pressable onPress={() => setLocale(l.code)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 }}>
+                <Pressable onPress={() => chooseLocale(l.code)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 }}>
                   <Body size="bodyLg" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>
                     {l.name} <Body size="bodySm">· {l.english}</Body>
                   </Body>
@@ -102,7 +114,7 @@ export default function Settings() {
         </View>
 
         <Body size="caption" style={{ textAlign: "center" }}>
-          Travel Rescue · App version 0.11.0
+          {brandName} · v{APP_VERSION}
         </Body>
       </ScrollView>
     </View>

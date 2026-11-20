@@ -11,7 +11,7 @@ import type { Doc } from "./_generated/dataModel";
 import { accountWithEmail, normalizeEmail, publicProfile } from "./lib/accounts";
 import { userMutation, userQuery, viewerQuery } from "./lib/functions";
 import { endAllSessions, liveSessions } from "./lib/identity";
-import { permissionsOf } from "./lib/session";
+import { permissionsOf, requireNotDemo } from "./lib/session";
 import { boundedText, optionalPhone } from "./lib/validators";
 import { deleteOwnedFile, requireOwnedFile } from "./storage";
 
@@ -44,6 +44,10 @@ export const me = viewerQuery({
       avatarUrl: await avatarUrlOf(ctx, user),
       phone: user.phone ?? null,
       tenant: tenant === null ? null : { _id: tenant._id, slug: tenant.slug, name: tenant.name },
+      // Wallet credit is held in the tenant's default currency.
+      walletCurrency: tenant?.defaultCurrency ?? "EUR",
+      // How this account can sign in ("emailPassword", "emailMagicLink", "google", "apple", "demo").
+      signInMethods: user.authProviders,
       permissions: await permissionsOf(ctx, user),
       isPlatformStaff: user.roles.includes("platform_admin"),
       pendingInvitations: invitations.filter((i) => i.expiresAt > now).length,
@@ -60,6 +64,10 @@ export const updateProfile = userMutation({
     phone: v.optional(v.union(v.string(), v.null())),
   },
   handler: async (ctx, args) => {
+    // The demo accounts are shared by every visitor: what one visitor would see
+    // of another's edits — a name, a phone number, a photo — stays as seeded.
+    // (The language is a per-visit preference and may change.)
+    if (args.name !== undefined || args.phone !== undefined || args.marketingOptIn !== undefined) requireNotDemo(ctx.user);
     const patch: Partial<Doc<"users">> = {};
     if (args.name !== undefined) patch.name = boundedText(args.name, { field: "name", min: 1, max: 80 });
     if (args.locale !== undefined) {
@@ -86,6 +94,7 @@ export const updateProfile = userMutation({
 export const setAvatar = userMutation({
   args: { storageId: v.id("_storage") },
   handler: async (ctx, { storageId }) => {
+    requireNotDemo(ctx.user);
     const file = await requireOwnedFile(ctx, ctx.user, storageId, "avatar");
     const previous = ctx.user.avatarStorageId;
     await ctx.db.patch(ctx.user._id, { avatarStorageId: storageId });
@@ -98,6 +107,7 @@ export const setAvatar = userMutation({
 export const removeAvatar = userMutation({
   args: {},
   handler: async (ctx) => {
+    requireNotDemo(ctx.user);
     const previous = ctx.user.avatarStorageId;
     await ctx.db.patch(ctx.user._id, { avatarStorageId: undefined, avatarUrl: undefined });
     if (previous !== undefined) await deleteOwnedFile(ctx, previous);

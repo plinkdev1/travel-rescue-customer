@@ -17,7 +17,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { userMutation, viewerQuery } from "./lib/functions";
 import { enforceRateLimit } from "./lib/rateLimits";
 import { PERMISSIONS, type Permission } from "./lib/rbac";
-import { userCan } from "./lib/session";
+import { requireNotDemo, userCan } from "./lib/session";
 
 const MB = 1024 * 1024;
 const IMAGES = ["image/jpeg", "image/png", "image/webp"];
@@ -48,6 +48,9 @@ const vPurpose = v.union(
 );
 
 async function assertMayUpload(ctx: QueryCtx, user: Doc<"users">, purpose: Purpose): Promise<void> {
+  // The shared demo accounts cannot put files on the platform: anyone can open
+  // them, and what they upload would be served to the next visitor.
+  requireNotDemo(user);
   const permission = RULES[purpose].staff;
   if (permission !== undefined && !(await userCan(ctx, user, permission))) {
     throw new ConvexError({ code: "FORBIDDEN", required: permission });

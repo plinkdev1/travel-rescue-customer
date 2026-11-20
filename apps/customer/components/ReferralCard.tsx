@@ -13,7 +13,8 @@ import { Platform, Pressable, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { api, type Id } from "../lib/api";
+import { api } from "../lib/api";
+import { errorMessage } from "../lib/errors";
 import { useTheme } from "../theme/theme";
 import { useT } from "../lib/i18n";
 import { Body, Button, Card, Heading } from "./ui";
@@ -32,10 +33,11 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export function ReferralCard({ userId }: { userId: Id<"users"> }) {
+/** The signed-in person's referral code, and a box to redeem a friend's. */
+export function ReferralCard() {
   const t = useTheme();
   const { t: tr } = useT();
-  const data = useQuery(api.referral.myReferral, { userId });
+  const data = useQuery(api.referral.myReferral, {});
   const redeem = useMutation(api.referral.redeem);
 
   const [copied, setCopied] = useState(false);
@@ -60,16 +62,17 @@ export function ReferralCard({ userId }: { userId: Id<"users"> }) {
     setError(null);
     setSuccess(null);
     try {
-      const res = await redeem({ userId, code: trimmed });
-      setSuccess(
-        `${tr("redeemSuccess")} ${formatMoney(res.creditMinor, data?.currency ?? "EUR")}`,
-      );
-      setCode("");
+      const res = await redeem({ code: trimmed });
+      if (res.ok) {
+        setSuccess(`${tr("redeemSuccess")} ${formatMoney(res.creditMinor, res.currency)}`);
+        setCode("");
+      } else {
+        setError("That referral code isn't valid.");
+      }
     } catch (e) {
-      const message =
-        e instanceof ConvexError && typeof (e.data as any)?.message === "string"
-          ? ((e.data as any).message as string)
-          : "That referral code isn't valid.";
+      // The backend says why in plain words for the cases a person can act on
+      // (already redeemed, your own code); anything else gets the general sentence.
+      const message = e instanceof ConvexError && typeof (e.data as { message?: unknown })?.message === "string" ? (e.data as { message: string }).message : errorMessage(tr, e);
       setError(message);
     } finally {
       setBusy(false);

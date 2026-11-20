@@ -5,7 +5,11 @@ import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
 import { api, type Id } from "../../lib/api";
 import { useTheme } from "../../theme/theme";
-import { useMe } from "../../lib/session";
+import { useSession } from "../../lib/auth";
+import { errorMessage } from "../../lib/errors";
+import { useT } from "../../lib/i18n";
+import { LoadingBlock, SignInPrompt } from "../../components/Gate";
+import { Notice } from "../../components/forms";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Button, Card, Heading, IconButton, Pill } from "../../components/ui";
 import MapView from "../../components/Map/MapView";
@@ -83,32 +87,27 @@ function JourneyCard({
   );
 }
 
-/** Tip-your-driver control — appears on delivery reservations once a driver is
- *  assigned. Presets call `reservations.tipDriver` ({ userId, reservationId,
- *  amountMinor }); amounts are integer minor units. */
-function TipCard({
-  userId,
-  reservationId,
-  currency,
-}: {
-  userId: Id<"users">;
-  reservationId: Id<"reservations">;
-  currency: string;
-}) {
+/** Tip-your-driver control — appears on delivery reservations once the kit has
+ *  been delivered. Presets call `reservations.tipDriver`; amounts are integer
+ *  minor units, and the tip goes to the driver who made the delivery. */
+function TipCard({ reservationId, currency }: { reservationId: Id<"reservations">; currency: string }) {
   const t = useTheme();
+  const { t: tr } = useT();
   const tip = useMutation(api.reservations.tipDriver);
   const [busy, setBusy] = useState<number | null>(null);
   const [sentMinor, setSentMinor] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const presets = [200, 500, 1000];
 
   const sendTip = async (amountMinor: number) => {
     if (busy !== null) return;
     setBusy(amountMinor);
+    setError(null);
     try {
-      const res = await tip({ userId, reservationId, amountMinor });
-      setSentMinor(res.tipMinor ?? amountMinor);
-    } catch {
-      // demo: surfaced quietly until payments/error UI lands
+      const res = await tip({ reservationId, amountMinor });
+      setSentMinor(res.tipMinor);
+    } catch (cause) {
+      setError(errorMessage(tr, cause));
     } finally {
       setBusy(null);
     }
@@ -129,6 +128,7 @@ function TipCard({
           </Body>
         </View>
       ) : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
       <View style={{ flexDirection: "row", gap: 8 }}>
         {presets.map((amt) => (
           <Button
@@ -148,35 +148,78 @@ function TipCard({
 export default function Track() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const tracking = useQuery(api.reservations.tracking, { reservationId: id as Id<"reservations"> });
-  const me = useMe();
+  const { t: tr } = useT();
+  const session = useSession();
+  const signedIn = session.status === "signedIn";
+  const reservationId = id as Id<"reservations">;
+  const tracking = useQuery(api.reservations.tracking, signedIn ? { reservationId } : "skip");
   const statusLabel = useStatusLabel();
-  const chat = useQuery(api.chat.byReservation, { reservationId: id as Id<"reservations"> });
+  const chat = useQuery(api.chat.byReservation, signedIn ? { reservationId } : "skip");
   const send = useMutation(api.chat.send);
   const report = useMutation(api.reports.report);
   const block = useMutation(api.safety.block);
   const [msg, setMsg] = useState("");
+  const [sending, setSending] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [reported, setReported] = useState<Record<string, boolean>>({});
   const [blocked, setBlocked] = useState<Record<string, boolean>>({});
-  const chatState: string = (chat as any)?.state ?? "open";
-  const doReport = async (m: any) => {
-    if (!me) return;
-    await report({ reporterUserId: me._id, subjectType: "chat_message", subjectId: m._id, reason: "reported by user", reservationId: id as Id<"reservations"> });
-    setReported((p) => ({ ...p, [m._id]: true }));
+  const chatState = chat?.state ?? "open";
+  const doReport = async (messageId: string) => {
+    setChatError(null);
+    try {
+      await report({ subjectType: "chat_message", subjectId: messageId, reason: "Reported from chat" });
+      setReported((p) => ({ ...p, [messageId]: true }));
+    } catch (cause) {
+      setChatError(errorMessage(tr, cause));
+    }
   };
-  const doBlock = async (uid: string) => {
-    if (!me) return;
-    await block({ actorUserId: me._id, targetUserId: uid as Id<"users"> });
-    setBlocked((p) => ({ ...p, [uid]: true }));
+  const doBlock = async (targetUserId: Id<"users">) => {
+    setChatError(null);
+    try {
+      await block({ reservationId, targetUserId });
+      setBlocked((p) => ({ ...p, [targetUserId]: true }));
+    } catch (cause) {
+      setChatError(errorMessage(tr, cause));
+    }
   };
 
-  if (tracking === undefined) return <View style={{ flex: 1, backgroundColor: t.colors.surface.lavender }} />;
+  if (session.status === "signedOut") {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+        <PageHeader title="Track your kit" />
+        <View style={{ padding: 20 }}>
+          <SignInPrompt icon="navigate-outline" body={tr("g_bookings")} returnTo={`/track/${id}`} />
+        </View>
+      </View>
+    );
+  }
+  if (tracking === undefined) {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+        <PageHeader title="Track your kit" />
+        <LoadingBlock />
+      </View>
+    );
+  }
 
   const center = tracking.moverLocation?.geo ?? tracking.destination ?? tracking.regionCenter ?? { lat: 38.72, lng: -9.14 };
   const markers = [];
   if (tracking.destination) markers.push({ id: "dest", lat: tracking.destination.lat, lng: tracking.destination.lng });
   if (tracking.moverLocation) markers.push({ id: "mover", lat: tracking.moverLocation.geo.lat, lng: tracking.moverLocation.geo.lng });
-  const sendMsg = () => { if (!me || !msg.trim()) return; send({ actorUserId: me._id, reservationId: id as Id<"reservations">, body: msg.trim() }); setMsg(""); };
+  const sendMsg = async () => {
+    const body = msg.trim();
+    if (!body || sending) return;
+    setSending(true);
+    setChatError(null);
+    try {
+      await send({ reservationId, body });
+      setMsg("");
+    } catch (cause) {
+      setChatError(errorMessage(tr, cause)); // the text stays in the box to send again
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
@@ -201,19 +244,14 @@ export default function Track() {
         <JourneyCard journey={tracking.journey} deposit={tracking.deposit} fulfillmentMode={tracking.fulfillmentMode} />
 
         {/* Tip the driver — delivery reservations with an assigned driver, once underway. */}
-        {me?._id &&
-        tracking.fulfillmentMode === "delivery" &&
+        {tracking.fulfillmentMode === "delivery" &&
         tracking.moverKind === "driver" &&
-        ["picked_up", "active", "return_initiated", "returned", "completed"].includes(tracking.status) ? (
-          <TipCard
-            userId={me._id as Id<"users">}
-            reservationId={id as Id<"reservations">}
-            currency={tracking.currency}
-          />
+        ["active", "return_initiated", "returned", "completed"].includes(tracking.status) ? (
+          <TipCard reservationId={reservationId} currency={tracking.currency} />
         ) : null}
 
         {/* v2 sealed-custody trail — renders only when custody events exist */}
-        <CustodyTimeline reservationId={id as Id<"reservations">} />
+        <CustodyTimeline reservationId={reservationId} />
 
         <Card style={{ gap: 12 }}>
           <Heading level={3}>Progress</Heading>
@@ -230,19 +268,20 @@ export default function Track() {
           <Heading level={3}>Chat</Heading>
           <Card style={{ gap: 10 }}>
             {chat && chat.messages.length > 0 ? (
-              chat.messages.map((m: any) => {
-                const mine = m.senderUserId === me?._id;
+              chat.messages.map((m) => {
+                const mine = m.mine;
                 return (
                   <View key={m._id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", gap: 4 }}>
+                    {!mine ? <Body size="caption">{m.senderName}</Body> : null}
                     <View style={{ backgroundColor: mine ? t.colors.brand.cta : t.colors.surface.muted, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, opacity: m.hidden ? 0.6 : 1 }}>
-                      <Body size="bodySm" color={mine ? "#FFFFFF" : t.colors.text.ink} style={m.hidden ? { fontStyle: "italic" } : undefined}>{m.body}</Body>
+                      <Body size="bodySm" color={mine ? "#FFFFFF" : t.colors.text.ink} style={m.hidden ? { fontStyle: "italic" } : undefined}>{m.body ?? "This message was removed."}</Body>
                     </View>
                     {!mine && !m.hidden ? (
                       <View style={{ flexDirection: "row", gap: 14, paddingLeft: 4 }}>
                         {reported[m._id] ? (
                           <Body size="caption" color={t.colors.text.secondary}>Reported ✓</Body>
                         ) : (
-                          <Pressable onPress={() => doReport(m)}><Body size="caption" color={t.colors.text.secondary}>Report</Body></Pressable>
+                          <Pressable onPress={() => doReport(m._id)}><Body size="caption" color={t.colors.text.secondary}>Report</Body></Pressable>
                         )}
                         {blocked[m.senderUserId] ? (
                           <Body size="caption" color="#9A2C2C">Blocked</Body>
@@ -258,10 +297,11 @@ export default function Track() {
               <Body size="bodySm">No messages yet.</Body>
             )}
           </Card>
-          {chatState === "open" ? (
+          {chatError ? <Notice tone="error">{chatError}</Notice> : null}
+          {chat?.canPost ? (
             <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
               <TextInput value={msg} onChangeText={setMsg} placeholder="Message your agent…" placeholderTextColor={t.colors.text.secondary} style={{ flex: 1, height: 48, borderRadius: 999, paddingHorizontal: 16, backgroundColor: t.colors.surface.muted, color: t.colors.text.ink }} />
-              <IconButton icon="send" onPress={sendMsg} bg={t.colors.brand.cta} color="#FFFFFF" />
+              <IconButton icon="send" onPress={sendMsg} bg={sending ? t.colors.surface.muted : t.colors.brand.cta} color="#FFFFFF" />
             </View>
           ) : (
             <Body size="bodySm" color={t.colors.text.secondary} style={{ textAlign: "center", paddingVertical: 8 }}>

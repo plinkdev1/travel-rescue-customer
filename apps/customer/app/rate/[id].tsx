@@ -3,26 +3,25 @@ import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { api, type Id } from "../../lib/api";
+import { useSession } from "../../lib/auth";
+import { errorMessage } from "../../lib/errors";
+import { useT } from "../../lib/i18n";
 import { useTheme } from "../../theme/theme";
-import { useMe } from "../../lib/session";
+import { LoadingBlock, SignInPrompt } from "../../components/Gate";
+import { Notice } from "../../components/forms";
 import { PageHeader } from "../../components/PageHeader";
 import { Body, Button, Card, Heading } from "../../components/ui";
 
-type Party = {
-  subjectType: "spot" | "driver" | "servicer";
-  subjectId: string;
-  kind: string;
-  name: string;
-  ratingAvg: number;
-  ratingCount: number;
-  alreadyRated: boolean;
-};
+type Party = FunctionReturnType<typeof api.reviews.rateableForReservation>[number];
 
-const ICONS: Record<Party["subjectType"], React.ComponentProps<typeof Ionicons>["name"]> = {
+const ICONS: Record<string, React.ComponentProps<typeof Ionicons>["name"]> = {
   spot: "storefront",
   driver: "bicycle",
   servicer: "sparkles",
+  agent: "person",
+  experience: "happy",
 };
 
 /**
@@ -35,12 +34,13 @@ export default function Rate() {
   const t = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const me = useMe();
-  const parties = useQuery(
-    api.reviews.rateableForReservation,
-    me ? { reservationId: id as Id<"reservations">, userId: me._id } : "skip",
-  ) as Party[] | undefined;
+  const { t: tr } = useT();
+  const session = useSession();
+  const reservationId = id as Id<"reservations">;
+  const parties = useQuery(api.reviews.rateableForReservation, session.status === "signedIn" ? { reservationId } : "skip");
   const create = useMutation(api.reviews.create);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [drafts, setDrafts] = useState<Record<string, { stars: number; text: string }>>({});
   const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
@@ -52,22 +52,38 @@ export default function Rate() {
     setDrafts((d) => ({ ...d, [k]: { ...draftFor(k), ...v } }));
 
   const submitOne = async (p: Party) => {
-    if (!me) return;
     const k = keyOf(p);
+    if (busyKey !== null) return;
     const d = draftFor(k);
-    await create({
-      userId: me._id,
-      subjectType: p.subjectType,
-      subjectId: p.subjectId,
-      stars: d.stars,
-      text: d.text || undefined,
-      reservationId: id as Id<"reservations">,
-    });
-    setSubmitted((s) => ({ ...s, [k]: true }));
+    setBusyKey(k);
+    setErrors((e) => ({ ...e, [k]: "" }));
+    try {
+      await create({ reservationId, subjectType: p.subjectType, subjectId: p.subjectId, stars: d.stars, text: d.text.trim() || undefined });
+      setSubmitted((s) => ({ ...s, [k]: true }));
+    } catch (cause) {
+      setErrors((e) => ({ ...e, [k]: errorMessage(tr, cause) }));
+    } finally {
+      setBusyKey(null);
+    }
   };
 
+  if (session.status === "signedOut") {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+        <PageHeader title="Rate your trip" />
+        <View style={{ padding: 20 }}>
+          <SignInPrompt icon="star-outline" body={tr("g_bookings")} returnTo={`/rate/${id}`} />
+        </View>
+      </View>
+    );
+  }
   if (parties === undefined) {
-    return <View style={{ flex: 1, backgroundColor: t.colors.surface.page }} />;
+    return (
+      <View style={{ flex: 1, backgroundColor: t.colors.surface.page }}>
+        <PageHeader title="Rate your trip" />
+        <LoadingBlock />
+      </View>
+    );
   }
 
   const isRated = (p: Party) => p.alreadyRated || submitted[keyOf(p)];
@@ -160,6 +176,7 @@ export default function Rate() {
                   <TextInput
                     value={d.text}
                     onChangeText={(v) => patch(k, { text: v })}
+                    maxLength={1000}
                     placeholder={`Add a note about ${p.name} (optional)`}
                     placeholderTextColor={t.colors.text.secondary}
                     multiline
@@ -173,7 +190,14 @@ export default function Rate() {
                       padding: 12,
                     }}
                   />
-                  <Button label="Submit rating" icon="checkmark" onPress={() => submitOne(p)} disabled={!me} />
+                  {errors[k] ? <Notice tone="error">{errors[k]}</Notice> : null}
+                  {p.canRate ? (
+                    <Button label="Submit rating" icon="checkmark" onPress={() => submitOne(p)} loading={busyKey === k} disabled={busyKey !== null && busyKey !== k} />
+                  ) : (
+                    <Body size="bodySm" style={{ textAlign: "center" }}>
+                      {tr("err_REVIEW_NOT_OPEN_YET")}
+                    </Body>
+                  )}
                 </>
               )}
             </Card>

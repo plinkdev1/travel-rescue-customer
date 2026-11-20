@@ -14,6 +14,8 @@ export type MapViewProps = {
   markers: MapMarker[];
   selectedId?: string | null;
   onSelectMarker?: (id: string) => void;
+  /** Called with the point that was tapped on the map itself (not on a marker). */
+  onPressMap?: (point: { lat: number; lng: number }) => void;
   tint?: string;
 };
 
