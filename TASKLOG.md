@@ -5,15 +5,13 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-11-20** · **22 of 253 tasks done (9%)** · 4 in progress · 221 to do · 6 waiting on the owner
+**Updated 2026-11-20** · **24 of 253 tasks done (9%)** · 2 in progress · 221 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 ## Now
 
-- 🔄 **W1.2** Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple
 - 🔄 **W1.18** Platform metrics behind a staff session
-- 🔄 **W1.19** Customer app: sign-in, sign-up, guarded routes, safe session storage
 - 🔄 **W7.5** Delivery: address step with place search and the right region
 - ⏳ **F.7** Continuous integration on every repository
 - ⏳ **F.8** Linter and formatter on every repository
@@ -44,7 +42,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | # | Workstream | Done | Progress |
 |---|---|---|---|
 | F | [Foundations and hygiene](#f--foundations-and-hygiene) | 5/10 | 50% |
-| W1 | [Identity and access](#w1--identity-and-access) | 17/23 | 74% |
+| W1 | [Identity and access](#w1--identity-and-access) | 19/23 | 83% |
 | W2 | [Money and state](#w2--money-and-state) | 0/25 | 0% |
 | W3 | [Payments on Stripe Connect](#w3--payments-on-stripe-connect) | 0/13 | 0% |
 | W4 | [One source of truth](#w4--one-source-of-truth) | 0/6 | 0% |
@@ -92,12 +90,12 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.
 
-**Progress.** 17 of 23 done · 3 in progress · 3 to do · 0 waiting on the owner
+**Progress.** 19 of 23 done · 1 in progress · 3 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
 | W1.1 | Upgrade Convex and its test library | customer | ✅ Done | Convex 1.51 and the current convex-test; 180 tests green. Done 2026-11-20 — customer 0.63.1 |
-| W1.2 | Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple | customer | 🔄 In progress | A new traveller can register, verify, sign in and out; providers without credentials stay hidden. _Backend done and tested. App screens written; browser run pending._ |
+| W1.2 | Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple | customer | ✅ Done | A new traveller can register, verify, sign in and out; providers without credentials stay hidden. Done 2026-11-20 — customer 0.64.0-dev.6 (feature branch; released with 0.64.0) |
 | W1.3 | Demo sign-in behind a deployment switch | customer | ✅ Done | With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 | W1.4 | Staff and provider accounts: invitation, first sign-in, password reset | customer | ✅ Done | An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 | W1.5 | Caller derived from the session in every function | customer | ✅ Done | No public function has an actor, user, agent, driver, host or servicer id argument that names the caller. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
@@ -114,7 +112,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W1.16 | Audit trail written in one place | customer | ✅ Done | Every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 | W1.17 | Privacy requests | customer | ✅ Done | Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 | W1.18 | Platform metrics behind a staff session | customer, ops | 🔄 In progress | The metrics query refuses without a staff session holding the analytics permission. _Backend refuses without a platform staff session (tested). The ops console still has to sign in._ |
-| W1.19 | Customer app: sign-in, sign-up, guarded routes, safe session storage | customer | 🔄 In progress | Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. _Migrated and typechecks; browser run pending._ |
+| W1.19 | Customer app: sign-in, sign-up, guarded routes, safe session storage | customer | ✅ Done | Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. _34 browser checks: apps/customer/e2e/live/journey.cjs_ Done 2026-11-20 — customer 0.64.0-dev.6 (feature branch; released with 0.64.0) |
 | W1.20 | Provider apps on the new sign-in | partner, driver, servicer | ⏳ To do | Each app requires a session for every screen and sends no identity arguments. |
 | W1.21 | Admin console on the new sign-in | admin | ⏳ To do | Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded. |
 | W1.22 | Internal-ops console behind staff sign-in | ops | ⏳ To do | The console shows nothing until a platform staff member signs in. |

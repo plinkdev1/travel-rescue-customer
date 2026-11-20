@@ -289,9 +289,12 @@
           "repos": [
             "customer"
           ],
-          "status": "doing",
+          "status": "done",
           "doneWhen": "A new traveller can register, verify, sign in and out; providers without credentials stay hidden.",
-          "notes": "Backend done and tested. App screens written; browser run pending."
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.6 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.3",
@@ -505,9 +508,13 @@
           "repos": [
             "customer"
           ],
-          "status": "doing",
+          "status": "done",
           "doneWhen": "Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in.",
-          "notes": "Migrated and typechecks; browser run pending."
+          "notes": "34 browser checks: apps/customer/e2e/live/journey.cjs",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.64.0-dev.6 (feature branch; released with 0.64.0)"
+          }
         },
         {
           "id": "W1.20",

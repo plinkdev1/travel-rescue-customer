@@ -42,13 +42,19 @@ test.describe("customer funnel (seeded backend)", () => {
     await expect(page.getByText("How Travel Rescue works")).toBeVisible();
   });
 
-  test("profile shows the wallet credit card", async ({ page }) => {
+  test("signed out, the profile invites the visitor to sign in", async ({ page }) => {
     await page.goto("/profile");
-    await expect(page.getByText("Wallet credit")).toBeVisible();
+    await expect(page.getByText("Sign in to continue")).toBeVisible();
+    // Settings that need no account are still offered.
+    await expect(page.getByText("Language")).toBeVisible();
   });
 
-  test("sign-in screen offers the one-tap demo", async ({ page }) => {
+  test("the sign-in screen offers e-mail sign-in and account creation", async ({ page }) => {
     await page.goto("/signin");
-    await expect(page.getByText("Continue as demo traveller")).toBeVisible();
+    await expect(page.getByText("Welcome back")).toBeVisible();
+    await expect(page.getByLabel("E-mail address")).toBeVisible();
+    await expect(page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Create account" })).toBeVisible();
+    // Google, Apple and the demo appear only where the deployment has them switched on.
   });
 });

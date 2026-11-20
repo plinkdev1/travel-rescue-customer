@@ -61,7 +61,9 @@ export default function Account() {
   }, [me, loaded]);
 
   const locked = me?.isDemo === true;
-  const dirty = me !== null && (name.trim() !== (me.name ?? "") || phone.trim() !== (me.phone ?? "") || marketing !== me.marketingOptIn);
+  // The server keeps a phone number without spaces or punctuation; compare like with like.
+  const cleanPhone = phone.replace(/[\s().-]/g, "");
+  const dirty = me !== null && (name.trim() !== (me.name ?? "") || cleanPhone !== (me.phone ?? "") || marketing !== me.marketingOptIn);
 
   const save = async () => {
     if (saving || me === null) return;
@@ -71,7 +73,7 @@ export default function Account() {
     try {
       await updateProfile({
         name: name.trim() !== (me.name ?? "") ? name.trim() : undefined,
-        phone: phone.trim() !== (me.phone ?? "") ? (phone.trim() === "" ? null : phone.trim()) : undefined,
+        phone: cleanPhone !== (me.phone ?? "") ? (cleanPhone === "" ? null : cleanPhone) : undefined,
         marketingOptIn: marketing !== me.marketingOptIn ? marketing : undefined,
       });
       setSaved(true);
@@ -143,12 +145,15 @@ export default function Account() {
               </View>
             </Card>
 
-            <Field label={tr("ac_name")} icon="person-outline" value={name} onChangeText={setName} editable={!locked} autoCapitalize="words" autoComplete="name" maxLength={80} />
+            <Field label={tr("ac_name")} icon="person-outline" value={name} onChangeText={(value) => { setName(value); setSaved(false); }} editable={!locked} autoCapitalize="words" autoComplete="name" maxLength={80} />
             <Field
               label={tr("ac_phone")}
               icon="call-outline"
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(value) => {
+                setPhone(value);
+                setSaved(false);
+              }}
               editable={!locked}
               hint={tr("ac_phoneHint")}
               keyboardType="phone-pad"
@@ -157,11 +162,11 @@ export default function Account() {
               placeholder="+351 912 345 678"
             />
             <Card>
-              <ToggleRow label={tr("ac_marketing")} value={marketing} onChange={setMarketing} disabled={locked} />
+              <ToggleRow label={tr("ac_marketing")} value={marketing} onChange={(value) => { setMarketing(value); setSaved(false); }} disabled={locked} />
             </Card>
 
             {error ? <Notice tone="error">{error}</Notice> : null}
-            {saved && !dirty ? <Notice tone="success">{tr("ac_saved")}</Notice> : null}
+            {saved ? <Notice tone="success">{tr("ac_saved")}</Notice> : null}
             <Button label={tr("save")} icon="checkmark" onPress={save} loading={saving} disabled={!dirty || locked || name.trim() === ""} />
             <Body size="caption" style={{ textAlign: "center" }}>
               {tr("ac_emailAddress")}: {me.email ?? "—"}

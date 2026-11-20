@@ -116,6 +116,9 @@ export function Button({
   const fg = isPrimary ? t.colors.brand.onPrimary : t.colors.brand.cta;
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: disabled === true, busy: loading === true }}
       onPress={disabled || loading ? undefined : onPress}
       style={({ pressed }) => [
         {
