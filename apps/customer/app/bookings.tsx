@@ -10,27 +10,16 @@ import { useMe } from "../lib/session";
 import { AppHeader } from "../components/AppHeader";
 import { Body, Button, Card, Heading, Pill } from "../components/ui";
 import { formatMoney } from "../lib/format";
+import { statusTone, useStatusLabel } from "../lib/status";
 
 const TRACKABLE = ["confirmed", "dispatched", "picked_up", "active", "return_initiated"];
 const RATEABLE = ["returned", "completed"];
 const CANCELLABLE = ["pending_payment", "confirmed", "assigned_kit", "staged"];
 
-const STATUS_LABEL: Record<string, string> = {
-  pending_payment: "Pending payment",
-  confirmed: "Confirmed",
-  dispatched: "Dispatched",
-  picked_up: "Picked up",
-  active: "Active",
-  return_initiated: "Return started",
-  returned: "Returned",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  disputed: "Disputed",
-};
-
 function statusColors(status: string, t: ReturnType<typeof useTheme>) {
-  if (status === "active" || status === "confirmed") return { bg: t.colors.success.pillBg, fg: t.colors.success.pillText };
-  if (status === "cancelled" || status === "disputed") return { bg: "#FBE0E0", fg: "#9A2C2C" };
+  const tone = statusTone(status);
+  if (tone === "positive") return { bg: t.colors.success.pillBg, fg: t.colors.success.pillText };
+  if (tone === "negative") return { bg: "#FBE0E0", fg: "#9A2C2C" };
   return { bg: t.colors.surface.lavender, fg: t.colors.accent.plum };
 }
 
@@ -45,6 +34,7 @@ function fmtRange(startAt: number, endAt: number): string {
 export default function Bookings() {
   const t = useTheme();
   const { t: tr } = useT();
+  const statusLabel = useStatusLabel();
   const router = useRouter();
   const demo = useMe();
   const reservations = useQuery(api.reservations.listForUser, demo ? { userId: demo._id as any } : "skip");
@@ -82,7 +72,7 @@ export default function Bookings() {
               return (
                 <Card key={r._id} style={{ gap: 10 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                    <Pill label={STATUS_LABEL[r.status] ?? r.status} bg={c.bg} color={c.fg} />
+                    <Pill label={statusLabel(r.status)} bg={c.bg} color={c.fg} />
                     {r.qrCode ? <Ionicons name="qr-code-outline" size={22} color={t.colors.text.ink} /> : null}
                   </View>
                   <Heading level={3}>

@@ -5,6 +5,19 @@ export function formatMoney(amountMinor: number, currency: string, locale = "en"
   return fmt.format(amountMinor / 10 ** digits);
 }
 
+/** Money for headline amounts: drops the decimals when they are zero ("€10,000", not "€10,000.00"). */
+export function formatMoneyWhole(amountMinor: number, currency: string, locale = "en"): string {
+  const digits = new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const major = amountMinor / 10 ** digits;
+  const whole = Number.isInteger(major);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: whole ? 0 : digits,
+    maximumFractionDigits: whole ? 0 : digits,
+  }).format(major);
+}
+
 /** Compact rating count, e.g. 3120 → "3 000+". */
 export function formatRatingCount(n: number): string {
   if (n >= 1000) return `${Math.floor(n / 1000) * 1000}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "+";

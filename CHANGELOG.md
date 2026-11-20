@@ -3,6 +3,14 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.62.0] — 2026-11-20
+
+Audit + first fixes. **Full audit of both ecosystems** in [`docs/AUDIT-2026-11.md`](docs/AUDIT-2026-11.md), with the five detailed reports under `docs/audit/` and 110 runnable reproductions under `packages/backend/audit-repros/`. `ROADMAP.md`, `CLAUDE.md` and `HANDOFF.md` now state the real position: demoable, not yet safe for real users, eight workstreams to get there.
+
+Customer app — **booking funnel**: the calendar selects a date range again (it collapsed every tap to one day) and draws it as a continuous band with today marked and past days disabled; "Reserved!" appears only when the booking actually succeeded (it used to show on any failure, including a sold-out kit); a second tap can no longer create a second booking; failures show a message the traveller can act on. **Header** fits every phone width for any brand name (one line → two lines → mark only) with 44pt labelled tabs — the Profile tab was off-screen at 390pt. **Statuses**: one shared, type-checked label map for all 15 reservation states (five showed raw codes such as `returned_sealed`). Details: Kit Protection shows its currency, the referral Redeem button is no longer clipped, sign-in lists only providers that work and drops operator-facing text, the success message drops developer copy.
+
+Dependencies — pnpm overrides tightened to patched releases and Vitest moved 3.2 → 4.1: `pnpm audit` **115 advisories (4 critical, 60 high) → 6 (0 critical, 3 high)**; the rest need the Expo upgrade. `convex-test` stays at 0.0.38 (the current release fails 99 tests on Convex 1.41 — upgrade the two together). Backend suite green (180 tests); typecheck clean; web export verified in a browser (13 checks).
+
 ## [0.61.0] — 2026-06-17
 
 Testing — **Playwright app-level e2e harness** (`apps/customer/e2e/`). Mobile-Chromium drives the exported web build via a tiny SPA static server (`serve.mjs` + `webServer`). `smoke.spec.ts` runs **backend-free** (boots, mounts `#root`, splash/onboarding renders, no uncaught errors); `funnel.spec.ts` runs against a **seeded backend** (home spots + how-it-works, profile wallet credit, sign-in one-tap demo) and **auto-skips** when none is reachable, so CI stays green without one. Root scripts `test:e2e` / `test:e2e:report`. Validated both ways: backend-up → 5 passed; backend-down → 2 passed + 3 skipped. `@playwright/test` added; `ROADMAP` Testing item marked ✅.

@@ -7,11 +7,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type Id } from "../../lib/api";
 import { useTheme } from "../../theme/theme";
 import { Body, Button, Card, Heading, IconButton, Stars, StickyFooter } from "../../components/ui";
-import { formatMoney } from "../../lib/format";
+import { formatMoney, formatMoneyWhole } from "../../lib/format";
 import { useAppStore } from "../../store/appStore";
 
-const INCLUDES: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string }[] = [
-  { icon: "shield-checkmark-outline", label: "Kit Protection up to 10 000" },
+/** Kit Protection cover shown on the spot page, in minor units of the spot's currency. */
+const PROTECTION_CAP_MINOR = 1_000_000;
+
+const includesFor = (currency: string): { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string }[] => [
+  { icon: "shield-checkmark-outline", label: `Kit Protection up to ${formatMoneyWhole(PROTECTION_CAP_MINOR, currency)}` },
   { icon: "close-circle-outline", label: "Free cancellation" },
   { icon: "headset-outline", label: "24/7 support" },
 ];
@@ -82,7 +85,7 @@ export default function SpotDetail() {
             Your booking includes
           </Heading>
           <View style={{ gap: 12 }}>
-            {INCLUDES.map((i) => (
+            {includesFor(currency).map((i) => (
               <View key={i.label} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <View
                   style={{

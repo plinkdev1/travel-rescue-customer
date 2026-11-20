@@ -86,20 +86,18 @@ export default function SignIn() {
           <View style={{ flex: 1, height: 1, backgroundColor: t.colors.surface.muted }} />
         </View>
 
-        {(providers?.oauth ?? []).map((p: any) => (
-          <View key={p.id} style={{ gap: 2 }}>
+        {(providers?.oauth ?? [])
+          .filter((p: any) => p.configured)
+          .map((p: any) => (
             <Button
+              key={p.id}
               label={`Continue with ${p.label}`}
               icon={OAUTH_ICON[p.id]}
               variant="secondary"
-              onPress={p.configured ? goDemo : undefined}
-              disabled={!p.configured || busy}
+              onPress={goDemo}
+              disabled={busy}
             />
-            {!p.configured ? (
-              <Body size="caption" style={{ marginLeft: 6 }}>{tr("setupInAdmin")}</Body>
-            ) : null}
-          </View>
-        ))}
+          ))}
 
         <View style={{ gap: 8, marginTop: 4 }}>
           <TextInput

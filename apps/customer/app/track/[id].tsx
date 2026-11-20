@@ -11,15 +11,7 @@ import { Body, Button, Card, Heading, IconButton, Pill } from "../../components/
 import MapView from "../../components/Map/MapView";
 import { CustodyTimeline } from "../../components/CustodyTimeline";
 import { formatMoney } from "../../lib/format";
-
-const STATUS_LABEL: Record<string, string> = {
-  pending_payment: "Pending payment", confirmed: "Confirmed", dispatched: "Dispatched",
-  picked_up: "Picked up", active: "In progress", return_initiated: "Return started",
-  returned: "Returned", completed: "Completed", cancelled: "Cancelled", disputed: "Disputed",
-  // v2 sealed-custody states
-  assigned_kit: "Assembling", staged: "Staged", dispensed: "Dispensed",
-  returned_sealed: "Sealed return", qc: "In QC",
-};
+import { useStatusLabel } from "../../lib/status";
 
 const DEPOSIT_LABEL: Record<string, string> = {
   held: "Held · refundable", captured: "Captured", released: "Released", none: "—",
@@ -158,6 +150,7 @@ export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const tracking = useQuery(api.reservations.tracking, { reservationId: id as Id<"reservations"> });
   const me = useMe();
+  const statusLabel = useStatusLabel();
   const chat = useQuery(api.chat.byReservation, { reservationId: id as Id<"reservations"> });
   const send = useMutation(api.chat.send);
   const report = useMutation(api.reports.report);
@@ -191,7 +184,7 @@ export default function Track() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Heading level={2}>{tracking.tierName}</Heading>
-          <Pill label={STATUS_LABEL[tracking.status] ?? tracking.status} bg={t.colors.success.pillBg} color={t.colors.success.pillText} />
+          <Pill label={statusLabel(tracking.status)} bg={t.colors.success.pillBg} color={t.colors.success.pillText} />
         </View>
         {tracking.moverName ? (
           <Body>{tracking.moverKind === "driver" ? "Driver" : "Agent"} <Body weight="800" color={t.colors.text.ink}>{tracking.moverName}</Body> is on the way to {tracking.addressFormatted ?? tracking.spotName ?? "you"}.</Body>
@@ -227,7 +220,7 @@ export default function Track() {
           {[...tracking.timeline].map((tl: any, i: number) => (
             <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <Ionicons name="checkmark-circle" size={18} color={t.colors.success.text} />
-              <Body size="bodySm" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>{STATUS_LABEL[tl.status] ?? tl.status}</Body>
+              <Body size="bodySm" color={t.colors.text.ink} weight="600" style={{ flex: 1 }}>{statusLabel(tl.status)}</Body>
               <Body size="caption">{new Date(tl.at).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}</Body>
             </View>
           ))}

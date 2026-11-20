@@ -1,6 +1,6 @@
 # HANDOFF — start here (new session)
 
-You are picking up **Travel Rescue**, a 3-repo product ecosystem already underway. This doc
+You are picking up **Travel Rescue**, an eleven-repository product ecosystem already underway (the full list is in `CLAUDE.md`). This doc
 gets a fresh Claude Code session productive in minutes. Read it, then `CLAUDE.md`,
 `ROADMAP.md`, `CONTEXT.md`, and the screens in `demodocs/` (luggage-storage platforms parity is the bar).
 
@@ -11,26 +11,18 @@ reach Convex. **Egress is now open and the live backend is up** — this note is
 for context. The current dev loop is: `CONVEX_AGENT_MODE=anonymous npx convex dev`
 (persistent, serves `http://127.0.0.1:3210`, regenerates `_generated`).
 
-## Current state (v0.2.0 — live backend + customer read API)
+## Current state (v0.62.0 — audited November 2026)
 
-**Live now:** anonymous Convex deployment up, schema pushed, `seed:run` executed →
-Lisbon + London populated. Customer read API shipped (`tenants`, `regions`, `catalogue`,
-`spots`, `reservations.priceQuote`, `content`, `reviews`). **40 unit tests** green via
-`convex-test`, typecheck clean.
+**Start with [`docs/AUDIT-2026-11.md`](docs/AUDIT-2026-11.md).** It is the honest picture: the
+apps are demoable, the engines are sound, and the backend is not yet safe for real users.
+`ROADMAP.md` carries the eight workstreams that fix it, in order.
 
-**Foundation (from v0.1.x), verified:**
-- pnpm + Turborepo workspace; publishable-package layout for `@rebound/api`.
-- Full Convex schema (`packages/backend/convex/schema.ts`) — tenancy & white-label theming,
-  catalogue (tiers/items/brands), spots & geofenced regions, reservations & payments ledger,
-  integrations key-store, countries, RBAC roles, tours, onboarding, subscriptions/discounts/referrals.
-- Pure tested engines in `convex/lib/`: `reservationStateMachine`, `pricing`, `money`, `geo`,
-  `payments` (Lemon Squeezy = Merchant of Record; single-active-provider rule), `rbac`.
-- Shared packages: `@rebound/ui` (design tokens), `@rebound/i18n` (EN), `@rebound/config`.
-- `seed.ts` — Lisbon (EUR) + London (GBP) demo data, fully exercised by `seed.test.ts`.
-
-**Pending (needs this live session):**
-- Live Convex deploy + `seed:run`; Convex Auth (Google/Apple/Facebook/email + one-tap demo login).
-- Phase 1+ app UI (customer first), real screenshots, end-to-end demo loop.
+- **Runs today:** all eight apps build; the local backend serves seed data (Lisbon + London);
+  180 backend tests + typecheck are green.
+- **Simulated today:** sign-in, payment, QR/seal scanning, live location, push.
+- **Proof of the findings:** `packages/backend/audit-repros/` (38 attack tests that succeed,
+  72 correctness tests of which 69 fail). Turn each into a regression test as you fix it.
+- **Next up:** workstream 1, identity and access.
 
 ## First steps (run these in order)
 
@@ -61,11 +53,11 @@ npx convex run seed:run                               # populates Lisbon + Londo
 
 ## Working agreement (yolo while building)
 
-- Push to the feature branch (currently `claude/funny-pascal-w7i21n`) **and** fast-forward `main` + push it.
+- Push to the session's feature branch **and** fast-forward `main` + push it.
 - Don't ask permission for routine steps; only stop for genuinely irreversible/ambiguous calls.
 - **Every push:** bump semver in root `package.json`, run `pnpm release` (→ versioned ZIP in
   `releases/`, deliver it), capture UI screenshots (Playwright) once UI exists, keep the
-  showcase READMEs current across all three repos, and give a **clear TLDR** that calls out any
+  showcase READMEs current across the repos, and give a **clear TLDR** that calls out any
   action the human must take.
 - Keep `test` + `typecheck` green at all times.
 

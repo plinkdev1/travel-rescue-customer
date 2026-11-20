@@ -7,13 +7,18 @@ obvious from the code.
 
 Travel Rescue is the **inverse of luggage-storage platforms**: on-demand rental of pre-packed emergency
 "rescue kit" bags for travellers who lose access to their belongings. This is
-the **canonical repo** of a three-repo system — it **owns and deploys the Convex
-backend** and **publishes the shared contract** (`@rebound/api`) that the
-satellite repos consume.
+the **canonical repo** of the ecosystem — it **owns and deploys the Convex
+backend**; every other app is a client of it.
 
-- `plinkdev1/travel-rescue-customer` — **this repo**: Expo customer app + Convex backend + publishable packages.
-- `plinkdev1/travel-rescue-partner` — Expo agent/spot app (satellite).
-- `plinkdev1/travel-rescue-admin` — Next.js admin + merchant web (satellite).
+- `travel-rescue-customer` — **this repo**: Expo customer app + Convex backend + shared packages.
+- `travel-rescue-admin` (Next.js console) · `-partner`, `-driver`, `-servicer` (Expo apps) ·
+  `-internal-ops`, `-website`, `-operator-toolkit` (Vite apps) — satellites.
+- `travel-rescue-ecosystem` (source bundle + gallery) · `travel-rescue-public-demo` (**public**).
+- `rebound-ecosystem-bundle` — the branded edition of all eight apps. Today a hand-made copy
+  that has drifted; the plan is to generate it from these repos (ROADMAP workstream 4).
+
+**Read `docs/AUDIT-2026-11.md` before changing the backend.** It lists what is not yet safe
+(identity, tenant separation, money handling) and the order in which it gets fixed.
 
 Full product context is in `CONTEXT.md`; the plan is in `ROADMAP.md`; the source
 of truth for spec + design parity is `demodocs/` (PRD + luggage-storage platforms reference screens).
@@ -23,7 +28,7 @@ of truth for spec + design parity is `demodocs/` (PRD + luggage-storage platform
 - **Backend/DB:** Convex (schema, queries/mutations/actions, real-time subs, scheduling, file storage, Convex Auth).
 - **Mobile:** React Native + Expo + Expo Router (web export for the shareable demo).
 - **Web (admin repo):** Next.js App Router + Tailwind + shadcn/ui.
-- **Payments:** **Lemon Squeezy = principal + Merchant of Record**; Stripe & PayPal optional. Test mode for the PoC.
+- **Payments:** simulated today. The design names Lemon Squeezy as principal provider, but it closes on 2027-03-31 and prohibits physical goods; **Stripe Connect is the proposed default, pending the owner's decision** (audit, "Payments"). Stripe & PayPal adapters exist behind one interface.
 - **Maps:** Google Maps + Places (+ Waze deep-link option). **Notifications:** Expo Push + Resend + in-app centre.
 - **i18n:** i18next, EN canonical. **Local UI state:** Zustand (Convex is server-state source of truth).
 - Monorepo tooling **inside this repo only**: pnpm + Turborepo. The three GitHub repos stay separate.
@@ -75,18 +80,19 @@ point the apps at it via `EXPO_PUBLIC_CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL`.
 - **Convex:** index every `withIndex` lookup; validate args with `v`; check permissions server-side.
 - **Reservation status:** `convex/lib/reservationStateMachine.ts` is the *single source of truth* for transitions. Every status change must `assertTransition` + append a `timeline` entry.
 - **Pricing:** all quotes go through `convex/lib/pricing.ts` (pure, tested).
-- **Payments:** `convex/lib/payments.ts` — **exactly one active provider per tenant** (`assertSinglePaymentProvider`); Lemon Squeezy is MoR. Provider selection is a radio in Admin, never additive. Adapters sit behind one interface.
-- **RBAC:** `convex/lib/rbac.ts` — system roles + `can`/`requirePermission`. Guard every privileged mutation server-side; tenants may add custom roles (`roles` table).
-- **Integrations / keys:** all third-party keys live in the `integrations` table (Admin tab), encrypted, read server-side only. **Never hard-code keys**; document placeholders in `.env.example`.
+- **Payments:** `convex/lib/payments.ts` — **exactly one active provider per tenant** (`assertSinglePaymentProvider`). Provider selection is a radio in Admin, never additive. Adapters sit behind one interface.
+- **RBAC:** `convex/lib/rbac.ts` — system roles + `can`/`requirePermission`. Guard every privileged mutation server-side; tenants may add custom roles (`roles` table). **Known gap:** `requireActor` trusts a client-supplied user id — never add a function that takes the caller's identity as an argument; new code must derive it from the session (audit workstream 1).
+- **Integrations / keys:** all third-party keys live in the `integrations` table (Admin tab), read server-side only. **Known gap:** `lib/secret.ts` is obfuscation, not encryption (audit, Security 12). **Never hard-code keys**; document placeholders in `.env.example`.
 - **White-label:** `tenants.theme` (colours/type/buttonStyle/logos) overrides `@rebound/ui` token defaults at runtime — apps read theme from the backend, never hard-code brand.
 - **Maps/Waze:** user setting → directions deep-link target.
 - **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No luggage-storage platforms logo/photography/trademarked copy — mirror feel only.
 
 ## Git workflow (current: yolo while building)
 
-- Develop on the assigned feature branch (currently `claude/funny-pascal-w7i21n`); push there, **and** fast-forward `main` and push it too (the reviewer authorised direct-to-main during the build).
+- Develop on the session's assigned feature branch; push there, **and** fast-forward `main` and push it too (the owner authorised direct-to-main during the build).
 - Small, descriptive checkpoint commits; **every push bumps the version** (semver) and produces a delivered ZIP (`scripts/make-release.sh`).
 - Commit message footer: the session link.
+- Tests live beside the code in `convex/`. The audit's reproductions live in `packages/backend/audit-repros/` — move one into `convex/` as a regression test when you fix its finding.
 
 ## Release & presentation (E9)
 

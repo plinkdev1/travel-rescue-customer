@@ -156,6 +156,7 @@ export function ReferralCard({ userId }: { userId: Id<"users"> }) {
             placeholderTextColor={t.colors.text.secondary}
             style={{
               flex: 1,
+              minWidth: 0,
               height: 48,
               borderRadius: 12,
               paddingHorizontal: 14,
@@ -165,7 +166,7 @@ export function ReferralCard({ userId }: { userId: Id<"users"> }) {
               fontWeight: "700",
             }}
           />
-          <Button label={tr("redeem")} onPress={onRedeem} disabled={!code.trim() || busy} loading={busy} style={{ height: 48, paddingHorizontal: 18 }} />
+          <Button label={tr("redeem")} onPress={onRedeem} disabled={!code.trim() || busy} loading={busy} style={{ height: 48, paddingHorizontal: 18, flexShrink: 0 }} />
         </View>
         {success ? (
           <Body size="bodySm" color={t.colors.success.text} weight="700">

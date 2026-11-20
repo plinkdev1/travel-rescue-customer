@@ -13,6 +13,22 @@ import { useAppStore } from "../store/appStore";
 import { useMe } from "../lib/session";
 
 const DAY = 24 * 60 * 60 * 1000;
+
+/** Turn a failed booking into a sentence the traveller can act on. */
+function bookingErrorMessage(e: unknown): string {
+  const code = (e as { data?: { code?: string } } | null)?.data?.code;
+  switch (code) {
+    case "NO_CAPACITY":
+      return "That kit just sold out at this spot. Pick another tier or another spot — nothing was charged.";
+    case "TIER_NOT_FOUND":
+      return "That kit is no longer available. Go back and choose another one — nothing was charged.";
+    case "NO_ACTIVE_REGION":
+      return "We don't serve this area yet — nothing was charged.";
+    default:
+      return "We couldn't complete your booking. Nothing was charged — check your connection and try again.";
+  }
+}
+
 const startOfDay = (n: number) => {
   const d = new Date(n);
   d.setHours(0, 0, 0, 0);
@@ -47,12 +63,21 @@ function Calendar({
   for (let i = 0; i < firstWeekday; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d).getTime());
 
+  // Range selection is two taps: the first sets the start (and collapses the
+  // range to that day), the second — if later — sets the end. Any other tap
+  // starts a new range.
+  const [awaitingEnd, setAwaitingEnd] = useState(false);
   const tap = (ts: number) => {
     if (ts < today) return;
-    if (!startAt || (startAt && endAt)) onSelect(ts, ts);
-    else if (ts >= startAt) onSelect(startAt, ts);
-    else onSelect(ts, ts);
+    if (awaitingEnd && ts > startAt) {
+      onSelect(startAt, ts);
+      setAwaitingEnd(false);
+    } else {
+      onSelect(ts, ts);
+      setAwaitingEnd(true);
+    }
   };
+  const isRange = endAt > startAt;
 
   return (
     <Card style={{ backgroundColor: t.colors.surface.muted, padding: 12 }}>
@@ -76,29 +101,53 @@ function Calendar({
         {cells.map((ts, i) => {
           if (ts === null) return <View key={`e${i}`} style={{ width: `${100 / 7}%`, height: 44 }} />;
           const inRange = ts >= startAt && ts <= endAt;
-          const isEdge = ts === startAt || ts === endAt;
+          const isStart = ts === startAt;
+          const isEnd = ts === endAt;
+          const isEdge = isStart || isEnd;
           const past = ts < today;
+          const isToday = ts === today;
+          const day = new Date(ts).getDate();
           return (
             <Pressable
               key={ts}
               onPress={() => tap(ts)}
+              disabled={past}
+              accessibilityRole="button"
+              accessibilityLabel={new Date(ts).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" })}
+              accessibilityState={{ selected: inRange, disabled: past }}
               style={{ width: `${100 / 7}%`, height: 44, alignItems: "center", justifyContent: "center" }}
             >
+              {/* Continuous band behind the selected days; half-width on the edges so the ends stay round. */}
+              {isRange && inRange ? (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 3,
+                    bottom: 3,
+                    left: isStart ? "50%" : 0,
+                    right: isEnd ? "50%" : 0,
+                    backgroundColor: t.colors.surface.lavender,
+                  }}
+                />
+              ) : null}
               <View
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: isEdge ? 999 : 10,
+                  borderRadius: 999,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: isEdge ? t.colors.brand.cta : inRange ? t.colors.surface.lavender : "transparent",
+                  backgroundColor: isEdge ? t.colors.brand.cta : "transparent",
+                  borderWidth: isToday && !isEdge ? 1.5 : 0,
+                  borderColor: t.colors.brand.cta,
                 }}
               >
                 <Body
                   weight={inRange ? "800" : "500"}
-                  color={isEdge ? "#FFFFFF" : past ? t.colors.text.secondary : t.colors.text.ink}
+                  color={isEdge ? t.colors.brand.onPrimary : t.colors.text.ink}
+                  style={{ opacity: past ? 0.35 : 1 }}
                 >
-                  {new Date(ts).getDate()}
+                  {day}
                 </Body>
               </View>
             </Pressable>
@@ -143,6 +192,8 @@ export default function Book() {
   const [waiver, setWaiver] = useState(draft.waiver ?? false);
   const [code, setCode] = useState("");
   const [reserved, setReserved] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   // Optional paid add-ons / seasonal packages the traveller can attach to the kit.
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   // Customer choice (E12): home-city return region + intake point + preferred driver.
@@ -188,8 +239,17 @@ export default function Book() {
       setStep(step + 1);
       return;
     }
-    if (!me || !tierId) return;
+    // One submission at a time: a second tap while the first is in flight
+    // must not create a second reservation.
+    if (submitting || reserved) return;
+    if (!tierId) return;
+    if (!me) {
+      router.push("/signin");
+      return;
+    }
     setDraft({ tierId, startAt, endAt, quantity, waiver });
+    setSubmitError(null);
+    setSubmitting(true);
     try {
       await createReservation({
         userId: me._id,
@@ -206,10 +266,13 @@ export default function Book() {
         returnSpotId: returnSpotId ? (returnSpotId as Id<"spots">) : undefined,
         deliveryDriverId: driverId ? (driverId as Id<"users">) : undefined,
       });
+      // Only a resolved mutation counts as a booking.
+      setReserved(true);
     } catch (e) {
-      // Surfaced as a no-op in the demo; real error UI lands with auth/payments.
+      setSubmitError(bookingErrorMessage(e));
+    } finally {
+      setSubmitting(false);
     }
-    setReserved(true);
   };
   const onBack = () => (step === 0 ? router.back() : setStep(step - 1));
 
@@ -365,6 +428,7 @@ export default function Book() {
                   placeholderTextColor={t.colors.text.secondary}
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     height: 48,
                     borderRadius: 12,
                     paddingHorizontal: 14,
@@ -395,10 +459,30 @@ export default function Book() {
             <Heading level={3}>{formatMoney(quote.totalMinor, currency)}</Heading>
           </View>
         ) : null}
+        {step === 2 && submitError ? (
+          <View
+            accessibilityRole="alert"
+            style={{
+              flexDirection: "row",
+              gap: 8,
+              alignItems: "flex-start",
+              backgroundColor: "#FDECEC",
+              borderRadius: 12,
+              padding: 12,
+              marginBottom: 10,
+            }}
+          >
+            <Ionicons name="alert-circle" size={18} color="#9A2C2C" style={{ marginTop: 1 }} />
+            <Body size="bodySm" color="#9A2C2C" style={{ flex: 1 }}>
+              {submitError}
+            </Body>
+          </View>
+        ) : null}
         <Button
           label={step < 2 ? "Continue" : fulfillmentMode === "delivery" ? "Book a delivery" : "Reserve"}
           icon={step < 2 ? "arrow-forward" : "lock-closed"}
           disabled={!canContinue}
+          loading={submitting}
           onPress={onContinue}
         />
       </StickyFooter>
@@ -432,8 +516,13 @@ export default function Book() {
             </View>
             <Heading level={2}>Reserved!</Heading>
             <Body style={{ textAlign: "center" }}>
-              Your kit is ready. Live checkout via the active payment provider lands in Phase 2 — this is the demo flow.
+              Your booking is confirmed. You&apos;ll find the details and your pickup code under Bookings.
             </Body>
+            {me?.isDemo ? (
+              <Body size="bodySm" style={{ textAlign: "center" }}>
+                Demo mode — no payment was taken.
+              </Body>
+            ) : null}
             <Button
               label="View bookings"
               onPress={() => {
