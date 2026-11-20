@@ -1,66 +1,71 @@
 /**
- * Notifications centre (Phase 2). Backs the in-app inbox + the header unread
- * badge. Push (Expo) + email (Resend) delivery activate when those keys are set
- * in Admin → Integrations; the in-app channel always works. Records are seeded so
- * the inbox is populated in the sandbox.
+ * The caller's notification inbox. In-app notifications are written by
+ * `lib/notify` as things happen; push and e-mail delivery are added to the same
+ * events by workstream 6.
  */
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { notFound } from "./lib/access";
+import { userMutation, userQuery } from "./lib/functions";
+import { pageSize } from "./lib/validators";
 
-export const listForUser = query({
-  args: { userId: v.id("users") },
-  handler: async (ctx, { userId }) => {
+export const list = userQuery({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, { limit }) => {
     const rows = await ctx.db
       .query("notifications")
-      .withIndex("by_user_created", (q) => q.eq("userId", userId))
+      .withIndex("by_user_created", (q) => q.eq("userId", ctx.user._id))
       .order("desc")
-      .collect();
+      .take(pageSize(limit, 200, 100));
     return {
-      unread: rows.filter((r) => !r.readAt).length,
+      unread: rows.filter((r) => r.readAt === undefined).length,
       items: rows.map((n) => ({
         _id: n._id,
         type: n.type,
         title: n.title,
         body: n.body,
+        data: n.data ?? {},
         channels: n.channels,
-        read: !!n.readAt,
+        read: n.readAt !== undefined,
         createdAt: n.createdAt,
       })),
     };
   },
 });
 
-export const unreadCount = query({
-  args: { userId: v.id("users") },
-  handler: async (ctx, { userId }) => {
+export const unreadCount = userQuery({
+  args: {},
+  handler: async (ctx) => {
     const rows = await ctx.db
       .query("notifications")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect();
-    return rows.filter((r) => !r.readAt).length;
+      .withIndex("by_user_created", (q) => q.eq("userId", ctx.user._id))
+      .order("desc")
+      .take(200);
+    return rows.filter((r) => r.readAt === undefined).length;
   },
 });
 
-export const markRead = mutation({
+export const markRead = userMutation({
   args: { notificationId: v.id("notifications") },
   handler: async (ctx, { notificationId }) => {
     const n = await ctx.db.get(notificationId);
-    if (n && !n.readAt) await ctx.db.patch(notificationId, { readAt: Date.now() });
+    if (n === null || n.userId !== ctx.user._id) notFound();
+    if (n.readAt === undefined) await ctx.db.patch(notificationId, { readAt: Date.now() });
     return { ok: true };
   },
 });
 
-export const markAllRead = mutation({
-  args: { userId: v.id("users") },
-  handler: async (ctx, { userId }) => {
+export const markAllRead = userMutation({
+  args: {},
+  handler: async (ctx) => {
     const rows = await ctx.db
       .query("notifications")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect();
+      .withIndex("by_user_created", (q) => q.eq("userId", ctx.user._id))
+      .order("desc")
+      .take(500);
     const now = Date.now();
     let marked = 0;
     for (const n of rows) {
-      if (!n.readAt) {
+      if (n.readAt === undefined) {
         await ctx.db.patch(n._id, { readAt: now });
         marked += 1;
       }

@@ -14,9 +14,11 @@
  * exist in the schema. Respects `tenants.paymentConfig.referralsEnabled`.
  */
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { Doc } from "./_generated/dataModel";
+import { userMutation, userQuery } from "./lib/functions";
 import { notify } from "./lib/notify";
+import { enforceRateLimit } from "./lib/rateLimits";
+import { boundedText } from "./lib/validators";
 
 /** €10 each side. Currency is resolved per-tenant from `defaultCurrency`. */
 export const REFERRAL_REWARD_MINOR = 1000;
@@ -74,44 +76,43 @@ export async function creditReferrerOnFirstCompletion(
     userId: referrer._id,
     type: "referral_credited",
     title: "You earned referral credit",
-    body: `Your friend completed their first rescue — €${(pending.rewardMinor / 100).toFixed(0)} added to your wallet.`,
+    body: "Your friend completed their first rescue — your referral reward is in your wallet.",
     data: { referralId: pending._id, reservationId: reservation._id, amountMinor: pending.rewardMinor },
   });
 }
 
 /**
- * Redeem a friend's referral code. Grants the **referee** their wallet credit
- * immediately and opens a `pending` referral row that pays the referrer out when
- * this user's first reservation completes.
+ * Redeem a friend's referral code. Grants the **referee** (the caller) their
+ * wallet credit immediately and opens a `pending` referral row that pays the
+ * referrer out when the caller's first reservation completes.
  */
-export const redeem = mutation({
-  args: { userId: v.id("users"), code: v.string() },
-  handler: async (ctx, { userId, code }) => {
-    const user = await ctx.db.get(userId);
-    if (!user) throw new ConvexError({ code: "USER_NOT_FOUND" });
+export const redeem = userMutation({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    const user = ctx.user;
+    // Guessing codes is slowed per account, whatever the outcome.
+    await enforceRateLimit(ctx, "referralRedeem", { userId: user._id });
 
     const tenant = await ctx.db.get(user.tenantId);
-    if (!tenant) throw new ConvexError({ code: "TENANT_NOT_FOUND" });
+    if (tenant === null) throw new ConvexError({ code: "TENANT_NOT_FOUND" });
     if (!tenant.paymentConfig.referralsEnabled) {
       throw new ConvexError({ code: "REFERRALS_DISABLED", message: "Referrals are not enabled for this tenant." });
     }
 
     // One redemption per account (a referred user can't redeem again).
-    if (user.referredBy) {
+    if (user.referredBy !== undefined) {
       throw new ConvexError({ code: "ALREADY_REFERRED", message: "You've already redeemed a referral code." });
     }
 
-    const normalized = code.trim();
-    if (!normalized) throw new ConvexError({ code: "INVALID_CODE", message: "Enter a referral code." });
+    const normalized = boundedText(code, { field: "code", min: 1, max: 40 }).toUpperCase();
 
-    // Resolve the referrer by code, scoped to this user's tenant (codes are unique
-    // per user; the by_referralCode index returns all matches, filter to tenant).
-    const matches = (await ctx.db
+    // Resolve the referrer by code, scoped to the caller's tenant.
+    const matches = await ctx.db
       .query("users")
       .withIndex("by_referralCode", (q) => q.eq("referralCode", normalized))
-      .collect()) as Doc<"users">[];
-    const referrer = matches.find((u) => u.tenantId === user.tenantId);
-    if (!referrer) throw new ConvexError({ code: "UNKNOWN_CODE", message: "That referral code isn't valid." });
+      .collect();
+    const referrer = matches.find((u) => u.tenantId === user.tenantId && u.deletedAt === undefined && u.disabledAt === undefined);
+    if (referrer === undefined) throw new ConvexError({ code: "UNKNOWN_CODE", message: "That referral code isn't valid." });
 
     // No self-referral.
     if (referrer._id === user._id) {
@@ -144,39 +145,35 @@ export const redeem = mutation({
       userId: user._id,
       type: "referral_redeemed",
       title: "Referral credit added",
-      body: `€${(rewardMinor / 100).toFixed(0)} is in your wallet — it'll apply to your first rescue.`,
-      data: { creditMinor: rewardMinor },
+      body: "Your referral credit is in your wallet — it will apply to your first rescue.",
+      data: { creditMinor: rewardMinor, currency },
     });
 
-    return { ok: true, creditMinor: rewardMinor };
+    return { ok: true, creditMinor: rewardMinor, currency };
   },
 });
 
 /**
- * Referral summary for the profile "Refer & earn" card: the user's own code, the
- * tenant currency, current wallet balance, how many friends they've invited, and
- * how much they've actually earned (credited referrals only).
+ * Referral summary for the profile "Refer & earn" card: the caller's own code,
+ * the tenant currency, current wallet balance, how many friends they've invited,
+ * and how much they've actually earned (credited referrals only).
  */
-export const myReferral = query({
-  args: { userId: v.id("users") },
-  handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get(userId);
-    if (!user) throw new ConvexError({ code: "USER_NOT_FOUND" });
+export const myReferral = userQuery({
+  args: {},
+  handler: async (ctx) => {
+    const user = ctx.user;
     const tenant = await ctx.db.get(user.tenantId);
-
-    const mine = (await ctx.db
+    const mine = await ctx.db
       .query("referrals")
-      .withIndex("by_referrer", (q) => q.eq("referrerUserId", userId))
-      .collect()) as Doc<"referrals">[];
-
-    const earnedMinor = mine
-      .filter((r) => r.status === "credited")
-      .reduce((sum, r) => sum + r.rewardMinor, 0);
-
+      .withIndex("by_referrer", (q) => q.eq("referrerUserId", user._id))
+      .take(1000);
+    const earnedMinor = mine.filter((r) => r.status === "credited").reduce((sum, r) => sum + r.rewardMinor, 0);
     return {
       code: user.referralCode,
       currency: tenant?.defaultCurrency ?? "EUR",
       walletCreditMinor: user.walletCreditMinor,
+      rewardMinor: REFERRAL_REWARD_MINOR,
+      enabled: tenant?.paymentConfig.referralsEnabled ?? false,
       invitedCount: mine.length,
       earnedMinor,
     };

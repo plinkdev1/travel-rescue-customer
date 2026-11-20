@@ -1,172 +1,130 @@
 /**
- * Auth surface (Phase 0/2 groundfloor, white-label). The apps render the sign-in
- * screen from `providers`: one-tap demo + email always work with no keys; the
- * OAuth buttons (Google/Apple/Facebook) are **active only when the tenant has
- * configured that provider's keys in Admin → Integrations** (`auth_<provider>`).
- * No secrets are returned — only whether each provider is ready.
+ * Sign-in (Convex Auth).
  *
- * Sign-in issues a real bearer **session** (`sessions` table) mapped to a user;
- * the apps store the token and resolve identity via `currentUser`. This is the
- * upgrade path from demo-mode actors to full Convex Auth (Password + OAuth + a
- * one-tap demo provider) — the same client UX, real sessions underneath. OAuth
- * sign-in lands here once keys exist; email + demo work today, keyless.
+ * This module holds what every app shares: the session functions, Google and
+ * Apple, the demo switch, and `providers` (what the sign-in screen may offer).
+ * The e-mail methods live in `auth/<app>.ts`, one set per app, because their
+ * e-mailed links have to land on the app the person started in.
+ *
+ * A sign-in function returns `{ status: "complete", tokens }` or
+ * `{ status: "error", userError }`. The client hands `tokens` to its auth
+ * provider (`setSession`); from then on every call carries a short-lived access
+ * token and the backend resolves the caller from the session — see
+ * lib/session.ts. Nothing here, or anywhere else, accepts a user id as proof of
+ * who is calling.
  */
-import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import type { Doc, Id } from "./_generated/dataModel";
+import { v } from "convex/values";
+import { setupGoogle } from "@convex-dev/auth/methods/google/server";
+import { setupApple } from "@convex-dev/auth/methods/apple/server";
+import { components } from "./_generated/api";
+import { authCore, openSession, userCallbacks } from "./lib/authSetup";
+import { appOrigins, demoSignInEnabled, socialProviderConfigured } from "./lib/env";
+import { publicMutation, publicQuery } from "./lib/functions";
+import { rateLimit } from "./lib/rateLimits";
 import { resolveTenant } from "./lib/tenant";
-import { permissionsForRoles } from "./lib/rbac";
-import { assertNotThrottled } from "./lib/authThrottle";
 
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const selector = { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) };
+const core = authCore();
 
-function publicUser(u: Doc<"users">) {
-  return {
-    _id: u._id,
-    name: u.name ?? "Traveller",
-    email: u.email ?? null,
-    locale: u.locale,
-    walletCreditMinor: u.walletCreditMinor,
-    referralCode: u.referralCode,
-    roles: u.roles,
-    isDemo: u.isDemo ?? false,
-    avatarStorageId: u.avatarStorageId ?? null,
-    providerProfile: u.providerProfile ?? null,
-  };
-}
+/**
+ * `signOut({ refreshToken })` ends the session; `refreshSession({ refreshToken })`
+ * rotates it; `isAuthenticated()` tells a client whether its session is still
+ * alive (it turns false the moment the session is ended elsewhere).
+ */
+export const { signOut, refreshSession, isAuthenticated } = core;
 
-function newToken(): string {
-  const rnd = () => Math.random().toString(36).slice(2);
-  return `sess_${Date.now().toString(36)}_${rnd()}${rnd()}`;
-}
+// --- Google and Apple -------------------------------------------------------
+// Available only when the deployment has credentials for them (docs/SIGN-IN.md);
+// `providers` tells the apps, which hide the buttons otherwise.
 
-async function issueSession(
-  ctx: { db: any },
-  user: Doc<"users">,
-  method: string,
-): Promise<{ token: string; user: ReturnType<typeof publicUser> }> {
-  const now = Date.now();
-  const token = newToken();
-  await ctx.db.insert("sessions", {
-    tenantId: user.tenantId,
-    userId: user._id,
-    token,
-    method,
-    createdAt: now,
-    expiresAt: now + SESSION_TTL_MS,
-  });
-  return { token, user: publicUser(user) };
-}
+export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(core, {
+  component: components.authGoogle,
+  allowedRedirectOrigins: appOrigins(),
+}).attachUserCallbacks(userCallbacks);
 
-export const providers = query({
-  args: { ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const integrations = await ctx.db
-      .query("integrations")
-      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
-      .collect();
-    const isReady = (service: string) => {
-      const i = integrations.find((x) => x.service === service);
-      return !!(i && i.enabled && (i.secretCiphertext || i.publicKey));
-    };
-    return {
-      brandName: t.name,
-      demoEnabled: true,
-      emailEnabled: true,
-      oauth: [
-        { id: "google", label: "Google", configured: isReady("auth_google") },
-        { id: "apple", label: "Apple", configured: isReady("auth_apple") },
-        { id: "facebook", label: "Facebook", configured: isReady("auth_facebook") },
-      ],
-    };
-  },
-});
+export const { startSignInWithApple, completeSignInWithApple } = setupApple(core, {
+  component: components.authApple,
+  allowedRedirectOrigins: appOrigins(),
+}).attachUserCallbacks(userCallbacks);
 
-/** The user behind a session token, or null if missing/expired (apps' "me"). */
-export const currentUser = query({
-  args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await ctx.db
-      .query("sessions")
-      .withIndex("by_token", (q) => q.eq("token", token))
-      .unique();
-    if (!session || session.expiresAt < Date.now()) return null;
-    const user = await ctx.db.get(session.userId);
-    if (!user) return null;
-    // Permission hint for client-side nav scoping (server still enforces fully).
-    const permissions = [...permissionsForRoles(user.roles)];
-    return { ...publicUser(user), sessionMethod: session.method, permissions };
-  },
+// --- Demo ---------------------------------------------------------------------
+
+/** The seeded demo accounts a visitor may open, by the role they demonstrate. */
+export const DEMO_ROLES = ["customer", "agent", "spot_owner", "host", "driver", "servicer", "merchant", "admin"] as const;
+const vDemoRole = v.union(
+  v.literal("customer"),
+  v.literal("agent"),
+  v.literal("spot_owner"),
+  v.literal("host"),
+  v.literal("driver"),
+  v.literal("servicer"),
+  v.literal("merchant"),
+  v.literal("admin"),
+);
+
+const vTokens = v.object({
+  accessToken: v.string(),
+  refreshToken: v.string(),
+  refreshTokenExpiresAt: v.number(),
+  userId: v.string(),
 });
 
 /**
- * Passwordless email sign-in — logs in an **existing** account only. There is no
- * self-signup anywhere in the product: every account (customers included) is
- * provisioned by an admin/owner in the Admin dashboard (`admin.createUser`). An
- * unknown email is rejected so a stranger can never create access by typing one.
+ * One-tap demo sign-in. Refuses unless the deployment sets
+ * `DEMO_SIGN_IN=enabled`, and can only ever open an account marked `isDemo` —
+ * it takes a *role to demonstrate*, never an account id. `authCallbacks.onSignIn`
+ * enforces both again, so no other path can reach a demo account either.
+ *
+ * It is a sign-in method of our own: there is no credential to check, so after
+ * the checks above it asks the auth core for a session directly.
  */
-export const signInWithEmail = mutation({
-  args: { email: v.string(), ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const email = args.email.trim().toLowerCase();
-    if (!email.includes("@")) throw new ConvexError({ code: "INVALID_EMAIL" });
-    await assertNotThrottled(ctx, `email:${t._id}:${email}`);
-    const user = await ctx.db
+export const signInDemo = publicMutation({
+  args: { role: vDemoRole },
+  returns: v.union(
+    v.object({ status: v.literal("complete"), tokens: vTokens }),
+    v.object({
+      status: v.literal("error"),
+      userError: v.union(
+        v.object({ error: v.literal("DEMO_DISABLED") }),
+        v.object({ error: v.literal("NO_DEMO_ACCOUNT") }),
+        v.object({ error: v.literal("RATE_LIMITED"), retryAfterMs: v.number() }),
+      ),
+    }),
+  ),
+  handler: async (ctx, { role }) => {
+    if (!demoSignInEnabled()) return { status: "error" as const, userError: { error: "DEMO_DISABLED" as const } };
+    const limited = await rateLimit(ctx, "demoSignIn", { byIp: true });
+    if (!limited.ok) {
+      return { status: "error" as const, userError: { error: "RATE_LIMITED" as const, retryAfterMs: limited.retryAfterMs } };
+    }
+    const tenant = await resolveTenant(ctx);
+    const demoAccounts = await ctx.db
       .query("users")
-      .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
-      .unique();
-    if (!user) throw new ConvexError({ code: "NO_ACCOUNT", email });
-    return issueSession(ctx, user, "email");
-  },
-});
-
-/** Staff sign-in (Admin console) — finds an EXISTING user by email (staff are
- *  provisioned, not self-signup) and issues a session. */
-export const signInStaff = mutation({
-  args: { email: v.string(), ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const email = args.email.trim().toLowerCase();
-    await assertNotThrottled(ctx, `staff:${t._id}:${email}`);
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_tenant_email", (q) => q.eq("tenantId", t._id).eq("email", email))
-      .unique();
-    if (!user) throw new ConvexError({ code: "NO_STAFF_ACCOUNT", email });
-    return issueSession(ctx, user, "email");
-  },
-});
-
-/** One-tap demo sign-in — resolves the seeded demo user for a role, issues a session. */
-export const signInDemo = mutation({
-  args: { role: v.optional(v.string()), ...selector },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const role = args.role ?? "customer";
-    const users = await ctx.db
-      .query("users")
-      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
+      .withIndex("by_tenant_demo", (q) => q.eq("tenantId", tenant._id).eq("isDemo", true))
       .collect();
-    const user =
-      users.find((u) => u.isDemo && u.roles.includes(role as any)) ??
-      users.find((u) => u.roles.includes(role as any));
-    if (!user) throw new ConvexError({ code: "NO_DEMO_USER", role });
-    return issueSession(ctx, user, "demo");
+    const account = demoAccounts.find(
+      (u) => u.roles.includes(role) && u.deletedAt === undefined && u.disabledAt === undefined,
+    );
+    if (account === undefined) return { status: "error" as const, userError: { error: "NO_DEMO_ACCOUNT" as const } };
+    const tokens = await openSession(ctx, account._id, { name: "demo", profile: { role } });
+    return { status: "complete" as const, tokens };
   },
 });
 
-/** Invalidate a session (sign out). */
-export const signOut = mutation({
-  args: { token: v.string() },
-  handler: async (ctx, { token }) => {
-    const session = await ctx.db
-      .query("sessions")
-      .withIndex("by_token", (q) => q.eq("token", token))
-      .unique();
-    if (session) await ctx.db.delete(session._id);
-    return { ok: true };
+// --- What the sign-in screen may offer ----------------------------------------
+
+export const providers = publicQuery({
+  args: { slug: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const tenant = await resolveTenant(ctx, { slug: args.slug });
+    const demoEnabled = demoSignInEnabled();
+    return {
+      brandName: tenant.name,
+      emailPassword: true,
+      emailLink: true,
+      google: socialProviderConfigured("google"),
+      apple: socialProviderConfigured("apple"),
+      demo: demoEnabled,
+      demoRoles: demoEnabled ? [...DEMO_ROLES] : [],
+    };
   },
 });

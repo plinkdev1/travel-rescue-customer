@@ -74,8 +74,11 @@ const fulfilmentModeV2 = v.union(v.literal("order_ahead"), v.literal("instant"),
 const componentChoice = v.union(v.literal("rent"), v.literal("keep"));
 const componentTypeLit = v.union(v.literal("bag"), v.literal("clothing"), v.literal("footwear"));
 
-const userRole = v.union(
-  v.literal("owner"), // tenant/client owner — superadmin (provisions all accounts)
+export const userRole = v.union(
+  // Platform staff: operates the whole deployment (every tenant). Granted only from
+  // the command line (`bootstrap:invitePlatformStaff`), never from an app.
+  v.literal("platform_admin"),
+  v.literal("owner"), // tenant/client owner — superadmin (invites all staff)
   v.literal("customer"),
   v.literal("admin"),
   v.literal("merchant"),
@@ -111,7 +114,7 @@ const feeConfig = v.object({
 
 // Provider taxonomy (partner / driver / servicer signup — E10). One record per
 // provider; capabilities gate which fees they can earn.
-const providerProfile = v.object({
+export const providerProfile = v.object({
   // "host" = a short-stay / renting-spot host whose place doubles as a rescue
   // point — can rent a kit to a walk-in traveller who has lost their phone (F).
   type: v.union(v.literal("spot"), v.literal("agent"), v.literal("driver"), v.literal("servicer"), v.literal("host")),
@@ -140,8 +143,11 @@ const providerProfile = v.object({
   // must be compatible with the node's role + trust tier).
   homeNodeId: v.optional(v.id("nodes")),
   payoutAccountId: v.optional(v.string()),
+  // The average is derived from the stored sum (ratingSum / ratingCount); it is
+  // kept only so lists can sort on it. See reviews.ts.
   ratingAvg: v.number(),
   ratingCount: v.number(),
+  ratingSum: v.optional(v.number()),
   status: v.union(v.literal("active"), v.literal("pending"), v.literal("paused")),
 });
 
@@ -286,7 +292,15 @@ export default defineSchema({
     pushTokens: v.array(v.string()),
     defaultPaymentMethodId: v.optional(v.string()),
     stripeCustomerId: v.optional(v.string()),
+    // Picture URL from a social sign-in; an uploaded avatar (`avatarStorageId`) wins.
+    avatarUrl: v.optional(v.string()),
     isDemo: v.optional(v.boolean()),
+    // Set by an administrator (users.manage). A disabled account cannot sign in and
+    // every function refuses it; its sessions are ended when it is disabled.
+    disabledAt: v.optional(v.number()),
+    disabledReason: v.optional(v.string()),
+    disabledByUserId: v.optional(v.id("users")),
+    lastSignInAt: v.optional(v.number()),
     // Set when the account is erased via privacy.deleteMyAccount (GDPR). The row is
     // kept as an anonymised tombstone so financial reservations/payments stay intact.
     deletedAt: v.optional(v.number()),
@@ -295,6 +309,7 @@ export default defineSchema({
     .index("by_tenant", ["tenantId"])
     .index("by_email", ["email"])
     .index("by_tenant_email", ["tenantId", "email"])
+    .index("by_tenant_demo", ["tenantId", "isDemo"])
     .index("by_referralCode", ["referralCode"]),
 
   /** Saved addresses (Google Places backed). */
@@ -357,6 +372,7 @@ export default defineSchema({
     capacity: v.array(v.object({ tierId: v.id("tiers"), available: v.number() })),
     ratingAvg: v.number(),
     ratingCount: v.number(),
+    ratingSum: v.optional(v.number()), // source of truth for ratingAvg (reviews.ts)
     badges: v.array(
       v.union(v.literal("travellers_choice"), v.literal("new"), v.literal("eco")),
     ),
@@ -1241,21 +1257,36 @@ export default defineSchema({
   // -------------------------------------------------------------------------
 
   /**
-   * Auth sessions (Phase 0/2 groundfloor). A sign-in (email passwordless, one-tap
-   * demo, or OAuth once keys exist) issues a bearer `token` mapped to a user; the
-   * apps store it and resolve the current user via `auth.currentUser`. This is the
-   * upgrade path from demo-mode actors to full Convex Auth — same client UX.
+   * Staff and provider invitations. Nobody can give themselves a role: an
+   * administrator invites an e-mail address with the roles (and work locations)
+   * it should receive; the invited person creates their own account, proves they
+   * own the address, and accepts. Sessions and credentials are not stored in this
+   * schema at all — they live in the Convex Auth components (`convex.config.ts`).
    */
-  sessions: defineTable({
+  invitations: defineTable({
     tenantId: v.id("tenants"),
-    userId: v.id("users"),
-    token: v.string(),
-    method: v.string(), // "email" | "demo" | "google" | "apple" | "facebook"
-    createdAt: v.number(),
+    email: v.string(), // normalised (lower case)
+    name: v.optional(v.string()),
+    roles: v.array(userRole),
+    customRoleKeys: v.optional(v.array(v.string())),
+    providerProfile: v.optional(providerProfile),
+    // What the invited person will be responsible for, applied on acceptance.
+    // (An agent's place of work is `providerProfile.homeNodeId`.)
+    ownsSpotIds: v.optional(v.array(v.id("spots"))),
+    ownsNodeIds: v.optional(v.array(v.id("nodes"))),
+    brandId: v.optional(v.id("brands")),
+    invitedByUserId: v.optional(v.id("users")), // absent ⇒ created from the command line
+    status: v.union(v.literal("pending"), v.literal("accepted"), v.literal("revoked")),
     expiresAt: v.number(),
+    sentCount: v.number(),
+    lastSentAt: v.optional(v.number()),
+    acceptedByUserId: v.optional(v.id("users")),
+    acceptedAt: v.optional(v.number()),
+    revokedAt: v.optional(v.number()),
+    createdAt: v.number(),
   })
-    .index("by_token", ["token"])
-    .index("by_user", ["userId"]),
+    .index("by_tenant_status", ["tenantId", "status"])
+    .index("by_email_status", ["email", "status"]),
 
   /**
    * User-to-user blocks (safety). A block in EITHER direction stops new chat/contact
@@ -1270,12 +1301,6 @@ export default defineSchema({
     .index("by_blocker", ["blockerId"])
     .index("by_blocked", ["blockedId"])
     .index("by_pair", ["blockerId", "blockedId"]),
-
-  /** Sign-in attempt log for per-identifier rate limiting (lib/authThrottle). */
-  authAttempts: defineTable({
-    key: v.string(),
-    at: v.number(),
-  }).index("by_key", ["key"]),
 
   /**
    * User reports for moderation (chat message / review / user). Staff action them
@@ -1303,4 +1328,57 @@ export default defineSchema({
     ok: v.boolean(),
     at: v.number(),
   }),
+
+  /**
+   * Every uploaded file has an owner. An upload is usable only after the uploader
+   * registers it (`storage.register`), which checks its type and size; a file is
+   * deleted when it is replaced and when its owner's account is erased.
+   */
+  files: defineTable({
+    storageId: v.id("_storage"),
+    ownerUserId: v.id("users"),
+    tenantId: v.id("tenants"),
+    purpose: v.union(
+      v.literal("avatar"),
+      v.literal("review_photo"),
+      v.literal("chat_attachment"),
+      v.literal("custody_photo"),
+      v.literal("claim_photo"),
+      v.literal("brand_asset"),
+      v.literal("catalogue_asset"),
+      v.literal("theme_asset"),
+    ),
+    contentType: v.string(),
+    size: v.number(),
+    // Public files (avatars, review photos, brand and catalogue images) can be
+    // shown to anyone; private ones only to their owner and the tenant's staff.
+    visibility: v.union(v.literal("public"), v.literal("private")),
+    attachedTo: v.optional(v.object({ table: v.string(), id: v.string() })),
+    createdAt: v.number(),
+  })
+    .index("by_storage", ["storageId"])
+    .index("by_owner", ["ownerUserId"])
+    .index("by_attached", ["attachedTo.table", "attachedTo.id"]),
+
+  /** One row per completed one-off data migration (migrations.ts). */
+  migrations: defineTable({
+    name: v.string(),
+    completedAt: v.number(),
+    result: v.optional(v.any()),
+  }).index("by_name", ["name"]),
+
+  /**
+   * E-mails captured instead of sent. Written only when the deployment sets
+   * `EMAIL_DELIVERY=outbox` (local development and the demo), so sign-in links can
+   * be followed without a mail provider. Never exposed through a public function:
+   * a row can contain a sign-in or password-reset link.
+   */
+  emailOutbox: defineTable({
+    to: v.array(v.string()),
+    from: v.string(),
+    subject: v.string(),
+    text: v.optional(v.string()),
+    html: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_created", ["createdAt"]),
 });

@@ -104,9 +104,9 @@
       <span class="hero-num">6<span style="color:var(--muted);font-weight:700"> / 181</span></span>
       <span class="hero-sub">tasks done · 3% · updated 2026-11-20</span>
     </div>
-    <div class="bar" role="img" aria-label="6 of 181 done, 0 in progress, 6 waiting on the owner, 169 to do"><span class="seg seg-done" style="flex:6" title="Done: 6"></span><span class="seg seg-blocked" style="flex:6" title="Waiting on the owner: 6"></span><span class="seg seg-todo" style="flex:169" title="To do: 169"></span></div>
+    <div class="bar" role="img" aria-label="6 of 181 done, 1 in progress, 6 waiting on the owner, 168 to do"><span class="seg seg-done" style="flex:6" title="Done: 6"></span><span class="seg seg-doing" style="flex:1" title="In progress: 1"></span><span class="seg seg-blocked" style="flex:6" title="Waiting on the owner: 6"></span><span class="seg seg-todo" style="flex:168" title="To do: 168"></span></div>
     <div class="legend">
-      <span><span class="dot dot-done"></span>Done <b>6</b></span><span><span class="dot dot-doing"></span>In progress <b>0</b></span><span><span class="dot dot-blocked"></span>Waiting on the owner <b>6</b></span><span><span class="dot dot-todo"></span>To do <b>169</b></span>
+      <span><span class="dot dot-done"></span>Done <b>6</b></span><span><span class="dot dot-doing"></span>In progress <b>1</b></span><span><span class="dot dot-blocked"></span>Waiting on the owner <b>6</b></span><span><span class="dot dot-todo"></span>To do <b>168</b></span>
     </div>
   </section>
 
@@ -114,7 +114,7 @@
     <section class="card" aria-labelledby="h-now">
       <h2 id="h-now" style="margin-top:0">Now</h2>
       <ul class="list">
-        <li><span class="id">F.7</span><span>Continuous integration on every repository </span></li><li><span class="id">F.8</span><span>Linter and formatter on every repository </span></li><li><span class="id">F.9</span><span>Documents state what exists </span></li><li><span class="id">W1.2</span><span>Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple </span></li><li><span class="id">W1.3</span><span>Demo sign-in behind a deployment switch </span></li>
+        <li><span class="id">W1.2</span><span>Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span></span></li><li><span class="id">F.7</span><span>Continuous integration on every repository </span></li><li><span class="id">F.8</span><span>Linter and formatter on every repository </span></li><li><span class="id">F.9</span><span>Documents state what exists </span></li><li><span class="id">W1.3</span><span>Demo sign-in behind a deployment switch </span></li><li><span class="id">W1.4</span><span>Staff and provider accounts: invitation, first sign-in, password reset </span></li>
       </ul>
     </section>
     <section class="card" aria-labelledby="h-owner">
@@ -259,11 +259,11 @@
         <span class="ws-id">W1</span>
         <span class="ws-main">
           <span class="ws-title">Identity and access</span>
-          <span class="ws-count"><span class="js-count">1 of 23 done</span></span>
+          <span class="ws-count"><span class="js-count">1 of 23 done</span> · 1 in progress</span>
         </span>
         <span class="ws-pct">4%</span>
       </summary>
-      <div class="bar" role="img" aria-label="1 of 23 done, 0 in progress, 0 waiting on the owner, 22 to do"><span class="seg seg-done" style="flex:1" title="Done: 1"></span><span class="seg seg-todo" style="flex:22" title="To do: 22"></span></div>
+      <div class="bar" role="img" aria-label="1 of 23 done, 1 in progress, 0 waiting on the owner, 21 to do"><span class="seg seg-done" style="flex:1" title="Done: 1"></span><span class="seg seg-doing" style="flex:1" title="In progress: 1"></span><span class="seg seg-todo" style="flex:21" title="To do: 21"></span></div>
       <p class="ws-goal">The backend decides who is calling from the sign-in session and nothing else, and every record is checked against that caller.</p>
       <p class="ws-when"><span class="k">Finished when</span> The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.</p>
       <ul class="tasks">
@@ -278,11 +278,11 @@
           <p class="task-shipped">Done 2026-11-20 · customer 0.63.1</p>
           <div class="chips"><span class="chip" title="travel-rescue-customer — customer app, backend, shared packages">customer</span></div>
         </li>
-        <li class="task" data-status="todo" data-repos="customer" data-text="w1.2 sign-in with convex auth: e-mail and password, e-mail code, google, apple a new traveller can register, verify, sign in and out; providers without credentials stay hidden. ">
+        <li class="task" data-status="doing" data-repos="customer" data-text="w1.2 sign-in with convex auth: e-mail and password, e-mail code, google, apple a new traveller can register, verify, sign in and out; providers without credentials stay hidden. ">
           <div class="task-head">
             <span class="task-id">W1.2</span>
             <span class="task-title">Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple</span>
-            <span class="pill pill-todo"><span class="glyph" aria-hidden="true"></span>To do</span>
+            <span class="pill pill-doing"><span class="glyph" aria-hidden="true"></span>In progress</span>
           </div>
           <p class="task-done"><span class="k">Done when</span> A new traveller can register, verify, sign in and out; providers without credentials stay hidden.</p>
           

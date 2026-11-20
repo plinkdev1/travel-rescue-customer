@@ -1,96 +1,158 @@
 /**
- * Users read API. Until Convex Auth lands (Phase 2), the apps run in "demo mode"
- * and resolve the seeded demo customer so Bookings/Profile are populated and the
- * §13.3 loop is clickable. Auth will replace `getDemoCustomer` with the signed-in
- * identity; the shape stays the same.
+ * The caller's own account.
+ *
+ * `me` is what every app reads to know who is signed in. Everything here acts on
+ * `ctx.user` — the account resolved from the session — and takes no user id.
  */
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
-import { resolveTenant } from "./lib/tenant";
+import { components } from "./_generated/api";
+import type { QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { accountWithEmail, normalizeEmail, publicProfile } from "./lib/accounts";
+import { userMutation, viewerQuery } from "./lib/functions";
+import { permissionsOf } from "./lib/session";
+import { boundedText, optionalPhone } from "./lib/validators";
+import { deleteOwnedFile, requireOwnedFile } from "./storage";
 
-/** Attach an uploaded avatar (storageId from storage.generateUploadUrl). */
-export const setAvatar = mutation({
-  args: { userId: v.id("users"), storageId: v.id("_storage") },
-  handler: async (ctx, { userId, storageId }) => {
-    const u = await ctx.db.get(userId);
-    if (!u) throw new ConvexError({ code: "USER_NOT_FOUND" });
-    await ctx.db.patch(userId, { avatarStorageId: storageId });
+async function avatarUrlOf(ctx: QueryCtx, user: Doc<"users">): Promise<string | null> {
+  if (user.avatarStorageId !== undefined) return await ctx.storage.getUrl(user.avatarStorageId);
+  return user.avatarUrl ?? null;
+}
+
+/**
+ * The signed-in account, or `null` when signed out (or when the session has
+ * ended, or the account was disabled or erased). Includes the permission list a
+ * client may use to shape its navigation — the server still checks every call.
+ */
+export const me = viewerQuery({
+  args: {},
+  handler: async (ctx) => {
+    const user = ctx.viewer;
+    if (user === null) return null;
+    const tenant = await ctx.db.get(user.tenantId);
+    const now = Date.now();
+    const invitations =
+      user.email !== undefined && user.emailVerified
+        ? await ctx.db
+            .query("invitations")
+            .withIndex("by_email_status", (q) => q.eq("email", user.email!).eq("status", "pending"))
+            .collect()
+        : [];
+    return {
+      ...publicProfile(user),
+      avatarUrl: await avatarUrlOf(ctx, user),
+      phone: user.phone ?? null,
+      tenant: tenant === null ? null : { _id: tenant._id, slug: tenant.slug, name: tenant.name },
+      permissions: await permissionsOf(ctx, user),
+      isPlatformStaff: user.roles.includes("platform_admin"),
+      pendingInvitations: invitations.filter((i) => i.expiresAt > now).length,
+    };
+  },
+});
+
+export const updateProfile = userMutation({
+  args: {
+    name: v.optional(v.string()),
+    locale: v.optional(v.string()),
+    marketingOptIn: v.optional(v.boolean()),
+    /** `null` removes the number. */
+    phone: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (ctx, args) => {
+    const patch: Partial<Doc<"users">> = {};
+    if (args.name !== undefined) patch.name = boundedText(args.name, { field: "name", min: 1, max: 80 });
+    if (args.locale !== undefined) {
+      const tenant = await ctx.db.get(ctx.user.tenantId);
+      if (tenant === null || !tenant.supportedLocales.includes(args.locale)) {
+        throw new ConvexError({ code: "LOCALE_NOT_SUPPORTED", locale: args.locale });
+      }
+      patch.locale = args.locale;
+    }
+    if (args.marketingOptIn !== undefined) patch.marketingOptIn = args.marketingOptIn;
+    if (args.phone !== undefined) {
+      const phone = optionalPhone(args.phone);
+      if (phone !== ctx.user.phone) {
+        patch.phone = phone;
+        patch.phoneVerified = false; // a changed number has not been proven
+      }
+    }
+    await ctx.db.patch(ctx.user._id, patch);
     return { ok: true };
   },
 });
 
-function publicUser(u: {
-  _id: Id<"users">;
-  name?: string;
-  email?: string;
-  locale: string;
-  walletCreditMinor: number;
-  referralCode: string;
-  marketingOptIn: boolean;
-  roles: string[];
-  isDemo?: boolean;
-  avatarStorageId?: Id<"_storage">;
-  providerProfile?: unknown;
-}) {
-  return {
-    _id: u._id,
-    name: u.name ?? "Traveller",
-    email: u.email ?? null,
-    locale: u.locale,
-    walletCreditMinor: u.walletCreditMinor,
-    referralCode: u.referralCode,
-    marketingOptIn: u.marketingOptIn,
-    roles: u.roles,
-    isDemo: u.isDemo ?? false,
-    avatarStorageId: u.avatarStorageId ?? null,
-    providerProfile: u.providerProfile ?? null,
-  };
-}
-
-export const getDemoCustomer = query({
-  args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const users = await ctx.db
-      .query("users")
-      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
-      .collect();
-    const demo =
-      users.find((u) => u.isDemo && u.roles.includes("customer")) ??
-      users.find((u) => u.roles.includes("customer"));
-    return demo ? publicUser(demo) : null;
+/** Use an uploaded image (storage.register, purpose "avatar") as the caller's picture. */
+export const setAvatar = userMutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, { storageId }) => {
+    const file = await requireOwnedFile(ctx, ctx.user, storageId, "avatar");
+    const previous = ctx.user.avatarStorageId;
+    await ctx.db.patch(ctx.user._id, { avatarStorageId: storageId });
+    await ctx.db.patch(file._id, { attachedTo: { table: "users", id: ctx.user._id } });
+    if (previous !== undefined && previous !== storageId) await deleteOwnedFile(ctx, previous);
+    return { ok: true };
   },
 });
 
-export const getDemoAgent = query({
-  args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    const t = await resolveTenant(ctx, args);
-    const users = await ctx.db
-      .query("users")
-      .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
-      .collect();
-    const demo =
-      users.find((u) => u.isDemo && u.roles.includes("agent")) ??
-      users.find((u) => u.roles.includes("agent"));
-    return demo ? publicUser(demo) : null;
+export const removeAvatar = userMutation({
+  args: {},
+  handler: async (ctx) => {
+    const previous = ctx.user.avatarStorageId;
+    await ctx.db.patch(ctx.user._id, { avatarStorageId: undefined, avatarUrl: undefined });
+    if (previous !== undefined) await deleteOwnedFile(ctx, previous);
+    return { ok: true };
   },
 });
 
-const demoByRole = (role: string) =>
-  query({
-    args: { tenantId: v.optional(v.id("tenants")), slug: v.optional(v.string()) },
-    handler: async (ctx, args) => {
-      const t = await resolveTenant(ctx, args);
-      const users = await ctx.db
-        .query("users")
-        .withIndex("by_tenant", (q) => q.eq("tenantId", t._id))
-        .collect();
-      const demo = users.find((u) => u.isDemo && u.roles.includes(role as any)) ?? users.find((u) => u.roles.includes(role as any));
-      return demo ? publicUser(demo) : null;
-    },
-  });
+/**
+ * Copy the address the caller has proven onto their account. Sign-in does this
+ * automatically; the apps call it right after an e-mail change completes so
+ * receipts go to the new address without waiting for the next sign-in.
+ */
+export const syncEmail = userMutation({
+  args: {},
+  handler: async (ctx) => {
+    const primary = await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, { userId: ctx.user._id });
+    if (primary === null) return { email: ctx.user.email ?? null };
+    const email = normalizeEmail(primary);
+    if (ctx.user.email !== email || !ctx.user.emailVerified) {
+      if ((await accountWithEmail(ctx, email, ctx.user._id)) !== null) throw new ConvexError({ code: "EMAIL_IN_USE" });
+      await ctx.db.patch(ctx.user._id, { email, emailVerified: true });
+    }
+    return { email };
+  },
+});
 
-export const getDemoDriver = demoByRole("driver");
-export const getDemoServicer = demoByRole("servicer");
+/**
+ * Become a customer of the brand whose app the caller is using.
+ *
+ * A new account starts in the deployment's primary tenant. On a deployment that
+ * hosts several brands, the app calls this once after the first sign-in. It is
+ * allowed only while the account is a plain customer with no history, so it can
+ * never be used to carry data or authority from one tenant into another.
+ */
+export const joinTenant = userMutation({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const target = await ctx.db
+      .query("tenants")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .unique();
+    if (target === null || target.status !== "active") throw new ConvexError({ code: "TENANT_NOT_FOUND" });
+    const user = ctx.user;
+    if (user.tenantId === target._id) return { ok: true, moved: false };
+    const isPlainCustomer =
+      user.roles.length === 1 && user.roles[0] === "customer" && (user.customRoleKeys ?? []).length === 0 && !user.isDemo;
+    const hasHistory =
+      (await ctx.db.query("reservations").withIndex("by_user", (q) => q.eq("userId", user._id)).first()) !== null ||
+      (await ctx.db.query("addresses").withIndex("by_user", (q) => q.eq("userId", user._id)).first()) !== null ||
+      user.walletCreditMinor !== 0 ||
+      user.referredBy !== undefined;
+    if (!isPlainCustomer || hasHistory) throw new ConvexError({ code: "ACCOUNT_BELONGS_TO_ANOTHER_TENANT" });
+    await ctx.db.patch(user._id, {
+      tenantId: target._id,
+      locale: target.supportedLocales.includes(user.locale) ? user.locale : target.defaultLocale,
+    });
+    return { ok: true, moved: true };
+  },
+});

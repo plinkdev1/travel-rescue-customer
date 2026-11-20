@@ -250,7 +250,7 @@
           "repos": [
             "customer"
           ],
-          "status": "todo",
+          "status": "doing",
           "doneWhen": "A new traveller can register, verify, sign in and out; providers without credentials stay hidden."
         },
         {

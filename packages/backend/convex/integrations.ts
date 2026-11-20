@@ -6,7 +6,7 @@
  */
 import { v } from "convex/values";
 import { internalQuery } from "./_generated/server";
-import { decryptSecret } from "./lib/secret";
+import { decryptSecret, integrationContext } from "./lib/secret";
 
 export const getSecret = internalQuery({
   args: { tenantId: v.id("tenants"), service: v.string() },
@@ -21,7 +21,7 @@ export const getSecret = internalQuery({
       enabled: row.enabled,
       mode: row.mode,
       publicKey: row.publicKey ?? null,
-      secret: decryptSecret(row.secretCiphertext),
+      secret: await decryptSecret(row.secretCiphertext, integrationContext(tenantId, service)),
     };
   },
 });
