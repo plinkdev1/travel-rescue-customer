@@ -153,6 +153,9 @@ export const providerProfile = v.object({
   ratingCount: v.number(),
   ratingSum: v.optional(v.number()),
   status: v.union(v.literal("active"), v.literal("pending"), v.literal("paused")),
+  // Set when the operator paused this provider (a suspension): they cannot
+  // resume by themself. Absent when the provider paused themself (off duty).
+  pausedByOperator: v.optional(v.boolean()),
 });
 
 // Exactly one is active per tenant (mutual exclusion). Lemon Squeezy = MoR.

@@ -27,7 +27,7 @@ const APP_URL_ENV: Record<AppKey, string> = {
   ops: "OPS_APP_URL",
 };
 
-/** Local development defaults: the ports the apps are served on by `docs/RUNNING.md`. */
+/** Local development defaults: the ports the apps are served on in `docs/RUN-LOCAL.md`. */
 const LOCAL_APP_URL: Record<AppKey, string> = {
   customer: "http://localhost:8081",
   partner: "http://localhost:8082",

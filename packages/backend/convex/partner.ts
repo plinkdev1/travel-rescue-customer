@@ -297,7 +297,12 @@ export const updateProfile = userMutation({
       capabilities = [...managed, ...(wanted as SelfService[])];
     }
     let status = profile.status;
-    if (args.paused !== undefined && profile.status !== "pending") status = args.paused ? "paused" : "active";
+    if (args.paused !== undefined && profile.status !== "pending") {
+      // Going off duty and back on is the provider's own switch — unless the
+      // operator paused them, which only the operator undoes.
+      if (!args.paused && profile.pausedByOperator === true) throw new ConvexError({ code: "PAUSED_BY_OPERATOR" });
+      status = args.paused ? "paused" : "active";
+    }
     await ctx.db.patch(ctx.user._id, {
       providerProfile: {
         ...profile,

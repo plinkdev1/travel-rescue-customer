@@ -1421,6 +1421,8 @@ export const updateProvider = staffMutation({
         ratingCount: previous?.ratingCount ?? 0,
         ratingSum: previous?.ratingSum,
         status: profile.status,
+        // Paused here means suspended: only the back office lifts it.
+        pausedByOperator: profile.status === "paused" ? true : undefined,
       },
     });
     await ctx.audit({ entityType: "users", entityId: user._id, metadata: { type: profile.type, capabilities, status: profile.status, homeNodeId: profile.homeNodeId ?? null } });

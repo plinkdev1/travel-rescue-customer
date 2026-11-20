@@ -110,7 +110,7 @@ export function isLegacySecret(stored: string): boolean {
 
 /**
  * Read a value written by the retired obfuscation so it can be re-encrypted
- * (`integrations:migrateSecrets`). Not used for anything else.
+ * (`migrations:run`). Not used for anything else.
  */
 export function readLegacySecret(stored: string, legacyKey: string): string {
   const hex = stored.slice(LEGACY_PREFIX.length);

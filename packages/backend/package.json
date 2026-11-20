@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "convex dev",
     "dev:once": "convex dev --once",
+    "dev:env": "node scripts/dev-env.mjs",
     "codegen": "convex codegen",
     "seed": "convex run seed:run",
+    "migrate": "convex run migrations:run",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

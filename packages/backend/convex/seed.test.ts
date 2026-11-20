@@ -8,8 +8,19 @@ describe("demo seed", () => {
     const result = await t.mutation(internal.seed.run, {});
 
     expect(result.counts.tiers).toBe(4);
-    expect(result.counts.users).toBe(7);
     expect(result.counts.reservations).toBe(6);
+    // One demo account for each role a visitor can try, and nothing else.
+    expect(result.counts.users).toBe(8);
+    // The numbers reported are the numbers stored.
+    await t.run(async (ctx) => {
+      const users = await ctx.db.query("users").collect();
+      expect(users.every((u) => u.isDemo === true && u.authProviders.join() === "demo")).toBe(true);
+      expect(users.flatMap((u) => u.roles).sort()).toEqual(["admin", "agent", "customer", "driver", "host", "merchant", "servicer", "spot_owner"]);
+      expect(result.counts.providers).toBe(users.filter((u) => u.providerProfile !== undefined).length);
+      expect(result.counts.integrations).toBe((await ctx.db.query("integrations").collect()).length);
+      expect(result.counts.physicalKits).toBe((await ctx.db.query("physicalKits").collect()).length);
+      expect(result.counts.spots).toBe((await ctx.db.query("spots").collect()).length);
+    });
 
     await t.run(async (ctx) => {
       // One tenant, two active regions.

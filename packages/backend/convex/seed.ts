@@ -973,24 +973,29 @@ export const run = internalMutation({
       await ev("received_at_node", hubNodeId, "SEED-RET-9", 1);
     }
 
+    // What was loaded, counted from the tables (so the numbers cannot drift from the data).
+    const loaded = async (table: "users" | "reservations" | "physicalKits" | "serviceJobs" | "integrations" | "tours" | "discountCodes" | "countries") =>
+      (await ctx.db.query(table).collect()).length;
+    const seededUsers = await ctx.db.query("users").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
+    const seededSpots = await ctx.db.query("spots").withIndex("by_tenant", (q) => q.eq("tenantId", tenantId)).collect();
     return {
       tenantId,
       regions: { lisbon: lisbonId, london: londonId },
       counts: {
         tiers: tierIds.length,
-        spots: lisbonSpots.length + londonSpots.length,
-        spotsLisbon: lisbonSpots.length,
-        spotsLondon: londonSpots.length,
-        users: 7,
-        providers: 2,
-        reservations: 6,
-        physicalKits: 24,
-        serviceJobs: 1,
-        countries: 4,
-        integrations: 10,
-        tours: 2,
+        spots: seededSpots.length,
+        spotsLisbon: seededSpots.filter((s) => s.serviceRegionId === lisbonId).length,
+        spotsLondon: seededSpots.filter((s) => s.serviceRegionId === londonId).length,
+        users: seededUsers.length,
+        providers: seededUsers.filter((u) => u.providerProfile !== undefined).length,
+        reservations: await loaded("reservations"),
+        physicalKits: await loaded("physicalKits"),
+        serviceJobs: await loaded("serviceJobs"),
+        countries: await loaded("countries"),
+        integrations: await loaded("integrations"),
+        tours: await loaded("tours"),
         onboardingSlides: onboarding.length,
-        discountCodes: 1,
+        discountCodes: await loaded("discountCodes"),
       },
     };
   },
