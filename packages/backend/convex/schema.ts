@@ -299,6 +299,10 @@ export default defineSchema({
     // Picture URL from a social sign-in; an uploaded avatar (`avatarStorageId`) wins.
     avatarUrl: v.optional(v.string()),
     isDemo: v.optional(v.boolean()),
+    // An account whose owner has not yet proven an e-mail address: created when
+    // someone starts signing up, cleared at their first sign-in, and deleted by a
+    // daily job if they never finish (crons.ts). It holds nothing and can do nothing.
+    unverifiedSince: v.optional(v.number()),
     // A guest record a host created for a walk-in traveller with no phone (host.ts).
     // It has no credentials and can never be signed in to.
     isWalkIn: v.optional(v.boolean()),
@@ -308,6 +312,9 @@ export default defineSchema({
     disabledReason: v.optional(v.string()),
     disabledByUserId: v.optional(v.id("users")),
     lastSignInAt: v.optional(v.number()),
+    // Set by the daily sweep once the sessions of a dormant account have been
+    // deleted; cleared at the next sign-in (maintenance.ts).
+    sessionsPurgedAt: v.optional(v.number()),
     // Set when the account is erased via privacy.deleteMyAccount (GDPR). The row is
     // kept as an anonymised tombstone so financial reservations/payments stay intact.
     deletedAt: v.optional(v.number()),
@@ -317,6 +324,8 @@ export default defineSchema({
     .index("by_email", ["email"])
     .index("by_tenant_email", ["tenantId", "email"])
     .index("by_tenant_demo", ["tenantId", "isDemo"])
+    .index("by_unverified", ["unverifiedSince"])
+    .index("by_session_purge", ["sessionsPurgedAt", "lastSignInAt"])
     .index("by_referralCode", ["referralCode"]),
 
   /** Saved addresses (Google Places backed). */
@@ -1244,7 +1253,9 @@ export default defineSchema({
     discountCodeId: v.id("discountCodes"),
     createdAt: v.number(),
     expiresAt: v.number(),
-  }).index("by_user", ["userId"]),
+  })
+    .index("by_user", ["userId"])
+    .index("by_expiry", ["expiresAt"]),
 
   referrals: defineTable({
     tenantId: v.id("tenants"),

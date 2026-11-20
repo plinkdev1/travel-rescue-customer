@@ -10,22 +10,21 @@
  * collide with the demo data the seed inserts (the seeded demo customer is a
  * referrer in its own pre-existing referral rows).
  */
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { as, newBackend, type Backend } from "./test.setup";
 
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
 const DAY = 24 * 60 * 60 * 1000;
 const REWARD = 1000;
 
-async function setup(t: ReturnType<typeof convexTest>) {
+async function setup(t: Backend) {
   await t.mutation(internal.seed.run, {});
   return t.run(async (ctx) => {
     const tenant = (await ctx.db.query("tenants").first())!;
     const region = (await ctx.db.query("serviceRegions").first())!;
     const tier = (await ctx.db.query("tiers").first())!;
+    const hub = (await ctx.db.query("nodes").collect()).find((n) => n.roles.includes("qc_hub"))!;
 
     const mkUser = (name: string, referralCode: string, walletCreditMinor = 0) =>
       ctx.db.insert("users", {
@@ -52,15 +51,15 @@ async function setup(t: ReturnType<typeof convexTest>) {
       referralCode: "REF-STAFF", walletCreditMinor: 0, pushTokens: [], createdAt: Date.now(), name: "Hub Staff",
     });
 
-    return { tenantId: tenant._id, regionId: region._id, tierId: tier._id, referrerId, refereeId, staffId };
+    return { tenantId: tenant._id, regionId: region._id, tierId: tier._id, hubId: hub._id, referrerId, refereeId, staffId };
   });
 }
 
 /** Insert a reservation for `userId` already at the `qc` stage with an in-QC kit,
  *  so `fulfilment.qcComplete` can drive it through the real `completed` hook. */
 async function makeQcReservation(
-  t: ReturnType<typeof convexTest>,
-  f: { tenantId: Id<"tenants">; regionId: Id<"serviceRegions">; tierId: Id<"tiers">; refereeId: Id<"users"> },
+  t: Backend,
+  f: { tenantId: Id<"tenants">; regionId: Id<"serviceRegions">; tierId: Id<"tiers">; hubId: Id<"nodes">; refereeId: Id<"users"> },
   createdAt: number,
 ): Promise<Id<"reservations">> {
   return t.run(async (ctx) => {
@@ -72,27 +71,27 @@ async function makeQcReservation(
     });
     const kitId = await ctx.db.insert("physicalKits", {
       tenantId: f.tenantId, tierId: f.tierId, qrCode: "qr_" + Math.random().toString(36).slice(2, 8),
-      state: "in_qc", assignedReservationId: reservationId,
+      state: "in_qc", assignedReservationId: reservationId, currentNodeId: f.hubId,
     });
     await ctx.db.patch(reservationId, { physicalKitId: kitId });
     return reservationId;
   });
 }
 
-const getUser = (t: ReturnType<typeof convexTest>, id: Id<"users">) =>
+const getUser = (t: Backend, id: Id<"users">) =>
   t.run(async (ctx) => (await ctx.db.get(id))!);
-const referralsFor = (t: ReturnType<typeof convexTest>, referrerId: Id<"users">) =>
-  t.run(async (ctx: any) =>
-    (await ctx.db.query("referrals").withIndex("by_referrer", (q: any) => q.eq("referrerUserId", referrerId)).collect()),
+const referralsFor = (t: Backend, referrerId: Id<"users">) =>
+  t.run(async (ctx) =>
+    (await ctx.db.query("referrals").withIndex("by_referrer", (q) => q.eq("referrerUserId", referrerId)).collect()),
   );
 
 describe("referral redeem", () => {
   test("redeem sets referredBy, grants the referee 1000, and opens a pending row", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
 
-    const out = await t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" });
-    expect(out).toEqual({ ok: true, creditMinor: REWARD });
+    const out = await (await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" });
+    expect(out).toEqual({ ok: true, creditMinor: REWARD, currency: "EUR" });
 
     const referee = await getUser(t, f.refereeId);
     expect(referee.referredBy).toBe(f.referrerId);
@@ -110,34 +109,43 @@ describe("referral redeem", () => {
     });
 
     // myReferral reflects the invite for the referrer.
-    const summary = await t.query(api.referral.myReferral, { userId: f.referrerId });
+    const summary = await (await as(t, f.referrerId)).query(api.referral.myReferral, {});
     expect(summary).toMatchObject({ code: "REF-RAE", currency: "EUR", invitedCount: 1, earnedMinor: 0 });
   });
 
   test("self-referral is rejected", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
-    await expect(t.mutation(api.referral.redeem, { userId: f.referrerId, code: "REF-RAE" })).rejects.toThrow();
+    await expect((await as(t, f.referrerId)).mutation(api.referral.redeem, { code: "REF-RAE" })).rejects.toThrow();
   });
 
-  test("an unknown code is rejected", async () => {
-    const t = convexTest(schema, modules);
+  test("an unknown code is refused, and guessing is slowed", async () => {
+    const t = newBackend();
     const f = await setup(t);
-    await expect(t.mutation(api.referral.redeem, { userId: f.refereeId, code: "NOPE-404" })).rejects.toThrow();
+    const referee = await as(t, f.refereeId);
+    // A wrong guess is an answer, not an exception — so the attempt counts.
+    for (let i = 0; i < 5; i++) {
+      expect(await referee.mutation(api.referral.redeem, { code: `NOPE-${i}` })).toEqual({ ok: false, reason: "UNKNOWN_CODE" });
+    }
+    // Out of guesses for now — even the right code has to wait.
+    await expect(referee.mutation(api.referral.redeem, { code: "REF-RAE" })).rejects.toThrow(/RATE_LIMITED/);
+    expect((await getUser(t, f.refereeId)).walletCreditMinor).toBe(0);
+    // Someone else is not slowed by this account's guesses.
+    expect((await (await as(t, f.staffId)).mutation(api.referral.redeem, { code: "REF-RAE" })).ok).toBe(true);
   });
 
   test("double-redeem is rejected (one code per account)", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
-    await t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" });
-    await expect(t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" })).rejects.toThrow();
+    await (await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" });
+    await expect((await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" })).rejects.toThrow();
     // Still exactly one referral row + the referee credited only once.
     expect((await referralsFor(t, f.referrerId)).length).toBe(1);
     expect((await getUser(t, f.refereeId)).walletCreditMinor).toBe(REWARD);
   });
 
   test("redeem throws when referrals are disabled for the tenant", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
     await t.run(async (ctx: any) => {
       const tenant = (await ctx.db.get(f.tenantId))!;
@@ -145,20 +153,20 @@ describe("referral redeem", () => {
         paymentConfig: { ...tenant.paymentConfig, referralsEnabled: false },
       });
     });
-    await expect(t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" })).rejects.toThrow();
+    await expect((await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" })).rejects.toThrow();
   });
 });
 
 describe("referrer reward on first completion", () => {
   test("completing the referee's first reservation credits the referrer 1000 and flips the row to credited", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
 
-    await t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" });
+    await (await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" });
     expect((await getUser(t, f.referrerId)).walletCreditMinor).toBe(0); // not yet — pending
 
     const reservationId = await makeQcReservation(t, f, Date.now());
-    await t.mutation(api.fulfilment.qcComplete, { actorUserId: f.staffId, reservationId, passed: true });
+    await (await as(t, f.staffId)).mutation(api.fulfilment.qcComplete, { reservationId, passed: true });
 
     // Referrer is now credited the reward; the row flipped to credited.
     expect((await getUser(t, f.referrerId)).walletCreditMinor).toBe(REWARD);
@@ -167,22 +175,22 @@ describe("referrer reward on first completion", () => {
     expect(rows[0].status).toBe("credited");
 
     // myReferral surfaces the earnings for the referrer.
-    const summary = await t.query(api.referral.myReferral, { userId: f.referrerId });
+    const summary = await (await as(t, f.referrerId)).query(api.referral.myReferral, {});
     expect(summary).toMatchObject({ invitedCount: 1, earnedMinor: REWARD });
   });
 
   test("a second completed reservation does NOT double-credit the referrer", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
-    await t.mutation(api.referral.redeem, { userId: f.refereeId, code: "REF-RAE" });
+    await (await as(t, f.refereeId)).mutation(api.referral.redeem, { code: "REF-RAE" });
 
     const first = await makeQcReservation(t, f, Date.now());
-    await t.mutation(api.fulfilment.qcComplete, { actorUserId: f.staffId, reservationId: first, passed: true });
+    await (await as(t, f.staffId)).mutation(api.fulfilment.qcComplete, { reservationId: first, passed: true });
     expect((await getUser(t, f.referrerId)).walletCreditMinor).toBe(REWARD);
 
     // A later, second completed reservation for the same referee must not pay again.
     const second = await makeQcReservation(t, f, Date.now() + DAY);
-    await t.mutation(api.fulfilment.qcComplete, { actorUserId: f.staffId, reservationId: second, passed: true });
+    await (await as(t, f.staffId)).mutation(api.fulfilment.qcComplete, { reservationId: second, passed: true });
 
     expect((await getUser(t, f.referrerId)).walletCreditMinor).toBe(REWARD); // unchanged
     const credited = (await referralsFor(t, f.referrerId)).filter((r: any) => r.status === "credited");
@@ -190,11 +198,11 @@ describe("referrer reward on first completion", () => {
   });
 
   test("completing a reservation for a non-referred user credits nobody", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const f = await setup(t);
     // referee never redeemed → no referredBy → no referral payout on completion.
     const reservationId = await makeQcReservation(t, f, Date.now());
-    await t.mutation(api.fulfilment.qcComplete, { actorUserId: f.staffId, reservationId, passed: true });
+    await (await as(t, f.staffId)).mutation(api.fulfilment.qcComplete, { reservationId, passed: true });
     expect((await getUser(t, f.referrerId)).walletCreditMinor).toBe(0);
     expect((await referralsFor(t, f.referrerId)).length).toBe(0);
   });

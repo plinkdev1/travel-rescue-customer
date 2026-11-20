@@ -19,13 +19,9 @@ import { components, internal } from "../_generated/api";
 import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { appUrl, type AppKey } from "./env";
+import { SESSION_LIFETIMES } from "./sessionPolicy";
 
-/** Passed to the core on every sign-in and refresh; all three must be given together. */
-export const SESSION_LIFETIMES = {
-  accessTokenTtlSeconds: 10 * 60,
-  refreshInactivityTimeoutSeconds: 30 * 24 * 60 * 60,
-  sessionMaxLifetimeSeconds: 30 * 24 * 60 * 60,
-} as const;
+export { SESSION_LIFETIMES };
 
 // The explicit types below matter: these values are used to build exported
 // functions, and without an annotation TypeScript would have to know the type

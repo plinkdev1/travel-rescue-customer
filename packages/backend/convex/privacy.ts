@@ -11,11 +11,14 @@
  *   - deletes addresses, favourites, notifications, reviews (and takes them out
  *     of the ratings), UGC shares, subscriptions, blocks, uploaded files, push
  *     tokens and pending invitations;
- *   - removes the text of the caller's chat messages and the free text on their
- *     bookings;
+ *   - removes the text of the caller's chat messages, the free text on their
+ *     bookings, the notes on reports they filed and the evidence attached to
+ *     their protection claims;
  *   - keeps bookings, payments, payouts, protection claims, moderation reports
- *     and audit entries — financial and legal records — attached to a tombstone
- *     account that holds no name, contact detail, credential, role or credit.
+ *     and audit entries — financial and legal records, stripped as above —
+ *     attached to a tombstone account that holds no name, contact detail,
+ *     credential, role or credit. (Audit entries hold ids only, never a name or
+ *     an address.)
  */
 import { ConvexError } from "convex/values";
 import { components } from "./_generated/api";
@@ -177,11 +180,36 @@ export const deleteMyAccount = userMutation({
     }
     counts.chatMessagesScrubbed = scrubbedMessages;
 
-    // Invitations addressed to this person.
+    // Records that are kept lose what the person typed or attached: the
+    // amounts and decisions of a claim stay, its evidence does not; a report
+    // keeps its subject, category and outcome, not the reporter's note.
+    let scrubbedRecords = 0;
+    for (const claim of claims) {
+      if (claim.evidencePhotoIds.length > 0) {
+        await ctx.db.patch(claim._id, { evidencePhotoIds: [] });
+        scrubbedRecords++;
+      }
+    }
+    const reports = await ctx.db.query("reports").withIndex("by_reporter", (q) => q.eq("reporterUserId", uid)).collect();
+    for (const report of reports) {
+      if (report.note !== undefined) {
+        await ctx.db.patch(report._id, { note: undefined });
+        scrubbedRecords++;
+      }
+    }
+    counts.recordsScrubbed = scrubbedRecords;
+
+    // Invitations addressed to this person, and e-mail captured for them on a
+    // development deployment. (Copies of sent mail held by the delivery
+    // component are removed by the daily sweep, at most seven days later.)
     if (user.email !== undefined) {
       for (const status of ["pending", "accepted", "revoked"] as const) {
         const rows = await ctx.db.query("invitations").withIndex("by_email_status", (q) => q.eq("email", user.email!).eq("status", status)).collect();
         for (const i of rows) await ctx.db.delete(i._id);
+      }
+      const captured = await ctx.db.query("emailOutbox").withIndex("by_created").order("desc").take(EXPORT_CAP);
+      for (const message of captured) {
+        if (message.to.includes(user.email)) await ctx.db.delete(message._id);
       }
     }
 

@@ -4,10 +4,11 @@
  * Admin → Integrations). Called from the mutations that drive the §13.3 loop so
  * the notification centre is **event-driven**, not just seeded.
  */
+import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 
 export async function notify(
-  ctx: { db: any },
+  ctx: MutationCtx,
   args: {
     userId: Id<"users">;
     type: string;

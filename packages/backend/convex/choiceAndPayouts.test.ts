@@ -2,17 +2,15 @@
  * E12 (customer choice + separate ratings) and E11/Phase-7 (payout settlement)
  * verification — all offline via convex-test against the seed.
  */
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { as, asDemo, day, demoUser, newBackend } from "./test.setup";
 
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
 const DAY = 24 * 60 * 60 * 1000;
 
 async function seeded() {
-  const t = convexTest(schema, modules);
+  const t = newBackend();
   const res = await t.mutation(internal.seed.run, {});
   return { t, res };
 }
@@ -42,7 +40,9 @@ describe("E12 — customer choice & ratings", () => {
 
   test("driver.availableForHire ranks active delivery drivers with an ETA hint", async () => {
     const { t } = await seeded();
-    const drivers = await t.query(api.driver.availableForHire, {});
+    // Choosing a driver is part of booking, so it needs an account…
+    await expect(t.query(api.driver.availableForHire, {})).rejects.toThrow(/UNAUTHENTICATED/);
+    const drivers = await (await asDemo(t, "customer")).query(api.driver.availableForHire, {});
     expect(drivers.length).toBeGreaterThanOrEqual(1);
     expect(drivers[0].rank).toBe(1);
     expect(drivers[0].ratingAvg).toBeGreaterThan(0);
@@ -55,9 +55,9 @@ describe("E12 — customer choice & ratings", () => {
 
   test("createReservation persists the handover / return choices + resolves party users", async () => {
     const { t, res } = await seeded();
-    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    const customer = (await demoUser(t, "customer"));
     const tiers = await t.query(api.catalogue.listTiers, {});
-    const start = Date.UTC(2026, 6, 1);
+    const start = day(30);
 
     // Owned spots (have an ownerUserId) so settlement can resolve a payee.
     const owned = await t.run(async (ctx) => {
@@ -67,16 +67,14 @@ describe("E12 — customer choice & ratings", () => {
       return { handlerSpotId: lis._id, returnSpotId: lon._id };
     });
 
-    const out = await t.mutation(api.reservations.createReservation, {
-      userId: customer._id,
+    const out = await (await as(t, customer._id)).mutation(api.reservations.createReservation, {
       tierId: tiers[1]._id,
       startAt: start,
       endAt: start + 3 * DAY,
       fulfillmentMode: "spot_pickup",
       spotId: owned.handlerSpotId,
       returnRegionId: res.regions.london as Id<"serviceRegions">,
-      returnSpotId: owned.returnSpotId,
-    });
+      returnSpotId: owned.returnSpotId });
 
     const r = (await t.run(async (ctx) => ctx.db.get(out.reservationId)))!;
     expect(r.handlerSpotId).toBe(owned.handlerSpotId);
@@ -88,16 +86,14 @@ describe("E12 — customer choice & ratings", () => {
 
   test("reviews.rateableForReservation lists separate parties + tracks alreadyRated", async () => {
     const { t } = await seeded();
-    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    const customer = (await demoUser(t, "customer"));
     // The seeded completed Lisbon→London journey: pickup spot + return point + servicer.
     const completed = (await t.run(async (ctx) =>
       (await ctx.db.query("reservations").collect()).find((r) => r.qrCode === "RES-LIS-DONE"),
     ))!;
 
-    const rateable = await t.query(api.reviews.rateableForReservation, {
-      reservationId: completed._id,
-      userId: customer._id,
-    });
+    const rateable = await (await as(t, customer._id)).query(api.reviews.rateableForReservation, {
+      reservationId: completed._id });
     const pickup = rateable.find((e) => e.kind === "Pickup spot");
     const servicer = rateable.find((e) => e.subjectType === "servicer");
     // Seed already left a spot review on this reservation → pickup is rated.
@@ -106,17 +102,13 @@ describe("E12 — customer choice & ratings", () => {
     expect(servicer!.alreadyRated).toBe(false);
 
     // Rate the servicer (separate dimension) → it flips to rated.
-    await t.mutation(api.reviews.create, {
-      userId: customer._id,
+    await (await as(t, customer._id)).mutation(api.reviews.create, {
       subjectType: "servicer",
       subjectId: servicer!.subjectId,
       stars: 5,
-      reservationId: completed._id,
-    });
-    const after = await t.query(api.reviews.rateableForReservation, {
-      reservationId: completed._id,
-      userId: customer._id,
-    });
+      reservationId: completed._id });
+    const after = await (await as(t, customer._id)).query(api.reviews.rateableForReservation, {
+      reservationId: completed._id });
     expect(after.find((e) => e.subjectType === "servicer")?.alreadyRated).toBe(true);
   });
 });
@@ -124,9 +116,9 @@ describe("E12 — customer choice & ratings", () => {
 describe("E11/Phase-7 — payout settlement", () => {
   test("payouts.settle pays handler + returner + storage and is idempotent", async () => {
     const { t, res } = await seeded();
-    const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+    const customer = (await demoUser(t, "customer"));
     const tiers = await t.query(api.catalogue.listTiers, {});
-    const start = Date.UTC(2026, 6, 10);
+    const start = day(39);
 
     const owned = await t.run(async (ctx) => {
       const all = (await ctx.db.query("spots").collect()).filter((s) => s.ownerUserId);
@@ -135,16 +127,14 @@ describe("E11/Phase-7 — payout settlement", () => {
       return { handlerSpotId: lis._id, returnSpotId: lon._id };
     });
 
-    const out = await t.mutation(api.reservations.createReservation, {
-      userId: customer._id,
+    const out = await (await as(t, customer._id)).mutation(api.reservations.createReservation, {
       tierId: tiers[2]._id,
       startAt: start,
       endAt: start + 4 * DAY,
       fulfillmentMode: "spot_pickup",
       spotId: owned.handlerSpotId,
       returnRegionId: res.regions.london as Id<"serviceRegions">,
-      returnSpotId: owned.returnSpotId,
-    });
+      returnSpotId: owned.returnSpotId });
 
     // Move it to a settleable state (test setup; the partner flow does this live).
     await t.run(async (ctx) => {
@@ -159,25 +149,24 @@ describe("E11/Phase-7 — payout settlement", () => {
       (await ctx.db.query("users").collect()).find((u) => u.roles.includes("admin"))!._id,
     );
 
-    const settled = await t.mutation(api.payouts.settle, {
-      actorUserId: adminId,
-      reservationId: out.reservationId,
-    });
+    const settled = await (await as(t, adminId)).mutation(api.payouts.settle, {
+      reservationId: out.reservationId });
     const roles = settled.created.map((c) => c.role).sort();
     expect(roles).toContain("handler");
     expect(roles).toContain("returner");
     expect(roles).toContain("storage");
 
     // Re-running settles nothing new.
-    const again = await t.mutation(api.payouts.settle, {
-      actorUserId: adminId,
-      reservationId: out.reservationId,
-    });
+    const again = await (await as(t, adminId)).mutation(api.payouts.settle, {
+      reservationId: out.reservationId });
     expect(again.created.length).toBe(0);
 
-    const ledger = await t.query(api.payouts.listForReservation, { reservationId: out.reservationId });
+    const ledger = await (await as(t, adminId)).query(api.payouts.listForReservation, { reservationId: out.reservationId });
     expect(ledger.length).toBeGreaterThanOrEqual(3);
     expect(ledger.every((l) => l.status === "paid")).toBe(true);
+    // Who was paid what is for the back office: not the customer, not the public.
+    await expect((await asDemo(t, "customer")).query(api.payouts.listForReservation, { reservationId: out.reservationId })).rejects.toThrow(/NOT_FOUND/);
+    await expect(t.query(api.payouts.listForReservation, { reservationId: out.reservationId })).rejects.toThrow(/UNAUTHENTICATED/);
   });
 
   test("payouts.settle refuses a reservation that is not yet returned/completed", async () => {
@@ -189,7 +178,7 @@ describe("E11/Phase-7 — payout settlement", () => {
       (await ctx.db.query("reservations").collect()).find((r) => r.status === "confirmed"),
     ))!;
     await expect(
-      t.mutation(api.payouts.settle, { actorUserId: adminId, reservationId: confirmed._id }),
+      (await as(t, adminId)).mutation(api.payouts.settle, { reservationId: confirmed._id }),
     ).rejects.toThrow();
   });
 });

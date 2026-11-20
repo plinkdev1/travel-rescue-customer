@@ -9,7 +9,8 @@ import { components } from "./_generated/api";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { accountWithEmail, normalizeEmail, publicProfile } from "./lib/accounts";
-import { userMutation, viewerQuery } from "./lib/functions";
+import { userMutation, userQuery, viewerQuery } from "./lib/functions";
+import { endAllSessions, liveSessions } from "./lib/identity";
 import { permissionsOf } from "./lib/session";
 import { boundedText, optionalPhone } from "./lib/validators";
 import { deleteOwnedFile, requireOwnedFile } from "./storage";
@@ -154,5 +155,35 @@ export const joinTenant = userMutation({
       locale: target.supportedLocales.includes(user.locale) ? user.locale : target.defaultLocale,
     });
     return { ok: true, moved: true };
+  },
+});
+
+/**
+ * Where the caller is signed in: one entry per live session, newest first, with
+ * the one making this call marked. (Shown in the profile as "signed in on N
+ * devices".)
+ */
+export const mySessions = userQuery({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    const sessions = await liveSessions(ctx, ctx.user._id, Date.now());
+    return sessions.map((s) => ({
+      current: s.sessionId === identity?.subject,
+      signedInAt: s.creationTime,
+      lastActiveAt: s.lastRefreshedAt,
+    }));
+  },
+});
+
+/**
+ * Sign out on every device, this one included. It only ever takes access away,
+ * so it needs no more proof than being signed in: someone holding a stolen
+ * session gains nothing by it, and its owner uses it to throw them out.
+ */
+export const signOutEverywhere = userMutation({
+  args: {},
+  handler: async (ctx) => {
+    return { ok: true, sessionsEnded: await endAllSessions(ctx, ctx.user._id) };
   },
 });

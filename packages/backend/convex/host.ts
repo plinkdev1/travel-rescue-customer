@@ -17,6 +17,7 @@ import type { Doc } from "./_generated/dataModel";
 import { displayName, getInTenant } from "./lib/access";
 import { staffMutation, userQuery } from "./lib/functions";
 import { computeQuote } from "./lib/pricing";
+import { enforceRateLimit } from "./lib/rateLimits";
 import { randomCode } from "./lib/random";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition } from "./lib/reservationStateMachine";
@@ -80,6 +81,7 @@ export const createWalkInReservation = staffMutation({
     const host = ctx.user;
     const spot = await hostSpot(ctx, host);
     if (spot === null) throw new ConvexError({ code: "NO_HOST_SPOT" });
+    await enforceRateLimit(ctx, "walkIn", { userId: host._id });
     const tier = await getInTenant(ctx, host.tenantId, args.tierId);
     if (!tier.active) throw new ConvexError({ code: "TIER_NOT_FOUND" });
     const region = await ctx.db.get(spot.serviceRegionId);

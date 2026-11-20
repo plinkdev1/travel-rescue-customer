@@ -157,7 +157,9 @@ export const create = staffMutation({
       });
     }
     await sendInvitation(ctx, tenant, (await ctx.db.get(invitationId))!, actor);
-    await ctx.audit({ entityType: "invitations", entityId: invitationId, metadata: { email, roles, customRoleKeys } });
+    // The audit entry names the invitation, not the address: an audit trail
+    // outlives the person's right to be forgotten, so it holds no contact detail.
+    await ctx.audit({ entityType: "invitations", entityId: invitationId, metadata: { roles, customRoleKeys } });
     return { invitationId };
   },
 });
@@ -215,7 +217,7 @@ export const resend = staffMutation({
     await ctx.db.patch(invitationId, { sentCount: invitation.sentCount + 1, lastSentAt: now, expiresAt: now + INVITATION_TTL_MS });
     const tenant = (await ctx.db.get(ctx.user.tenantId))!;
     await sendInvitation(ctx, tenant, (await ctx.db.get(invitationId))!, ctx.user);
-    await ctx.audit({ entityType: "invitations", entityId: invitationId, metadata: { email: invitation.email } });
+    await ctx.audit({ entityType: "invitations", entityId: invitationId });
     return { ok: true };
   },
 });
@@ -228,7 +230,7 @@ export const revoke = staffMutation({
     const invitation = await ownInvitation(ctx, ctx.user, invitationId);
     if (invitation.status !== "pending") throw new ConvexError({ code: "INVITATION_NOT_PENDING" });
     await ctx.db.patch(invitationId, { status: "revoked", revokedAt: Date.now() });
-    await ctx.audit({ entityType: "invitations", entityId: invitationId, metadata: { email: invitation.email } });
+    await ctx.audit({ entityType: "invitations", entityId: invitationId });
     return { ok: true };
   },
 });

@@ -70,7 +70,9 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<Role, readonly (Permission | typeof
   // the persona that invites staff (nobody can give themselves a role).
   owner: [WILDCARD],
   admin: [WILDCARD],
-  merchant: [PERMISSIONS.BRAND_PORTAL, PERMISSIONS.CATALOGUE_MANAGE, PERMISSIONS.ANALYTICS_READ_OWN],
+  // An external brand partner: sees their own brand's portal and figures. They
+  // do not edit the operator's catalogue or prices (that needs catalogue:manage).
+  merchant: [PERMISSIONS.BRAND_PORTAL, PERMISSIONS.ANALYTICS_READ_OWN],
   spot_owner: [
     PERMISSIONS.SPOTS_MANAGE,
     PERMISSIONS.RESERVATIONS_READ,
@@ -149,14 +151,17 @@ export function can(
   return perms.has(WILDCARD) || perms.has(permission);
 }
 
-/** Throws a typed FORBIDDEN ConvexError when the roles lack the permission. */
+/**
+ * Throws a typed FORBIDDEN ConvexError when the roles lack the permission. The
+ * error says what is missing and nothing about who was asked.
+ */
 export function requirePermission(
   roles: readonly string[],
   permission: Permission,
   customRoles: Record<string, readonly string[]> = {},
 ): void {
   if (!can(roles, permission, customRoles)) {
-    throw new ConvexError({ code: "FORBIDDEN", required: permission, roles: [...roles] });
+    throw new ConvexError({ code: "FORBIDDEN", required: permission });
   }
 }
 

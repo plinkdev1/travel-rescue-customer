@@ -15,14 +15,24 @@ export type TenantSelector = { tenantId?: Id<"tenants">; slug?: string };
 
 export const DEFAULT_TENANT_SLUG = "rebound";
 
-/** Resolve the active tenant: explicit id → slug → seeded default → first tenant. */
+/**
+ * Resolve a tenant for PUBLIC data (catalogue, theme, content).
+ *
+ *   - an explicit id or slug must exist — an unknown one is TENANT_NOT_FOUND,
+ *     never "some other tenant";
+ *   - with no selector, the deployment's primary tenant: the one with the default
+ *     slug, or the only/first tenant of a single-brand deployment.
+ *
+ * Private data never goes through here: its tenant is the caller's own
+ * (`ctx.user.tenantId`).
+ */
 export async function resolveTenant(
   ctx: QueryCtx,
   sel: TenantSelector = {},
 ): Promise<Doc<"tenants">> {
-  if (sel.tenantId) {
+  if (sel.tenantId !== undefined) {
     const t = await ctx.db.get(sel.tenantId);
-    if (!t) throw new ConvexError({ code: "TENANT_NOT_FOUND", tenantId: sel.tenantId });
+    if (t === null) throw new ConvexError({ code: "TENANT_NOT_FOUND" });
     return t;
   }
   const slug = sel.slug ?? DEFAULT_TENANT_SLUG;
@@ -30,9 +40,10 @@ export async function resolveTenant(
     .query("tenants")
     .withIndex("by_slug", (q) => q.eq("slug", slug))
     .unique();
-  if (bySlug) return bySlug;
+  if (bySlug !== null) return bySlug;
+  if (sel.slug !== undefined) throw new ConvexError({ code: "TENANT_NOT_FOUND" });
   const first = await ctx.db.query("tenants").first();
-  if (!first) throw new ConvexError({ code: "NO_TENANT_CONFIGURED" });
+  if (first === null) throw new ConvexError({ code: "NO_TENANT_CONFIGURED" });
   return first;
 }
 

@@ -32,6 +32,8 @@ const limiter = new RateLimiter(components.rateLimiter, {
   dataExport: { kind: "token bucket", rate: 5, period: DAY, capacity: 2 },
   // Booking attempts (each one reserves stock).
   booking: { kind: "token bucket", rate: 20, period: HOUR, capacity: 6 },
+  // Walk-in rentals recorded by a host (each one creates a guest record).
+  walkIn: { kind: "token bucket", rate: 30, period: HOUR, capacity: 10 },
 });
 
 export type LimitName =
@@ -44,7 +46,8 @@ export type LimitName =
   | "invitation"
   | "upload"
   | "dataExport"
-  | "booking";
+  | "booking"
+  | "walkIn";
 
 export type LimitSubject = { userId: Id<"users"> } | { byIp: true } | { key: string };
 

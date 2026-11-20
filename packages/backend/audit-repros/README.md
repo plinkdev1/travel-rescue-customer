@@ -1,30 +1,29 @@
 # Audit reproductions (November 2026)
 
 Runnable proof for the backend findings in [`docs/AUDIT-2026-11.md`](../../../docs/AUDIT-2026-11.md).
+
+| Set | What it was | State |
+|---|---|---|
+| Access (`__audit_authz_*`, 5 files, 38 attacks) | Each test performed an attack; a passing test meant the hole existed. | **Adopted.** All 38 now live in `convex/security.{anonymous,integrity,provider,session,tenant}.test.ts`, run in `pnpm test`, and assert that the attack is refused. The originals are in the git history (`v0.63.1`). |
+| Money (`__audit_money_*`, 6 files, 72 tests) | Each test asserts the correct behaviour; a failing test is the bug. | **Still here**, for workstream 2. 69 failed and 3 passed when they were written. |
+
+## The money tests
+
 They live outside `convex/` on purpose, so they are not deployed, not type-checked and not part
 of `pnpm test`.
 
-| Files | What a result means | State on 2026-11-20 |
-|---|---|---|
-| `__audit_authz_*.test.ts` (5 files, 38 tests) | Each test performs an attack. **A passing test means the hole exists.** | 38 pass |
-| `__audit_money_*.test.ts` (6 files, 72 tests) | Each test asserts the correct behaviour. **A failing test is the bug.** | 69 fail, 3 pass |
+They were written against the backend as it was audited, where a caller named themself with an
+argument (`actorUserId`, `userId`, …). That is gone: a caller is now whoever the session says.
+So before a money test can run it needs two mechanical changes, made as part of adopting it:
 
-## Run them
+1. build the backend with `seeded()` from `convex/test.setup.ts` instead of `convexTest(schema, modules)`;
+2. call functions through a signed-in client — `(await as(t, userId)).mutation(…)` or
+   `(await asDemo(t, "admin")).mutation(…)` — and drop the identity argument.
 
-```bash
-cd packages/backend
-cp audit-repros/__audit_*.test.ts convex/
-npx vitest run convex/__audit_authz     # expect: all pass until the holes are closed
-npx vitest run convex/__audit_money     # expect: failures until the bugs are fixed
-rm convex/__audit_*.test.ts             # never commit them inside convex/
-```
+`convex/security.integrity.test.ts` shows the pattern.
 
-## Use them as regression tests
-
-When a finding is fixed, move its test into `convex/` under a normal name as part of the fix:
-
-- **authz** tests must be inverted first — assert that the call is now rejected.
-- **money** tests can be moved as they are; they should simply start passing.
+When a finding is fixed, move its test into `convex/` under a normal name as part of the fix; it
+should simply start passing.
 
 Five money tests encode a policy choice rather than a defect (`T2`, `C2`, `C6`, `W5`, `P6`).
-Decide the rule before adopting them.
+Decide the rule (`docs/POLICIES.md`) before adopting them.

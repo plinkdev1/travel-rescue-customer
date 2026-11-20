@@ -1,29 +1,25 @@
 /**
- * Ops-snapshot metrics for the internal-ops console (Ops Insights + Tenant Health).
- * Returns the exact `Snapshot` shape that repo consumes, computed from live data —
- * per tenant: GMV (30d), take rate, active/30d reservations, an SLA proxy, rating,
- * disputes, supply counts, market + provider.
+ * Platform metrics for the internal-ops console (Ops Insights + Tenant Health).
+ * Returns the `Snapshot` shape that console consumes, computed from live data —
+ * per tenant: GMV (30d), take rate, active/30d reservations, an SLA proxy,
+ * rating, disputes, supply counts, market + provider.
  *
- * Aggregate metrics only (no PII). **Gate before public exposure:** set the deployment env
- * `OPS_METRICS_TOKEN` and this query then requires a matching `token` (internal-ops sends
- * `VITE_OPS_TOKEN`). Unset → open, for local/PoC. At scale, move to a staff session +
- * `requireActor(…, ANALYTICS_READ)`. See docs/SETUP.md §7/§9 and the internal-ops README "Live data".
+ * This is the one place that reads across tenants, so it is open to platform
+ * staff only: the caller must be signed in and hold the `platform_admin` role,
+ * which no tenant owner, tenant role or custom role can reach. A tenant's own
+ * figures are in `admin.overview` / `admin.metricsWindowed`. Aggregates only —
+ * no personal data.
  */
-import { ConvexError, v } from "convex/values";
-import { query } from "./_generated/server";
+import { platformQuery } from "./lib/functions";
 
 const DAY = 24 * 60 * 60 * 1000;
 const ACTIVE = ["confirmed", "active", "assigned_kit", "staged", "dispensed", "dispatched", "picked_up"];
 const TERMINAL = ["completed", "returned", "cancelled", "disputed"];
 const COMPLETED = ["completed", "returned"];
 
-export const opsSnapshot = query({
-  args: { token: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    // Shared-token gate: enforced only when the deployment sets OPS_METRICS_TOKEN
-    // (production). Unset → open (PoC/local). internal-ops sends VITE_OPS_TOKEN.
-    const required = process.env.OPS_METRICS_TOKEN;
-    if (required && args.token !== required) throw new ConvexError({ code: "UNAUTHORIZED" });
+export const opsSnapshot = platformQuery({
+  args: {},
+  handler: async (ctx) => {
     const now = Date.now();
     const cutoff = now - 30 * DAY;
     const tenants = await ctx.db.query("tenants").collect();

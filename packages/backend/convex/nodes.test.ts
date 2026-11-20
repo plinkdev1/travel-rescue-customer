@@ -1,14 +1,10 @@
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
 import { api, internal } from "./_generated/api";
-
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+import { asDemo, seeded } from "./test.setup";
 
 describe("nodes — seed migration + reads (R1/R7)", () => {
   test("seed mirrors every spot as a sealed_only node + adds a trusted hub; migration is idempotent", async () => {
-    const t = convexTest(schema, modules);
-    await t.mutation(internal.seed.run, {}); // R7 seed already migrates spots → nodes + adds a hub
+    const t = await seeded(); // R7 seed already migrates spots → nodes + adds a hub
 
     const { spots, nodes } = await t.run(async (ctx) => ({
       spots: await ctx.db.query("spots").collect(),
@@ -35,8 +31,7 @@ describe("nodes — seed migration + reads (R1/R7)", () => {
   });
 
   test("nearby returns dispense-capable nodes; list filters by trust tier (sealed + the trusted hub)", async () => {
-    const t = convexTest(schema, modules);
-    await t.mutation(internal.seed.run, {});
+    const t = await seeded();
 
     const near = await t.query(api.nodes.nearby, { origin: { lat: 38.71, lng: -9.14 } });
     expect(near.length).toBeGreaterThan(0);
@@ -45,9 +40,17 @@ describe("nodes — seed migration + reads (R1/R7)", () => {
       expect(near[i].distanceMeters ?? 0).toBeGreaterThanOrEqual(near[i - 1].distanceMeters ?? 0);
     }
 
-    const sealed = await t.query(api.nodes.list, { trustTier: "sealed_only" });
+    // The full node list (every status) is a staff view.
+    await expect(t.query(api.nodes.list, {})).rejects.toThrow(/UNAUTHENTICATED/);
+    await expect((await asDemo(t, "customer")).query(api.nodes.list, {})).rejects.toThrow(/FORBIDDEN/);
+    const admin = await asDemo(t, "admin");
+    const sealed = await admin.query(api.nodes.list, { trustTier: "sealed_only" });
     expect(sealed.length).toBeGreaterThan(0);
-    const trusted = await t.query(api.nodes.list, { trustTier: "trusted" });
+    const trusted = await admin.query(api.nodes.list, { trustTier: "trusted" });
     expect(trusted.length).toBeGreaterThanOrEqual(1); // the seeded Lisbon Rescue Hub
+    // A spot owner sees their own nodes, not the tenant's.
+    const mine = await (await asDemo(t, "spot_owner")).query(api.nodes.list, {});
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.length).toBeLessThan(sealed.length + trusted.length);
   });
 });

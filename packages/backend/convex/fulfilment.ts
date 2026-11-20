@@ -17,6 +17,7 @@ import {
   firstName,
   getInTenant,
   homeNodeOf,
+  isOperationsStaff,
   requireNodeAccess,
   requireOwnReservation,
   requireReservation,
@@ -27,9 +28,12 @@ import { canDispense, canOpenContents, canReceiveReturn, type NodeRole } from ".
 import { randomCode } from "./lib/random";
 import { PERMISSIONS } from "./lib/rbac";
 import { assertTransition, type ReservationStatus } from "./lib/reservationStateMachine";
+import { userCan } from "./lib/session";
 import { boundedList, boundedText, optionalText, pageSize } from "./lib/validators";
 import { settleReservationParties } from "./payouts";
 import { creditReferrerOnFirstCompletion } from "./referral";
+
+const MAX_SEAL_ATTEMPTS = 3;
 
 /** A seal number as printed on the tamper seal. */
 const sealNumber = (value: string, field = "sealNumber") => boundedText(value, { field, min: 3, max: 40 });
@@ -246,6 +250,15 @@ export const dispense = staffMutation({
     if (!canDispense(node.roles as NodeRole[])) throw new ConvexError({ code: "NODE_CANNOT_DISPENSE" });
     const seen = sealNumber(args.sealNumberSeen, "sealNumberSeen");
 
+    // A seal number is read off the bag, not guessed: after a few wrong ones the
+    // handover is locked until the back office looks at it.
+    const earlier = await ctx.db.query("custodyEvents").withIndex("by_reservation", (q) => q.eq("reservationId", r._id)).collect();
+    const failures = earlier.filter((e) => e.hop === "dispensed" && isBadIntegrity(e.sealIntegrity)).length;
+    if (failures >= MAX_SEAL_ATTEMPTS && !(await isOperationsStaff(ctx, actor))) {
+      await ctx.audit({ entityType: "reservations", entityId: r._id, metadata: { blocked: "SEAL_ATTEMPTS_EXCEEDED", nodeId: node._id } });
+      return { ok: false as const, code: "SEAL_ATTEMPTS_EXCEEDED" as const };
+    }
+
     // Seal-integrity check at the dispense hop.
     const integrity: SealIntegrity = kit.outboundSeal !== undefined && kit.outboundSeal.number === seen ? "ok" : "mismatch";
     if (isBadIntegrity(integrity)) {
@@ -330,7 +343,9 @@ export const receiveAtNode = staffMutation({
     const photoId = photoRef(args.photoId, "photoId");
     const integrity: SealIntegrity = kit.returnSeal !== undefined && kit.returnSeal.number === seen ? "ok" : "mismatch";
     await setKitState(ctx, kit, "received_sealed", { currentNodeId: node._id });
-    await ctx.db.patch(r._id, { returnNodeId: node._id });
+    // A seal that does not match is evidence the bag was opened on the way back:
+    // the kit is taken in, but the booking can no longer simply complete.
+    await ctx.db.patch(r._id, { returnNodeId: node._id, returnCustodyOk: isBadIntegrity(integrity) ? false : r.returnCustodyOk });
     await logCustody(ctx, { tenantId: node.tenantId, physicalKitId: kit._id, reservationId: r._id, hop: "received_at_node", actorUserId: actor._id, nodeId: node._id, sealNumberSeen: seen, sealIntegrity: integrity, photoIds: photoId !== undefined ? [photoId] : [] });
     await ctx.audit({ entityType: "reservations", entityId: r._id, metadata: { nodeId: node._id, integrity } });
     return { ok: true, integrity };
@@ -368,6 +383,11 @@ export const qcComplete = staffMutation({
     if (kit.currentNodeId === undefined) throw new ConvexError({ code: "NOT_A_QC_HUB" });
     const node = await requireNodeAccess(ctx, actor, kit.currentNodeId);
     const notes = optionalText(args.notes, { field: "notes", max: 1000, multiline: true });
+    // After a broken or mismatched return seal, "passed" releases the deposit and
+    // pays everyone — that is a back-office decision, not the inspector's alone.
+    if (args.passed && r.returnCustodyOk === false && !(await userCan(ctx, actor, PERMISSIONS.DEPOSIT_MANAGE))) {
+      throw new ConvexError({ code: "CUSTODY_REVIEW_REQUIRED" });
+    }
     if (args.passed) {
       await setKitState(ctx, kit, "in_stock", { lastQcAt: Date.now(), conditionNotes: notes });
       await advanceReservation(ctx, r, "completed", actor._id, "QC passed — deposit released");
@@ -418,7 +438,12 @@ export const custodyAudit = staffQuery({
 export const custodyTimeline = userQuery({
   args: { reservationId: v.id("reservations") },
   handler: async (ctx, { reservationId }) => {
-    await requireReservation(ctx, ctx.user, reservationId);
+    const { relation } = await requireReservation(ctx, ctx.user, reservationId);
+    // Seal numbers are for the customer — who checks the bag they are handed
+    // against them — and for the back office. A provider with work on the
+    // booking sees that each hop happened and whether the seal held, not the
+    // number they are about to be asked for.
+    const showSeals = relation !== "assigned" || (await userCan(ctx, ctx.user, PERMISSIONS.AUDIT_READ));
     const events = await ctx.db
       .query("custodyEvents")
       .withIndex("by_reservation", (q) => q.eq("reservationId", reservationId))
@@ -427,7 +452,7 @@ export const custodyTimeline = userQuery({
     return events.map((e) => ({
       hop: e.hop,
       sealIntegrity: e.sealIntegrity,
-      sealNumberSeen: e.sealNumberSeen ?? null,
+      sealNumberSeen: showSeals ? (e.sealNumberSeen ?? null) : null,
       at: e.createdAt,
       hasPhotos: e.photoIds.length > 0,
     }));
@@ -467,16 +492,24 @@ export const nodeContext = userQuery({
   },
 });
 
-async function workItem(ctx: QueryCtx, r: Doc<"reservations">, kit: Doc<"physicalKits"> | null) {
+async function workItem(ctx: QueryCtx, viewer: Doc<"users">, r: Doc<"reservations">, kit: Doc<"physicalKits"> | null) {
   const tier = await ctx.db.get(r.tierId);
+  // The number on a seal is what the person holding the bag reads off it and
+  // types or scans. If the app showed them the number on file, "the seal
+  // matches" would be a tap rather than a check — so it is never sent to the
+  // people doing the checking. A demo account has no bag to read, so it gets the
+  // number as a stand-in for one.
+  const standIn = viewer.isDemo === true;
   return {
     reservationId: r._id,
     status: r.status,
     tierName: tier?.name ?? "Rescue kit",
     // Node staff see who to hand the kit to by first name only.
     customerName: firstName(await ctx.db.get(r.userId), "Traveller"),
-    outboundSeal: kit?.outboundSeal?.number ?? null,
-    returnSeal: kit?.returnSeal?.number ?? null,
+    hasOutboundSeal: kit?.outboundSeal !== undefined,
+    hasReturnSeal: kit?.returnSeal !== undefined,
+    demoOutboundSeal: standIn ? (kit?.outboundSeal?.number ?? null) : null,
+    demoReturnSeal: standIn ? (kit?.returnSeal?.number ?? null) : null,
     kitState: kit?.state ?? null,
   };
 }
@@ -503,7 +536,7 @@ export const nodeWork = userQuery({
       for (const kit of kitsHere) {
         if (kit.state !== "sealed_staged" || kit.assignedReservationId === undefined) continue;
         const r = await ctx.db.get(kit.assignedReservationId);
-        if (r !== null && r.status === "staged") toDispense.push(await workItem(ctx, r, kit));
+        if (r !== null && r.status === "staged") toDispense.push(await workItem(ctx, ctx.user, r, kit));
       }
     }
 
@@ -516,7 +549,7 @@ export const nodeWork = userQuery({
         if (kit.assignedReservationId === undefined) continue;
         if (kit.state !== "received_sealed" && kit.state !== "in_qc") continue;
         const r = await ctx.db.get(kit.assignedReservationId);
-        if (r !== null) (kit.state === "received_sealed" ? toQc : inQc).push(await workItem(ctx, r, kit));
+        if (r !== null) (kit.state === "received_sealed" ? toQc : inQc).push(await workItem(ctx, ctx.user, r, kit));
       }
     }
 
@@ -535,7 +568,7 @@ export const nodeWork = userQuery({
           r.returnNodeId === undefined && r.returnSpotId === undefined && (r.returnRegionId ?? r.serviceRegionId) === node.serviceRegionId;
         if (!chosenHere && !unchosenInRegion) continue;
         const kit = r.physicalKitId !== undefined ? await ctx.db.get(r.physicalKitId) : null;
-        toReceive.push(await workItem(ctx, r, kit));
+        toReceive.push(await workItem(ctx, ctx.user, r, kit));
       }
     }
 

@@ -1,13 +1,10 @@
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
 import { internal } from "./_generated/api";
-
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+import { newBackend, seeded } from "./test.setup";
 
 describe("demo seed", () => {
   test("populates Lisbon + London and a clickable funnel end-to-end", async () => {
-    const t = convexTest(schema, modules);
+    const t = newBackend();
     const result = await t.mutation(internal.seed.run, {});
 
     expect(result.counts.tiers).toBe(4);
@@ -95,8 +92,7 @@ describe("demo seed", () => {
   });
 
   test("reset clears seeded data", async () => {
-    const t = convexTest(schema, modules);
-    await t.mutation(internal.seed.run, {});
+    const t = await seeded();
     await t.mutation(internal.seed.reset, {});
     await t.run(async (ctx) => {
       expect(await ctx.db.query("spots").collect()).toHaveLength(0);

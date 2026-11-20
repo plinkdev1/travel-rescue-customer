@@ -507,7 +507,13 @@ export const tipDriver = userMutation({
     const r = await requireOwnReservation(ctx, ctx.user, reservationId);
     const driverId = r.deliveryDriverId;
     if (driverId === undefined) throw new ConvexError({ code: "NO_DRIVER_TO_TIP" });
+    // A tip thanks a driver for a delivery that has been made.
+    const delivered = (await ctx.db.query("payouts").withIndex("by_reservation", (q) => q.eq("reservationId", reservationId)).collect()).some(
+      (p) => p.payeeRole === "delivery" && p.payeeUserId === driverId,
+    );
+    if (!delivered) throw new ConvexError({ code: "NOT_DELIVERED_YET" });
     const amount = minorAmount(amountMinor, { field: "amountMinor", min: 1, max: MAX_TIP_MINOR });
+    if ((r.tipMinor ?? 0) + amount > MAX_TIP_MINOR) throw new ConvexError({ code: "INVALID_INPUT", field: "amountMinor", reason: "TOO_LARGE", max: MAX_TIP_MINOR });
 
     const now = Date.now();
     const tenant = (await ctx.db.get(r.tenantId))!;

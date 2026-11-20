@@ -1,14 +1,10 @@
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
-import { api, internal } from "./_generated/api";
-
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+import { api } from "./_generated/api";
+import { seeded } from "./test.setup";
 
 describe("seed v2 (R7) — the sandbox carries the full v2 model", () => {
   test("nodes/hub, SKUs, component pricing, brand drop, protection plan, sealed stock + feature config", async () => {
-    const t = convexTest(schema, modules);
-    await t.mutation(internal.seed.run, {});
+    const t = await seeded();
 
     const d = await t.run(async (ctx) => ({
       tenant: (await ctx.db.query("tenants").first())!,

@@ -8,8 +8,10 @@
  *
  * Brands are deliberately fictional stand-ins (PRD §13.2) — no real trademarks.
  */
-import { internalMutation } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { internalMutation, type MutationCtx } from "./_generated/server";
 import type { Id, TableNames } from "./_generated/dataModel";
+import { endAllSessions, forgetCredentials } from "./lib/identity";
 import { encodeGeohash } from "./lib/geo";
 import { computeQuote, DEFAULT_COMPONENT_PRICING } from "./lib/pricing";
 import { resolveFeatureConfig } from "./lib/featureFlags";
@@ -59,6 +61,16 @@ const SEEDED_TABLES: TableNames[] = [
   "custodyEvents",
   "assemblyJobs",
   "ugcShares",
+  // Identity and access (workstream 1)
+  "invitations",
+  "files",
+  "discountClaims",
+  "emailOutbox",
+  "blocks",
+  "reports",
+  "auditLogs",
+  "errorLogs",
+  "migrations",
 ];
 
 const openHours = (open = "08:00", close = "20:00") => ({
@@ -119,30 +131,52 @@ const LONDON_SPOTS: SpotTpl[] = [
   { name: "Brixton Café", type: "cafe", dLat: -0.04, dLng: -0.012, badges: ["travellers_choice"], discountPct: 10, ratingAvg: 5, ratingCount: 870, open24h: false, priceFromMinor: 1450 },
 ];
 
-async function clearAll(ctx: {
-  db: {
-    query: (t: TableNames) => { collect: () => Promise<{ _id: Id<TableNames> }[]> };
-    delete: (id: Id<TableNames>) => Promise<void>;
-  };
-}) {
+async function clearAll(ctx: MutationCtx) {
   for (const table of SEEDED_TABLES) {
     const docs = await ctx.db.query(table).collect();
     await Promise.all(docs.map((d) => ctx.db.delete(d._id)));
   }
 }
 
+const ERASE = "ERASE_EVERYTHING";
+
+/**
+ * Seeding wipes the deployment. Refuse to do that to real accounts unless the
+ * caller says so explicitly, and when accounts are removed release what the
+ * sign-in components hold for them (sessions, verified e-mail addresses, social
+ * links) — otherwise an address would stay tied to an account that no longer
+ * exists and its owner could never sign up again.
+ */
+async function releaseAccounts(ctx: MutationCtx, confirm: string | undefined): Promise<void> {
+  const users = await ctx.db.query("users").collect();
+  const real = users.filter((u) => !u.isDemo && !u.isWalkIn && u.deletedAt === undefined);
+  if (real.length > 0 && confirm !== ERASE) {
+    throw new ConvexError({
+      code: "REAL_ACCOUNTS_PRESENT",
+      count: real.length,
+      message: `This deployment has ${real.length} real account(s). Seeding deletes everything; pass {"confirm":"${ERASE}"} if that is what you want.`,
+    });
+  }
+  for (const user of users) {
+    if (user.isDemo) await endAllSessions(ctx, user._id);
+    else if (user.authProviders.length > 0) await forgetCredentials(ctx, user._id);
+  }
+}
+
 export const reset = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { confirm: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    await releaseAccounts(ctx, args.confirm);
     await clearAll(ctx);
     return { cleared: true };
   },
 });
 
 export const run = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { confirm: v.optional(v.string()) },
+  handler: async (ctx, args) => {
     const t = Date.now();
+    await releaseAccounts(ctx, args.confirm);
     await clearAll(ctx);
 
     // Multi-party payout schedule (E11) — editable in Admin "Fees & payouts".
@@ -278,7 +312,9 @@ export const run = internalMutation({
         emailVerified: true,
         phone: "+351000000000",
         phoneVerified: true,
-        authProviders: ["password"],
+        // Demo accounts have no credentials: they are opened only by the demo
+        // switch (auth.signInDemo), and only while the deployment enables it.
+        authProviders: ["demo"],
         locale: "en",
         marketingOptIn: false,
         referralCode,
@@ -296,20 +332,20 @@ export const run = internalMutation({
     // Driver (ride-hailing-style deliverer) + servicer (maintenance) providers — E10.
     const driverId = await ctx.db.insert("users", {
       tenantId, roles: ["driver"], name: "Demo Driver", email: "demo.driver@travelrescue.app",
-      emailVerified: true, phone: "+351000000001", phoneVerified: true, authProviders: ["password"],
+      emailVerified: true, phone: "+351000000001", phoneVerified: true, authProviders: ["demo"],
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-DRIVER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "driver", capabilities: ["delivery", "pickup"], vehicle: "e-bike", ratingAvg: 4.9, ratingCount: 212, status: "active" },
     });
     const servicerId = await ctx.db.insert("users", {
       tenantId, roles: ["servicer"], name: "Lumina Laundry & Repair", email: "demo.servicer@travelrescue.app",
-      emailVerified: true, phone: "+351000000002", phoneVerified: true, authProviders: ["password"],
+      emailVerified: true, phone: "+351000000002", phoneVerified: true, authProviders: ["demo"],
       locale: "en", marketingOptIn: false, referralCode: "REBOUND-SERVICER", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "servicer", capabilities: [], serviceTypes: ["laundry", "repair", "recycle"], ratingAvg: 4.8, ratingCount: 96, status: "active" },
     });
     // Renting-spot host partner (F) — a short-stay host whose place is a rescue point.
     const hostId = await ctx.db.insert("users", {
       tenantId, roles: ["host"], name: "Alfama Stay Host", email: "demo.host@travelrescue.app",
-      emailVerified: true, phone: "+351000000003", phoneVerified: true, authProviders: ["password"],
+      emailVerified: true, phone: "+351000000003", phoneVerified: true, authProviders: ["demo"],
       locale: "en", marketingOptIn: false, referralCode: "TR-HOST", walletCreditMinor: 0, pushTokens: [], isDemo: true, createdAt: t,
       providerProfile: { type: "host", capabilities: ["handover", "intake", "storage"], ratingAvg: 4.9, ratingCount: 128, status: "active" },
     });
@@ -692,9 +728,12 @@ export const run = internalMutation({
     await mkIntegration("resend", "Resend (email)", true);
     await mkIntegration("expo_push", "Expo Push Notifications", true);
     await mkIntegration("openai", "AI Assistant (LLM)", false);
-    await mkIntegration("auth_google", "Sign in with Google (OAuth)", false);
-    await mkIntegration("auth_apple", "Sign in with Apple (OAuth)", false);
-    await mkIntegration("auth_facebook", "Sign in with Facebook (OAuth)", false);
+    // Google and Apple sign-in credentials are deployment settings, not rows here
+    // (docs/SIGN-IN.md): the sign-in components read them when the backend deploys.
+
+    // A freshly seeded deployment references no files uploaded before the files
+    // registry existed, so the daily orphan clean-up may run from the start.
+    await ctx.db.insert("migrations", { name: "files.adoptExisting", completedAt: t, result: { adopted: 0 } });
 
     // --- Custom RBAC role example ----------------------------------------
     await ctx.db.insert("roles", { tenantId, key: "regional_manager", name: "Regional Manager", description: "Manages spots and regions for a market.", permissions: ["spots:manage", "regions:manage", "analytics:read_own"], isSystem: false });

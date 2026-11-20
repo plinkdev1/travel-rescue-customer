@@ -41,8 +41,14 @@ const STATUS_NOTE: Partial<Record<ReservationStatus, { title: string; body: stri
 
 const geoArg = v.object({ lat: v.number(), lng: v.number() });
 const QUEUE_STATES: ReservationStatus[] = ["confirmed", "dispatched", "picked_up", "active", "return_initiated", "returned"];
-/** The steps an agent may take a reservation through (the state machine decides the order). */
-const AGENT_TARGETS: ReservationStatus[] = ["dispatched", "picked_up", "active", "return_initiated", "returned", "completed"];
+/**
+ * The steps an agent may take a reservation through (the state machine decides
+ * the order). An agent's last step is `returned`: closing a booking settles
+ * everyone's pay and frees the deposit, so `completed` is for the back office
+ * (or the QC flow) — never for someone who is paid by it.
+ */
+const AGENT_TARGETS: ReservationStatus[] = ["dispatched", "picked_up", "active", "return_initiated", "returned"];
+const BACK_OFFICE_TARGETS: ReservationStatus[] = [...AGENT_TARGETS, "completed"];
 const AGENT_TAKE_RATE = 0.2;
 
 type Scope = { ops: boolean; regions: Set<Id<"serviceRegions">>; canDeliver: boolean };
@@ -179,8 +185,11 @@ export const advanceStatus = staffMutation({
     const actor = ctx.user;
     const r = await getInTenant(ctx, actor.tenantId, args.reservationId);
     // Only someone working this job (or the back office) may move it.
-    if (!(await isOperationsStaff(ctx, actor)) && !(await isAssignedTo(ctx, actor, r))) notFound();
-    if (!AGENT_TARGETS.includes(args.to)) throw new ConvexError({ code: "STATUS_NOT_ALLOWED_HERE", to: args.to });
+    const backOffice = await isOperationsStaff(ctx, actor);
+    if (!backOffice && !(await isAssignedTo(ctx, actor, r))) notFound();
+    if (!(backOffice ? BACK_OFFICE_TARGETS : AGENT_TARGETS).includes(args.to)) {
+      throw new ConvexError({ code: "STATUS_NOT_ALLOWED_HERE", to: args.to });
+    }
     const to = assertTransition(r.status, args.to);
     const note = optionalText(args.note, { field: "note", max: 300 });
     await ctx.db.patch(r._id, {

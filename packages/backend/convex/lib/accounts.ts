@@ -39,6 +39,8 @@ export type NewAccount = {
   avatarUrl?: string;
   locale?: string;
   isDemo?: boolean;
+  /** The owner has yet to prove an e-mail address (e-mail sign-up in progress). */
+  unverified?: boolean;
 };
 
 /** Insert a new account with the standard defaults. */
@@ -59,6 +61,7 @@ export async function insertAccount(ctx: MutationCtx, account: NewAccount): Prom
     walletCreditMinor: 0,
     pushTokens: [],
     isDemo: account.isDemo,
+    unverifiedSince: account.unverified ? Date.now() : undefined,
     createdAt: Date.now(),
   });
 }

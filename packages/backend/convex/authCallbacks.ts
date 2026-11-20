@@ -21,6 +21,7 @@ import type { Doc } from "./_generated/dataModel";
 import { accountWithEmail, insertAccount, normalizeEmail } from "./lib/accounts";
 import { demoSignInEnabled } from "./lib/env";
 import { writeAudit } from "./lib/functions";
+import { endExpiredSessions, setUnknownPassword } from "./lib/identity";
 import { permissionsForRoles } from "./lib/rbac";
 import { customRolesOf, roleKeysOf } from "./lib/session";
 import { resolveTenant } from "./lib/tenant";
@@ -87,7 +88,7 @@ export const createUser = internalMutation({
     // E-mail methods: the address is proven by the e-mail component and copied
     // onto the account by onSignIn at the first sign-in. Until then the account
     // is an empty shell that holds nothing and can do nothing.
-    return await insertAccount(ctx, { tenant, authProvider: method.name });
+    return await insertAccount(ctx, { tenant, authProvider: method.name, unverified: true });
   },
 });
 
@@ -107,7 +108,19 @@ export const onSignIn = internalMutation({
       throw new ConvexError({ code: "DEMO_ACCOUNT_RESTRICTED" });
     }
 
-    const patch: Partial<Doc<"users">> = { lastSignInAt: Date.now() };
+    // An account that begins with an e-mailed link, Google or Apple has no
+    // password. It gets one nobody knows, so that trying a password on it is an
+    // ordinary "wrong password" (see lib/identity).
+    const startsWithoutPassword =
+      user.lastSignInAt === undefined && method.name !== "emailPassword" && method.name !== "demo" && !user.authProviders.includes("emailPassword");
+    if (startsWithoutPassword) await setUnknownPassword(ctx, userId);
+
+    // Sessions of this account that have run out are deleted now, so a person
+    // who signs in regularly never accumulates dead ones.
+    const now = Date.now();
+    await endExpiredSessions(ctx, userId, now);
+
+    const patch: Partial<Doc<"users">> = { lastSignInAt: now, unverifiedSince: undefined, sessionsPurgedAt: undefined };
     if (!user.authProviders.includes(method.name)) {
       patch.authProviders = [...user.authProviders.filter((p) => p !== "invited"), method.name];
     }

@@ -14,6 +14,7 @@
  * exist in the schema. Respects `tenants.paymentConfig.referralsEnabled`.
  */
 import { ConvexError, v } from "convex/values";
+import type { MutationCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { userMutation, userQuery } from "./lib/functions";
 import { notify } from "./lib/notify";
@@ -36,36 +37,35 @@ export const REFERRAL_REWARD_MINOR = 1000;
  *    completed booking does nothing.
  */
 export async function creditReferrerOnFirstCompletion(
-  ctx: { db: any },
+  ctx: MutationCtx,
   reservation: Doc<"reservations">,
 ): Promise<void> {
   const referee = await ctx.db.get(reservation.userId);
-  if (!referee || !referee.referredBy) return; // user was not referred → nothing to do
+  const referredBy = referee?.referredBy;
+  if (referee === null || referredBy === undefined) return; // user was not referred → nothing to do
 
   // The pending referral for this referee (indexed by referrer, filtered to this referee).
-  const referral = (await ctx.db
+  const referral = await ctx.db
     .query("referrals")
-    .withIndex("by_referrer", (q: any) => q.eq("referrerUserId", referee.referredBy))
-    .collect()) as Doc<"referrals">[];
-  const pending = referral.find(
-    (r) => r.refereeUserId === referee._id && r.status === "pending",
-  );
-  if (!pending) return; // already credited / expired / missing → idempotent no-op
+    .withIndex("by_referrer", (q) => q.eq("referrerUserId", referredBy))
+    .collect();
+  const pending = referral.find((r) => r.refereeUserId === referee._id && r.status === "pending");
+  if (pending === undefined) return; // already credited / expired / missing → idempotent no-op
 
   // Guard: only the referee's FIRST completed reservation triggers the reward.
-  const completedForReferee = (await ctx.db
+  const completedForReferee = await ctx.db
     .query("reservations")
-    .withIndex("by_user", (q: any) => q.eq("userId", referee._id))
-    .collect()) as Doc<"reservations">[];
+    .withIndex("by_user", (q) => q.eq("userId", referee._id))
+    .collect();
   const firstCompleted = completedForReferee
     .filter((r) => r.status === "completed")
     .sort((a, b) => a.createdAt - b.createdAt)[0];
   // If some *other* completed reservation predates this one, the reward already
   // fired (or should have) for that earlier completion — don't credit again.
-  if (firstCompleted && firstCompleted._id !== reservation._id) return;
+  if (firstCompleted !== undefined && firstCompleted._id !== reservation._id) return;
 
   const referrer = await ctx.db.get(pending.referrerUserId);
-  if (!referrer) return;
+  if (referrer === null || referrer.deletedAt !== undefined) return;
 
   await ctx.db.patch(referrer._id, {
     walletCreditMinor: referrer.walletCreditMinor + pending.rewardMinor,
@@ -85,12 +85,17 @@ export async function creditReferrerOnFirstCompletion(
  * Redeem a friend's referral code. Grants the **referee** (the caller) their
  * wallet credit immediately and opens a `pending` referral row that pays the
  * referrer out when the caller's first reservation completes.
+ *
+ * Returns `{ ok: true, creditMinor, currency }`, or `{ ok: false, reason:
+ * "UNKNOWN_CODE" }` for a code nobody in the caller's tenant holds.
  */
 export const redeem = userMutation({
   args: { code: v.string() },
   handler: async (ctx, { code }) => {
     const user = ctx.user;
-    // Guessing codes is slowed per account, whatever the outcome.
+    // Guessing codes is slowed per account. A wrong code is therefore *returned*
+    // (`ok: false`), not thrown: a throw would roll the attempt back together
+    // with everything else, and the guess would never have counted.
     await enforceRateLimit(ctx, "referralRedeem", { userId: user._id });
 
     const tenant = await ctx.db.get(user.tenantId);
@@ -112,7 +117,7 @@ export const redeem = userMutation({
       .withIndex("by_referralCode", (q) => q.eq("referralCode", normalized))
       .collect();
     const referrer = matches.find((u) => u.tenantId === user.tenantId && u.deletedAt === undefined && u.disabledAt === undefined);
-    if (referrer === undefined) throw new ConvexError({ code: "UNKNOWN_CODE", message: "That referral code isn't valid." });
+    if (referrer === undefined) return { ok: false as const, reason: "UNKNOWN_CODE" as const };
 
     // No self-referral.
     if (referrer._id === user._id) {
@@ -149,7 +154,7 @@ export const redeem = userMutation({
       data: { creditMinor: rewardMinor, currency },
     });
 
-    return { ok: true, creditMinor: rewardMinor, currency };
+    return { ok: true as const, creditMinor: rewardMinor, currency };
   },
 });
 

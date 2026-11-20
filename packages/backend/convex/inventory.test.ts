@@ -2,17 +2,14 @@
  * Stock allocation — booking decrements spot capacity (guarded against
  * over-allocation), cancelling restores it, and cancel is illegal post-dispense.
  */
-import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import schema from "./schema";
 import { api, internal } from "./_generated/api";
-
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+import { as, asDemo, day, demoUser, newBackend } from "./test.setup";
 
 async function setup(availableForTier0 = 1) {
-  const t = convexTest(schema, modules);
+  const t = newBackend();
   const res = await t.mutation(internal.seed.run, {});
-  const customer = (await t.query(api.users.getDemoCustomer, {}))!;
+  const customer = (await demoUser(t, "customer"));
   const tiers = await t.query(api.catalogue.listTiers, {});
   const tierId = tiers[0]._id;
   const spotId = await t.run(async (ctx: any) => {
@@ -24,11 +21,9 @@ async function setup(availableForTier0 = 1) {
   });
   const avail = async () =>
     t.run(async (ctx: any) => (await ctx.db.get(spotId)).capacity.find((c: any) => c.tierId === tierId).available);
-  const book = () =>
-    t.mutation(api.reservations.createReservation, {
-      userId: customer._id, tierId, startAt: Date.UTC(2026, 6, 10), endAt: Date.UTC(2026, 6, 12),
-      fulfillmentMode: "spot_pickup", spotId,
-    });
+  const book = async () =>
+    (await as(t, customer._id)).mutation(api.reservations.createReservation, { tierId, startAt: day(30), endAt: day(32),
+      fulfillmentMode: "spot_pickup", spotId });
   return { t, customer, tierId, spotId, avail, book };
 }
 
@@ -40,9 +35,9 @@ describe("stock allocation", () => {
     const out = await book();
     expect(await avail()).toBe(0); // decremented
 
-    await expect(book()).rejects.toThrow(); // sold out → NO_CAPACITY guard
+    await expect(book()).rejects.toThrow(/NO_CAPACITY/); // sold out
 
-    await t.mutation(api.reservations.cancel, { actorUserId: customer._id, reservationId: out.reservationId });
+    await (await as(t, customer._id)).mutation(api.reservations.cancel, { reservationId: out.reservationId });
     expect(await avail()).toBe(1); // restored
 
     await book(); // bookable again
@@ -53,6 +48,21 @@ describe("stock allocation", () => {
     const { t, customer, book } = await setup(2);
     const out = await book();
     await t.run(async (ctx: any) => ctx.db.patch(out.reservationId, { status: "completed" }));
-    await expect(t.mutation(api.reservations.cancel, { actorUserId: customer._id, reservationId: out.reservationId })).rejects.toThrow();
+    await expect((await as(t, customer._id)).mutation(api.reservations.cancel, { reservationId: out.reservationId })).rejects.toThrow();
+  });
+
+  test("only the booking's customer or the back office can cancel it", async () => {
+    const { t, customer, avail, book } = await setup(2);
+    const out = await book();
+    await expect(t.mutation(api.reservations.cancel, { reservationId: out.reservationId })).rejects.toThrow(/UNAUTHENTICATED/);
+    // A stranger — and a provider who merely holds reservations:read — cannot.
+    await expect((await asDemo(t, "driver")).mutation(api.reservations.cancel, { reservationId: out.reservationId })).rejects.toThrow(/NOT_FOUND/);
+    expect(await avail()).toBe(1);
+    // The back office can, and it is recorded against the person who did it.
+    await (await asDemo(t, "admin")).mutation(api.reservations.cancel, { reservationId: out.reservationId });
+    expect(await avail()).toBe(2);
+    const audit = await (await asDemo(t, "admin")).query(api.admin.listAuditLogs, {});
+    expect(audit.find((entry) => entry.action === "reservation.cancel")).toMatchObject({ actorName: "Demo Admin", entityId: out.reservationId });
+    expect(customer._id).toBeTruthy();
   });
 });
