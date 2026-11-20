@@ -3,6 +3,10 @@
 All notable changes to **Travel Rescue — Customer (canonical)**. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [0.63.0] — 2026-11-20
+
+Task log — **one status register for both ecosystems**: `docs/tasklog/tasklog.json` (16 workstreams, 181 tasks, each with a test for "done", plus the short list of things only the owner can provide) generates `TASKLOG.md` and a filterable, searchable `docs/tasklog.html` (light and dark, phone and desktop). `pnpm tasklog` writes both; `pnpm tasklog --check` fails when they are stale; `node scripts/tasklog.mjs set <id> <status>` updates a task. The plan now also covers the owner's November brief: framework upgrades everywhere, Stripe Connect in place of Lemon Squeezy, eight complete languages, design system and imagery, admin personalisation, brand partnerships, distribution partners (airlines, insurers, hotels) and a generated Rebound edition.
+
 ## [0.62.0] — 2026-11-20
 
 Audit + first fixes. **Full audit of both ecosystems** in [`docs/AUDIT-2026-11.md`](docs/AUDIT-2026-11.md), with the five detailed reports under `docs/audit/` and 110 runnable reproductions under `packages/backend/audit-repros/`. `ROADMAP.md`, `CLAUDE.md` and `HANDOFF.md` now state the real position: demoable, not yet safe for real users, eight workstreams to get there.

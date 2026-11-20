@@ -20,7 +20,7 @@ backend**; every other app is a client of it.
 **Read `docs/AUDIT-2026-11.md` before changing the backend.** It lists what is not yet safe
 (identity, tenant separation, money handling) and the order in which it gets fixed.
 
-Full product context is in `CONTEXT.md`; the plan is in `ROADMAP.md`; the source
+Full product context is in `CONTEXT.md`; the plan is in `ROADMAP.md` and, task by task, in `TASKLOG.md`; the source
 of truth for spec + design parity is `demodocs/` (PRD + luggage-storage platforms reference screens).
 
 ## Stack
@@ -86,6 +86,20 @@ point the apps at it via `EXPO_PUBLIC_CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL`.
 - **White-label:** `tenants.theme` (colours/type/buttonStyle/logos) overrides `@rebound/ui` token defaults at runtime — apps read theme from the backend, never hard-code brand.
 - **Maps/Waze:** user setting → directions deep-link target.
 - **Brands in the public PoC:** fictional stand-ins only (e.g. Núa Basics, Vesta, Lumen Care). No luggage-storage platforms logo/photography/trademarked copy — mirror feel only.
+
+## Task log (keep it true)
+
+`docs/tasklog/tasklog.json` is the single status register for every repo. `TASKLOG.md` and
+`docs/tasklog.html` are generated from it — never edit them by hand.
+
+```bash
+node scripts/tasklog.mjs set W1.2 doing                              # starting a task
+node scripts/tasklog.mjs set W1.2 done --version "customer 0.64.0"   # finished and verified
+pnpm tasklog --check                                                 # fails if the views are stale
+```
+
+Mark a task done only when its "done when" test has actually been run. Add tasks to the JSON
+when new work is discovered; work top to bottom, one workstream at a time.
 
 ## Git workflow (current: yolo while building)
 

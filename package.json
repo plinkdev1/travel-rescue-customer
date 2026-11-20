@@ -1,6 +1,6 @@
 {
   "name": "rebound",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "packageManager": "pnpm@10.33.0",
@@ -19,7 +19,8 @@
     "customer": "pnpm --filter @rebound/customer start",
     "test:e2e": "playwright test --config apps/customer/e2e/playwright.config.ts",
     "test:e2e:report": "playwright show-report",
-    "release": "bash scripts/make-release.sh"
+    "release": "bash scripts/make-release.sh",
+    "tasklog": "node scripts/tasklog.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",

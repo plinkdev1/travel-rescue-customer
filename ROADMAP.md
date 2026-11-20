@@ -17,7 +17,7 @@ repo's README "Status & roadmap" points here). Last updated **2026-11-20**.
 
 ## 🔴 Production blockers — the plan (from the November 2026 audit)
 
-In order. The first two protect everything after them.
+In order. The first two protect everything after them. **Task-level status lives in [`TASKLOG.md`](TASKLOG.md)** (filterable version: [`docs/tasklog.html`](docs/tasklog.html)) — this table is the summary.
 
 | # | Workstream | Status | Done when |
 |---|---|---|---|

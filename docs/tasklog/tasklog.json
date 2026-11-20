@@ -1,0 +1,2063 @@
+{
+  "title": "Travel Rescue / Rebound — development task log",
+  "updated": "2026-11-20",
+  "intro": "The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for \"done\". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.",
+  "repos": {
+    "customer": "travel-rescue-customer — customer app, backend, shared packages",
+    "admin": "travel-rescue-admin — admin and merchant console",
+    "partner": "travel-rescue-partner — spot staff and agents",
+    "driver": "travel-rescue-driver — couriers",
+    "servicer": "travel-rescue-servicer — kit inspectors",
+    "ops": "travel-rescue-internal-ops — the platform team's console",
+    "website": "travel-rescue-website — marketing site",
+    "toolkit": "travel-rescue-operator-toolkit — tools for business clients",
+    "hub": "travel-rescue-ecosystem — source bundle and gallery",
+    "demo": "travel-rescue-public-demo — public demo",
+    "rebound": "rebound-ecosystem-bundle — the branded edition"
+  },
+  "ownerNeeds": [
+    {
+      "need": "Merge the open pull request on travel-rescue-public-demo",
+      "why": "Its main branch only accepts pull requests; the viewer security fix is waiting there.",
+      "unblocks": [
+        "F.5"
+      ]
+    },
+    {
+      "need": "Stripe account with Connect enabled — test keys first",
+      "why": "To run real test-mode charges, deposit holds, refunds and partner payouts.",
+      "unblocks": [
+        "W3.9"
+      ]
+    },
+    {
+      "need": "Apple Developer and Google Play accounts, and the app identifiers to use",
+      "why": "Store builds cannot be made or signed without them.",
+      "unblocks": [
+        "W6.12"
+      ]
+    },
+    {
+      "need": "Google and Apple sign-in credentials",
+      "why": "Social sign-in stays switched off until they exist; e-mail sign-in works without them.",
+      "unblocks": [
+        "W1.2"
+      ]
+    },
+    {
+      "need": "An e-mail sending domain (Resend key)",
+      "why": "Verification codes, receipts and password resets are logged locally until then.",
+      "unblocks": [
+        "W1.2",
+        "W1.4",
+        "W6.5"
+      ]
+    },
+    {
+      "need": "A maps key, or agreement to use open map data",
+      "why": "Decides the native map library and place search.",
+      "unblocks": [
+        "W6.3"
+      ]
+    },
+    {
+      "need": "A production Convex project",
+      "why": "Everything runs on a local deployment today.",
+      "unblocks": [
+        "W15.6"
+      ]
+    },
+    {
+      "need": "Legal review of Terms, Privacy, Kit Protection and Rescue Guarantee",
+      "why": "They are drafts.",
+      "unblocks": [
+        "W15.7"
+      ]
+    },
+    {
+      "need": "Permission to bypass the pull-request rule once on travel-rescue-public-demo",
+      "why": "Removing the personal e-mail address and old brand name means rewriting that repository's history, which the rule forbids.",
+      "unblocks": [
+        "W15.5"
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "F",
+      "title": "Foundations and hygiene",
+      "goal": "Know the real state, stop the bleeding, and make progress visible.",
+      "doneWhen": "Every repository checks itself on each push and its documents describe what really exists.",
+      "tasks": [
+        {
+          "id": "F.1",
+          "title": "Audit of both ecosystems",
+          "repos": [
+            "customer"
+          ],
+          "status": "done",
+          "doneWhen": "Summary, five detailed reports and 110 runnable reproductions are in the repo.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.62.0"
+          }
+        },
+        {
+          "id": "F.2",
+          "title": "Patch dependency advisories",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "done",
+          "doneWhen": "No critical advisory anywhere; what remains needs the Expo upgrade.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.62.0 · admin 0.14.4 · partner 0.9.3 · driver 0.8.3 · servicer 0.8.3 · ops 0.5.4 · website 0.5.2 · toolkit 0.4.2"
+          }
+        },
+        {
+          "id": "F.3",
+          "title": "Booking funnel: date range, false success, double booking, error messages",
+          "repos": [
+            "customer"
+          ],
+          "status": "done",
+          "doneWhen": "A browser run selects a range, books once on a double tap, and shows an error when a kit is sold out.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.62.0"
+          }
+        },
+        {
+          "id": "F.4",
+          "title": "Headers fit every phone width; readable status labels",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "done",
+          "doneWhen": "Every tab is on screen at 390, 360 and 320pt; no raw status codes.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.62.0 · partner 0.9.4 · driver 0.8.4 · servicer 0.8.4"
+          }
+        },
+        {
+          "id": "F.5",
+          "title": "Public demo viewer: stay inside its folder, listen on loopback",
+          "repos": [
+            "demo"
+          ],
+          "status": "blocked",
+          "doneWhen": "The fix is on main.",
+          "notes": "Fixed and pushed to the branch claude/laughing-bell-ll6irr (v1.0.1). main only accepts pull requests — waiting for the owner to merge."
+        },
+        {
+          "id": "F.6",
+          "title": "Task log: one data file, generated Markdown and HTML",
+          "repos": [
+            "customer"
+          ],
+          "status": "done",
+          "doneWhen": "pnpm tasklog writes both files; pnpm tasklog --check fails when they are stale.",
+          "done": {
+            "date": "2026-11-20",
+            "version": "customer 0.63.0"
+          }
+        },
+        {
+          "id": "F.7",
+          "title": "Continuous integration on every repository",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "Each push runs typecheck, tests, build and a dependency audit, and shows the result on GitHub."
+        },
+        {
+          "id": "F.8",
+          "title": "Linter and formatter on every repository",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "One shared rule set; a lint error fails the build."
+        },
+        {
+          "id": "F.9",
+          "title": "Documents state what exists",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "No README lists a simulated feature as shipped; versions in README, changelog and package agree.",
+          "notes": "Canonical repo corrected 2026-11-20; the satellites' READMEs still overstate."
+        }
+      ]
+    },
+    {
+      "id": "W1",
+      "title": "Identity and access",
+      "goal": "The backend decides who is calling from the sign-in session and nothing else, and every record is checked against that caller.",
+      "doneWhen": "The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.",
+      "tasks": [
+        {
+          "id": "W1.1",
+          "title": "Upgrade Convex and its test library",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Convex 1.51 and the current convex-test; 180 tests green."
+        },
+        {
+          "id": "W1.2",
+          "title": "Sign-in with Convex Auth: e-mail and password, e-mail code, Google, Apple",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A new traveller can register, verify, sign in and out; providers without credentials stay hidden."
+        },
+        {
+          "id": "W1.3",
+          "title": "Demo sign-in behind a deployment switch",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "With the switch off the demo functions refuse; with it on they only ever return accounts marked as demo."
+        },
+        {
+          "id": "W1.4",
+          "title": "Staff and provider accounts: invitation, first sign-in, password reset",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "An admin invites a driver by e-mail; the driver sets a password and signs in. No self-signup for staff."
+        },
+        {
+          "id": "W1.5",
+          "title": "Caller derived from the session in every function",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No public function has an actor, user, agent, driver, host or servicer id argument that names the caller."
+        },
+        {
+          "id": "W1.6",
+          "title": "Tenant separation",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A caller from one tenant gets \"not found\" for every record of another; the tenant is never taken from client input for private data."
+        },
+        {
+          "id": "W1.7",
+          "title": "Ownership and assignment checks",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A customer reaches only their own bookings, chat, inbox, addresses and files; a provider only work assigned to them."
+        },
+        {
+          "id": "W1.8",
+          "title": "Close the 49 unauthenticated functions",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Only catalogue, spots, theme, content and price quotes answer without a session, and they return no personal data."
+        },
+        {
+          "id": "W1.9",
+          "title": "Role governance",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Nobody can grant a role above their own; a custom role cannot reuse a system role's name; custom roles can be assigned and are honoured."
+        },
+        {
+          "id": "W1.10",
+          "title": "User and session lifecycle",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "An admin can disable a user, change roles and end all their sessions; an erased account holds no authority."
+        },
+        {
+          "id": "W1.11",
+          "title": "Real encryption for stored keys",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Keys are encrypted with a secret from the deployment; saving fails if the secret is missing; old values are migrated."
+        },
+        {
+          "id": "W1.12",
+          "title": "Rate limits",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Failed sign-ins, discount-code guesses and message floods are slowed per caller."
+        },
+        {
+          "id": "W1.13",
+          "title": "Input bounds",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Shared validators reject non-finite numbers, out-of-range values and over-long text everywhere."
+        },
+        {
+          "id": "W1.14",
+          "title": "File uploads",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Only a signed-in caller can upload; type and size are checked; files have an owner and are deleted on replace and on erasure."
+        },
+        {
+          "id": "W1.15",
+          "title": "Reviews that cannot be forged",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A review needs a completed booking involving the subject, one per booking and subject; averages come from stored sums."
+        },
+        {
+          "id": "W1.16",
+          "title": "Audit trail written in one place",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Every privileged write records the real caller under the target's tenant, including catalogue, nodes, fulfilment and claims."
+        },
+        {
+          "id": "W1.17",
+          "title": "Privacy requests",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Export is complete; deletion needs a fresh sign-in, is refused mid-rental and leaves no personal data behind."
+        },
+        {
+          "id": "W1.18",
+          "title": "Platform metrics behind a staff session",
+          "repos": [
+            "customer",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "The metrics query refuses without a staff session holding the analytics permission."
+        },
+        {
+          "id": "W1.19",
+          "title": "Customer app: sign-in, sign-up, guarded routes, safe session storage",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in."
+        },
+        {
+          "id": "W1.20",
+          "title": "Provider apps on the new sign-in",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each app requires a session for every screen and sends no identity arguments."
+        },
+        {
+          "id": "W1.21",
+          "title": "Admin console on the new sign-in",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded."
+        },
+        {
+          "id": "W1.22",
+          "title": "Internal-ops console behind staff sign-in",
+          "repos": [
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "The console shows nothing until a platform staff member signs in."
+        },
+        {
+          "id": "W1.23",
+          "title": "Attack tests adopted as regression tests",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "All 38 run in the normal suite and assert that the attack is refused."
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "title": "Money and state",
+      "goal": "Every booking, refund, deposit, payout and stock movement is correct, happens once, and can be reconciled.",
+      "doneWhen": "The 72 money tests pass in the normal suite.",
+      "tasks": [
+        {
+          "id": "W2.1",
+          "title": "Write down the business rules",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "docs/POLICIES.md states how days are counted, what cancelling and not showing up cost, who pays for discounts, which currency partners are paid in, and who earns a referral credit.",
+          "notes": "Defaults chosen by the builder; the owner can change any of them in one place."
+        },
+        {
+          "id": "W2.2",
+          "title": "Validate every booking input",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Bad dates, absurd ranges and quantities, inactive tiers, paused spots and unknown users are refused."
+        },
+        {
+          "id": "W2.3",
+          "title": "Booking is safe to retry",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The same request sent twice makes one booking and one charge."
+        },
+        {
+          "id": "W2.4",
+          "title": "One function owns every status change",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Cancelling or completing by any route has the same money, stock, kit and payout effects."
+        },
+        {
+          "id": "W2.5",
+          "title": "Stock that goes back up",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each booking holds stock for its dates and frees it on return or cancellation, for pickup, delivery and walk-ins alike."
+        },
+        {
+          "id": "W2.6",
+          "title": "Refunds with a ceiling",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A refund is tied to its charge, never exceeds what is left of it, and goes to the provider that took the money."
+        },
+        {
+          "id": "W2.7",
+          "title": "Deposit life cycle",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The hold is released when a rental completes; a partial capture releases the rest; negative amounts are refused."
+        },
+        {
+          "id": "W2.8",
+          "title": "Fair cancellation",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Priced from the amounts frozen at booking; free until the kit is handed over; time counts from the handover."
+        },
+        {
+          "id": "W2.9",
+          "title": "A currency on every price",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Tiers, add-ons, discount codes and wallet credit carry a currency and are never applied to another; reports total per currency."
+        },
+        {
+          "id": "W2.10",
+          "title": "Wallet ledger",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Every credit and debit is a row; the balance is their sum and can never go below zero."
+        },
+        {
+          "id": "W2.11",
+          "title": "Rewards the server decides",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Share and referral rewards come from tenant settings, are granted on completion and are taken back on a full refund."
+        },
+        {
+          "id": "W2.12",
+          "title": "Payouts that match what was collected",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "One payout per role and booking, never more than was collected, rates frozen at booking, \"paid\" only when the provider confirms."
+        },
+        {
+          "id": "W2.13",
+          "title": "Jobs belong to one provider",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Accepting an already-accepted job is refused; only the assignee can advance or complete it; delivery and return legs are explicit."
+        },
+        {
+          "id": "W2.14",
+          "title": "Kit Protection that works",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Buying it is recorded; a claim is accepted; approved claims on one booking never exceed the plan's limit."
+        },
+        {
+          "id": "W2.15",
+          "title": "Tamper evidence that counts",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A wrong seal is recorded and blocks the handover or return; the expected seal is never sent to an app."
+        },
+        {
+          "id": "W2.16",
+          "title": "Kits and bookings stay in step",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "One kit per unit booked, of the tier paid for; cancelling releases it; the older fulfilment path cannot corrupt a sealed kit."
+        },
+        {
+          "id": "W2.17",
+          "title": "Disputes are a real state",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Nothing is paid out while a booking is disputed; a failed inspection opens a repair job and a deposit decision."
+        },
+        {
+          "id": "W2.18",
+          "title": "Scheduled jobs",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Unpaid bookings expire, no-shows are closed, overdue rentals accrue late days, deposits release on time, old sessions are purged."
+        },
+        {
+          "id": "W2.19",
+          "title": "Days counted by the calendar of the place",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A weekend across a clock change bills the same as any other weekend."
+        },
+        {
+          "id": "W2.20",
+          "title": "Reports that add up",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Revenue is net of refunds, deposits held excludes cancelled bookings, nothing sums two currencies."
+        },
+        {
+          "id": "W2.21",
+          "title": "No dead ends in the booking states",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Every state has a way out, including a kit lost before inspection and a walk-in without a phone."
+        },
+        {
+          "id": "W2.22",
+          "title": "Reads that scale",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No query loads a whole table; queues, lists and dashboards use indexes, pages and stored totals."
+        },
+        {
+          "id": "W2.23",
+          "title": "Money tests adopted as regression tests",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "All 72 run in the normal suite and pass."
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "title": "Payments on Stripe Connect",
+      "goal": "Real money through one provider that allows physical rentals and partner payouts. Lemon Squeezy closes on 2027-03-31 and never allowed this kind of business.",
+      "doneWhen": "A test-mode booking charges, holds a deposit, refunds and pays partners, visible in the Stripe dashboard.",
+      "tasks": [
+        {
+          "id": "W3.1",
+          "title": "Provider model: Stripe default, PayPal optional, Lemon Squeezy removed",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Still exactly one active provider per tenant; existing tenants are migrated; documents and screens no longer mention Lemon Squeezy."
+        },
+        {
+          "id": "W3.2",
+          "title": "Stripe adapter: customer, charge, saved card, deposit hold, refund",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each operation is an action with an idempotency key and is covered by tests against recorded Stripe responses."
+        },
+        {
+          "id": "W3.3",
+          "title": "Partner accounts and payouts through Connect",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A partner completes Stripe onboarding from their app; a completed booking transfers their share."
+        },
+        {
+          "id": "W3.4",
+          "title": "Webhooks: signature check, no double handling",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A replayed or forged event changes nothing; every handled event is recorded."
+        },
+        {
+          "id": "W3.5",
+          "title": "Booking waits for payment",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A booking is \"awaiting payment\" with stock held until Stripe confirms, and expires if it never does."
+        },
+        {
+          "id": "W3.6",
+          "title": "Deposits as card holds near pickup",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The card is saved at booking; the hold is placed within its validity window and renewed or released on schedule."
+        },
+        {
+          "id": "W3.7",
+          "title": "Checkout in the customer app",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Web uses Stripe's hosted fields; phones use the native payment sheet; a failed payment explains why."
+        },
+        {
+          "id": "W3.8",
+          "title": "Admin: refunds, disputes, payout status, onboarding state",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Money actions show the provider's real state and need a confirmation with amount and reason."
+        },
+        {
+          "id": "W3.9",
+          "title": "End-to-end run in Stripe test mode",
+          "repos": [
+            "customer"
+          ],
+          "status": "blocked",
+          "doneWhen": "The full loop is seen in a Stripe test dashboard.",
+          "notes": "Needs the owner's Stripe test keys."
+        },
+        {
+          "id": "W3.10",
+          "title": "PayPal adapter to the same interface",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A tenant can switch to PayPal and take a test payment."
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "One source of truth",
+      "goal": "Each piece of code exists once. The other apps cannot call the backend wrongly, and the Rebound edition can never drift again.",
+      "doneWhen": "A renamed backend function fails the other apps' build, and a rebrand is one command.",
+      "tasks": [
+        {
+          "id": "W4.1",
+          "title": "Typed backend contract for the other apps",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Every app compiles against the backend's real function names, arguments and results."
+        },
+        {
+          "id": "W4.2",
+          "title": "Shared kit for the provider apps",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Sign-in, session, navigation, primitives, onboarding, inbox, earnings and settings exist once and are synced into each app by a script that fails on drift."
+        },
+        {
+          "id": "W4.3",
+          "title": "Shared design tokens and translations for every app",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "No app carries its own copy of the colours, type scale or translation files."
+        },
+        {
+          "id": "W4.4",
+          "title": "Bring Rebound-only work into the source",
+          "repos": [
+            "customer",
+            "admin",
+            "driver"
+          ],
+          "status": "todo",
+          "doneWhen": "The driver earnings breakdown, translated add-on and referral text, app icons and native settings from the Rebound copy are in the white-label source."
+        },
+        {
+          "id": "W4.5",
+          "title": "Brand packs and an edition generator",
+          "repos": [
+            "customer",
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "One command builds the Rebound edition from the source plus a brand pack: name, colours, logos, app identity, catalogue, legal text."
+        },
+        {
+          "id": "W4.6",
+          "title": "De-brand the white-label source",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "No package name, storage key, seed value, script or screenshot in the white-label repos says Rebound."
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "title": "Platform upgrades",
+      "goal": "Everything on current releases, so the remaining advisories clear and new platform features are available.",
+      "doneWhen": "Zero dependency advisories in every repository.",
+      "tasks": [
+        {
+          "id": "W5.1",
+          "title": "Expo 58, React Native 0.88, React 19 — customer app",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The web export passes the browser checks and the app type-checks on the new SDK."
+        },
+        {
+          "id": "W5.2",
+          "title": "Expo 58, React Native 0.88, React 19 — provider apps",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Same checks for all three."
+        },
+        {
+          "id": "W5.3",
+          "title": "Next 16 and React 19 — admin",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Builds, every page loads, no console errors."
+        },
+        {
+          "id": "W5.4",
+          "title": "Tailwind 4 — admin and the three Vite apps",
+          "repos": [
+            "admin",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "Screens match the before-screenshots."
+        },
+        {
+          "id": "W5.5",
+          "title": "TypeScript 6, then 7",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "Every repository type-checks on TypeScript 7."
+        },
+        {
+          "id": "W5.6",
+          "title": "Test and build tools current",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "Vitest, Playwright, Vite, pnpm and Turborepo on current releases."
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "title": "Native readiness",
+      "goal": "The four mobile apps can be installed from the stores and use the phone properly.",
+      "doneWhen": "Installable iOS and Android builds complete a booking end to end.",
+      "tasks": [
+        {
+          "id": "W6.1",
+          "title": "App identity: identifiers, icons, splash, permissions, link scheme, build profiles",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "expo prebuild succeeds for iOS and Android in each app."
+        },
+        {
+          "id": "W6.2",
+          "title": "Session in secure storage; preferences persisted; start-up waits for both",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "A cold start on a phone stays signed in and skips onboarding."
+        },
+        {
+          "id": "W6.3",
+          "title": "Real maps with clustering and place search",
+          "repos": [
+            "customer",
+            "partner",
+            "driver"
+          ],
+          "status": "todo",
+          "doneWhen": "The native map shows spots, clusters them and searches addresses."
+        },
+        {
+          "id": "W6.4",
+          "title": "Location: permission flow and true \"nearby\"",
+          "repos": [
+            "customer",
+            "driver"
+          ],
+          "status": "todo",
+          "doneWhen": "Distances and walking times are from where the traveller is; drivers share live position in the background."
+        },
+        {
+          "id": "W6.5",
+          "title": "Push notifications end to end",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "A status change on one phone raises a notification on another, and tapping it opens the right screen."
+        },
+        {
+          "id": "W6.6",
+          "title": "QR codes: shown to the traveller, scanned by staff, checked by the server",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "A handover only happens after the camera reads the right code."
+        },
+        {
+          "id": "W6.7",
+          "title": "Photos as evidence",
+          "repos": [
+            "customer",
+            "partner",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Seal, return and inspection photos are taken in the app and attached to the custody record."
+        },
+        {
+          "id": "W6.8",
+          "title": "Works with a bad connection",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "An offline banner, retries, and no duplicate actions after reconnecting."
+        },
+        {
+          "id": "W6.9",
+          "title": "Crash reporting and product analytics",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A crash and the booking funnel are visible in their dashboards once keys are set."
+        },
+        {
+          "id": "W6.10",
+          "title": "Phone polish: fonts bundled, keyboard, safe areas, status bar, Android back",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "No overlapping keyboard, clipped footer or dead back button."
+        },
+        {
+          "id": "W6.11",
+          "title": "Device-level end-to-end tests",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A scripted booking runs on an emulator in continuous integration."
+        },
+        {
+          "id": "W6.12",
+          "title": "Store builds",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "blocked",
+          "doneWhen": "Signed builds are in TestFlight and Play internal testing.",
+          "notes": "Needs the owner's Apple and Google developer accounts."
+        }
+      ]
+    },
+    {
+      "id": "W7",
+      "title": "Customer experience",
+      "goal": "Every screen the traveller sees is complete, clear at a stressful moment, and pleasant to use.",
+      "doneWhen": "The screen table in docs/audit/03-customer-app.md reads \"complete\" for every route.",
+      "tasks": [
+        {
+          "id": "W7.1",
+          "title": "Tab navigation with working back everywhere",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Tabs keep their state; back never dead-ends or leaves the app."
+        },
+        {
+          "id": "W7.2",
+          "title": "Home: draggable sheet, real search, locate me, map and list linked",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Searching a place moves the map; tapping a marker highlights its card."
+        },
+        {
+          "id": "W7.3",
+          "title": "Spot page: address, hours, gallery, rating breakdown, favourite",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Everything a traveller needs to choose a spot is on one page."
+        },
+        {
+          "id": "W7.4",
+          "title": "Booking: sizes, what-where-when summary, wallet credit, real times",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The review step shows the full order and the price never surprises."
+        },
+        {
+          "id": "W7.5",
+          "title": "Delivery: address step with place search and the right region",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A delivery cannot be booked without an address inside a served area."
+        },
+        {
+          "id": "W7.6",
+          "title": "Build-your-kit connected to booking",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Choosing rent or keep per piece ends in a real booking at the quoted price."
+        },
+        {
+          "id": "W7.7",
+          "title": "Booking detail: code, directions, the next step for each state",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each of the 15 states shows what is happening and what the traveller should do."
+        },
+        {
+          "id": "W7.8",
+          "title": "Return flow in the app",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The traveller can start a return, seal it with photos, choose a drop point and see the deposit released."
+        },
+        {
+          "id": "W7.9",
+          "title": "Bookings: upcoming, active, past; favourites",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The active booking is always first."
+        },
+        {
+          "id": "W7.10",
+          "title": "Tracking: arrival time, safe chat, tips with confirmation",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A failed message stays in the box; a tip needs one confirmation."
+        },
+        {
+          "id": "W7.11",
+          "title": "Profile: payment methods, addresses, notification settings, legal pages",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No row is a dead end."
+        },
+        {
+          "id": "W7.12",
+          "title": "Notifications open what they talk about",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Tapping a notification goes to its booking."
+        },
+        {
+          "id": "W7.13",
+          "title": "Guided tours anchored to the real screens",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each tour step highlights the control it describes."
+        },
+        {
+          "id": "W7.14",
+          "title": "Loading, empty and error states; an error boundary",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No blank screen, endless \"Loading…\" or crash on a bad link."
+        },
+        {
+          "id": "W7.15",
+          "title": "Accessibility",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Every control has a role and a label, targets are at least 44pt, contrast passes, overlays trap focus."
+        },
+        {
+          "id": "W7.16",
+          "title": "Push opt-in screen and first-launch polish",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Onboarding works offline and by swipe, and asks for notifications at the right moment."
+        }
+      ]
+    },
+    {
+      "id": "W8",
+      "title": "Languages",
+      "goal": "Every app speaks eight languages completely, including one written right to left.",
+      "doneWhen": "A test fails if any app has an untranslated string in English, Portuguese, Spanish, French, German, Italian, Dutch or Arabic.",
+      "tasks": [
+        {
+          "id": "W8.1",
+          "title": "One translation system for all apps, with plurals and variables",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "\"1 spot\" and \"13 spots\" are both right in every language."
+        },
+        {
+          "id": "W8.2",
+          "title": "Customer app fully translated",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No hard-coded text on any screen."
+        },
+        {
+          "id": "W8.3",
+          "title": "Provider apps fully translated",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "No hard-coded text on any screen."
+        },
+        {
+          "id": "W8.4",
+          "title": "Admin and internal-ops fully translated",
+          "repos": [
+            "admin",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Pages, tables, forms and messages, not only the menu."
+        },
+        {
+          "id": "W8.5",
+          "title": "Website and toolkit translated",
+          "repos": [
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "A language switch and translated page titles and descriptions."
+        },
+        {
+          "id": "W8.6",
+          "title": "Language follows the device, the tenant and the account",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "First launch uses the phone's language if the tenant offers it; the choice is remembered on the account."
+        },
+        {
+          "id": "W8.7",
+          "title": "Dates, numbers and money in the reader's format",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "No hand-built date or hard-coded locale."
+        },
+        {
+          "id": "W8.8",
+          "title": "Right-to-left layout",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Arabic mirrors layouts, icons and progress direction."
+        },
+        {
+          "id": "W8.9",
+          "title": "Backend text translated: notifications, e-mails, error messages",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A Portuguese traveller's notifications are in Portuguese."
+        },
+        {
+          "id": "W8.10",
+          "title": "Completeness test",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The build fails on a missing key in any of the eight languages."
+        }
+      ]
+    },
+    {
+      "id": "W9",
+      "title": "Design system and imagery",
+      "goal": "One visual language across all eight apps, with real imagery instead of placeholders.",
+      "doneWhen": "No hard-coded colour or random stock photo remains, and every app reads as the same product.",
+      "tasks": [
+        {
+          "id": "W9.1",
+          "title": "Complete token set: danger, warning, scrim, focus; no literals",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A search for a hex colour in screen code finds none."
+        },
+        {
+          "id": "W9.2",
+          "title": "Component library: buttons with every state, inputs, sheets, dialogs, toasts, skeletons",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Pressed, focused, disabled and loading states exist and are used."
+        },
+        {
+          "id": "W9.3",
+          "title": "Brand assets from the tenant: logo, icon, splash, favicon, fonts",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Changing a tenant's logo and font changes every app."
+        },
+        {
+          "id": "W9.4",
+          "title": "Curated image library for kits, tiers, items and spot types",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A licensed, consistent image set ships with the seed; no random placeholders."
+        },
+        {
+          "id": "W9.5",
+          "title": "Detail cards and sheets: kit contents, item detail, spot preview, brand story",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Tapping a tier or an item opens a rich card with images, contents and sizes."
+        },
+        {
+          "id": "W9.6",
+          "title": "Illustrations for empty states, onboarding and how-it-works",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "One illustration style; every empty state has one."
+        },
+        {
+          "id": "W9.7",
+          "title": "Motion: sheets, range selection, progress, press feedback, haptics",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Interactions feel physical and respect the reduce-motion setting."
+        },
+        {
+          "id": "W9.8",
+          "title": "Dark mode",
+          "repos": [
+            "customer",
+            "partner",
+            "driver",
+            "servicer",
+            "admin",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Every screen is designed for both themes."
+        },
+        {
+          "id": "W9.9",
+          "title": "Admin and web apps on the same components",
+          "repos": [
+            "admin",
+            "ops",
+            "website",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "Tables, forms, dialogs and charts come from one kit."
+        }
+      ]
+    },
+    {
+      "id": "W10",
+      "title": "Admin console and operations",
+      "goal": "An operator can run a market from the console without touching the database.",
+      "doneWhen": "A market created in the console is bookable in the customer app, staffed and stocked.",
+      "tasks": [
+        {
+          "id": "W10.1",
+          "title": "Works on a phone and a tablet",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "The menu collapses, tables scroll, nothing overlaps at 390pt."
+        },
+        {
+          "id": "W10.2",
+          "title": "Error, loading and not-found pages; visible failures",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A refused action shows a message and the page survives."
+        },
+        {
+          "id": "W10.3",
+          "title": "Money actions need confirmation and cannot repeat",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Refund, capture, release and settle ask for amount and reason and disable while pending."
+        },
+        {
+          "id": "W10.4",
+          "title": "Menu matches permissions; every route guarded",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "No role sees a page it cannot use."
+        },
+        {
+          "id": "W10.5",
+          "title": "Search, sort and filter on every table",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A reservation can be found by customer, status, date or code."
+        },
+        {
+          "id": "W10.6",
+          "title": "Forms that validate",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Bad coordinates, currencies, colours and amounts are caught before saving; money is typed in units, not cents."
+        },
+        {
+          "id": "W10.7",
+          "title": "Set up supply: spots, stock, kit units, sizes",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The console creates what travellers book; nodes and spots are one concept."
+        },
+        {
+          "id": "W10.8",
+          "title": "Set up people: providers, hosts, capabilities, home location",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A real driver, agent, host or inspector can be made operational without seed data."
+        },
+        {
+          "id": "W10.9",
+          "title": "Offers: discount codes, protection plans, add-ons, seasonal packs",
+          "repos": [
+            "admin",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each can be created, scheduled and retired from the console."
+        },
+        {
+          "id": "W10.10",
+          "title": "Safety desk: reports, moderation, disputes, protection claims",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Every report has an owner and an outcome."
+        },
+        {
+          "id": "W10.11",
+          "title": "Staff accounts: invite, roles, disable, end sessions",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Off-boarding takes one screen."
+        },
+        {
+          "id": "W10.12",
+          "title": "Bulk import of spots and stock",
+          "repos": [
+            "admin",
+            "customer",
+            "toolkit"
+          ],
+          "status": "todo",
+          "doneWhen": "The toolkit's export file loads in the console."
+        },
+        {
+          "id": "W10.13",
+          "title": "Personal workspace: saved views, column choice, density, theme, language, home widgets",
+          "repos": [
+            "admin",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Each staff member's console opens the way they left it."
+        },
+        {
+          "id": "W10.14",
+          "title": "Dashboards with real charts and date ranges",
+          "repos": [
+            "admin",
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "Bookings, revenue, use of stock, ratings and deposits over time, per market and currency."
+        },
+        {
+          "id": "W10.15",
+          "title": "White-label editor: logos, fonts, full preview of each app",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "An operator rebrands all apps from one page and sees it before saving."
+        },
+        {
+          "id": "W10.16",
+          "title": "Security headers, no open image proxy, no silent localhost",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A scan of the deployed console reports no missing header."
+        }
+      ]
+    },
+    {
+      "id": "W11",
+      "title": "Provider apps",
+      "goal": "Staff, couriers and inspectors can do their whole job in their app, with nothing faked.",
+      "doneWhen": "A booking is fulfilled, delivered, returned and inspected using only the apps.",
+      "tasks": [
+        {
+          "id": "W11.1",
+          "title": "Queues show the right work, nearest first, with the return side",
+          "repos": [
+            "partner",
+            "driver",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A started return can be found again; \"nearest\" is true."
+        },
+        {
+          "id": "W11.2",
+          "title": "Driver: where to collect, where to drop, accepted state",
+          "repos": [
+            "driver",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Each leg shows origin and destination and cannot be completed unaccepted."
+        },
+        {
+          "id": "W11.3",
+          "title": "Partner earnings from the real ledger",
+          "repos": [
+            "partner",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "The total equals the partner's payout rows."
+        },
+        {
+          "id": "W11.4",
+          "title": "Station: right location, inspection for the right role, visible mismatches",
+          "repos": [
+            "partner",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Nothing on the screen ends in \"forbidden\"."
+        },
+        {
+          "id": "W11.5",
+          "title": "Profile changes that save",
+          "repos": [
+            "partner",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Capabilities need approval and never erase the home location."
+        },
+        {
+          "id": "W11.6",
+          "title": "Confirmation on irreversible steps; visible failures; no double taps",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Complete, fail and pay-out actions confirm, show progress and report errors."
+        },
+        {
+          "id": "W11.7",
+          "title": "Chat safety and custody history in the provider apps",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "Staff can report and block, and see a kit's custody trail."
+        },
+        {
+          "id": "W11.8",
+          "title": "Partner payout account onboarding",
+          "repos": [
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "todo",
+          "doneWhen": "A provider connects a bank account from the app."
+        }
+      ]
+    },
+    {
+      "id": "W12",
+      "title": "Brand partnerships",
+      "goal": "Brands earn their place in the kits. Admission is curated; inside the approved set, brands compete for slots on quality as well as money.",
+      "doneWhen": "A brand applies, is approved, wins a slot for a season, and sees what it got for it.",
+      "tasks": [
+        {
+          "id": "W12.1",
+          "title": "Partnership model written down",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "docs/BRAND-PARTNERSHIPS.md explains admission, slots, scoring, contracts and why it is not an open auction."
+        },
+        {
+          "id": "W12.2",
+          "title": "Brand application and vetting",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A brand applies with products and terms; staff review, pilot, approve or decline, with reasons."
+        },
+        {
+          "id": "W12.3",
+          "title": "Placement slots by tier, category, market and season",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Each slot states what it is, what it reaches and its minimum terms."
+        },
+        {
+          "id": "W12.4",
+          "title": "Proposals and a quality-weighted award",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Approved brands propose for a slot; the award weighs traveller ratings, return condition and supply reliability alongside the offer."
+        },
+        {
+          "id": "W12.5",
+          "title": "Contracts and stock commitments",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "An award becomes a dated agreement with quantities, and the catalogue fills the slot with that brand."
+        },
+        {
+          "id": "W12.6",
+          "title": "Brand portal",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A brand manages products, proposals and stock, and sees only its own data."
+        },
+        {
+          "id": "W12.7",
+          "title": "What the brand got: reach, use, keep-rate, ratings, cost per kit",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A report per slot and season that the brand can export."
+        },
+        {
+          "id": "W12.8",
+          "title": "Billing and settlement for placements",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Placement fees and revenue shares are invoiced and reconciled."
+        },
+        {
+          "id": "W12.9",
+          "title": "Brand moments in the customer app",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A kit shows who supplied each piece, with a brand card and an offer to keep or buy."
+        }
+      ]
+    },
+    {
+      "id": "W13",
+      "title": "Distribution partners",
+      "goal": "Travellers reach a kit through the party they already trust at that moment: the airline that lost the bag, the insurer handling the claim, the hotel desk.",
+      "doneWhen": "A partner issues a voucher, the traveller redeems it for a kit, and the partner is billed.",
+      "tasks": [
+        {
+          "id": "W13.1",
+          "title": "Partner model written down",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "docs/DISTRIBUTION-PARTNERS.md covers airlines, insurers and hotels: who pays, what the traveller sees, how it settles."
+        },
+        {
+          "id": "W13.2",
+          "title": "Partner accounts and programmes",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A partner has programmes that define which kit, how many days, and whether the deposit is waived."
+        },
+        {
+          "id": "W13.3",
+          "title": "Vouchers: single-use, time-limited, tied to a reference",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A voucher cannot be guessed, reused or redeemed outside its programme."
+        },
+        {
+          "id": "W13.4",
+          "title": "Redemption in the booking flow",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A traveller with a voucher books without paying for what the partner covers."
+        },
+        {
+          "id": "W13.5",
+          "title": "Partner interface: issue, look up, cancel",
+          "repos": [
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A partner's system issues vouchers through an authenticated interface, with a link the traveller can open."
+        },
+        {
+          "id": "W13.6",
+          "title": "Partner console",
+          "repos": [
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "A partner sees vouchers issued, redeemed and their cost."
+        },
+        {
+          "id": "W13.7",
+          "title": "Partner billing",
+          "repos": [
+            "customer",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "Redeemed vouchers roll up into a statement per period."
+        },
+        {
+          "id": "W13.8",
+          "title": "Front-desk mode for hotels",
+          "repos": [
+            "partner",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A hotel desk hands a kit to a guest without the guest needing the app."
+        }
+      ]
+    },
+    {
+      "id": "W14",
+      "title": "Website, toolkit and internal-ops",
+      "goal": "The three web surfaces are honest, useful and consistent with the product.",
+      "doneWhen": "Each does what its own README says.",
+      "tasks": [
+        {
+          "id": "W14.1",
+          "title": "Website funnel that goes somewhere",
+          "repos": [
+            "website"
+          ],
+          "status": "todo",
+          "doneWhen": "Search leads to booking; no link points to \"#\"; Terms and Privacy exist."
+        },
+        {
+          "id": "W14.2",
+          "title": "Website proof is real or clearly a sample",
+          "repos": [
+            "website"
+          ],
+          "status": "todo",
+          "doneWhen": "No invented statistic, press mention or review is shown as fact."
+        },
+        {
+          "id": "W14.3",
+          "title": "Website findable and accessible",
+          "repos": [
+            "website"
+          ],
+          "status": "todo",
+          "doneWhen": "Pre-rendered pages, share images, sitemap, mobile menu, labelled inputs."
+        },
+        {
+          "id": "W14.4",
+          "title": "Rebranding the website is one file",
+          "repos": [
+            "website"
+          ],
+          "status": "todo",
+          "doneWhen": "No brand text or colour outside the brand configuration."
+        },
+        {
+          "id": "W14.5",
+          "title": "Revenue estimator uses the real fee engine",
+          "repos": [
+            "toolkit",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Its numbers equal the backend's for the same inputs, and every cost is shown."
+        },
+        {
+          "id": "W14.6",
+          "title": "Theme studio and data importer produce what the console accepts",
+          "repos": [
+            "toolkit",
+            "admin"
+          ],
+          "status": "todo",
+          "doneWhen": "An exported theme and an exported spot list both load in the console."
+        },
+        {
+          "id": "W14.7",
+          "title": "Internal-ops numbers that agree",
+          "repos": [
+            "ops",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Take rate, incidents and ratings come from the ledger and match the admin console."
+        },
+        {
+          "id": "W14.8",
+          "title": "Release console reads real versions",
+          "repos": [
+            "ops"
+          ],
+          "status": "todo",
+          "doneWhen": "It never proposes a version lower than the one published."
+        }
+      ]
+    },
+    {
+      "id": "W15",
+      "title": "Editions and distribution",
+      "goal": "The Rebound edition, the source bundle and the public demo are generated, current and clean.",
+      "doneWhen": "Rebound and Travel Rescue differ only by their brand pack, and nothing public reveals what it should not.",
+      "tasks": [
+        {
+          "id": "W15.1",
+          "title": "Rebound edition regenerated in parity",
+          "repos": [
+            "rebound",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "A comparison script reports no code difference outside the brand pack."
+        },
+        {
+          "id": "W15.2",
+          "title": "Rebound brand pack: catalogue, pricing, imagery, legal, pitch",
+          "repos": [
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "Everything specific to Rebound lives in its brand pack and nowhere else."
+        },
+        {
+          "id": "W15.3",
+          "title": "Source bundle regenerated by script",
+          "repos": [
+            "hub"
+          ],
+          "status": "todo",
+          "doneWhen": "Its manifest matches its contents and the live repositories."
+        },
+        {
+          "id": "W15.4",
+          "title": "Public demo rebuilt from current source with a clean bundle",
+          "repos": [
+            "demo",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "No old brand name, backend function name, internal id or third-party request the README does not mention."
+        },
+        {
+          "id": "W15.5",
+          "title": "Public demo history cleaned",
+          "repos": [
+            "demo"
+          ],
+          "status": "blocked",
+          "doneWhen": "No personal e-mail address or old brand in any reachable commit.",
+          "notes": "Needs a one-time bypass of the pull-request rule, since history can only be replaced by a forced push."
+        },
+        {
+          "id": "W15.6",
+          "title": "Production deployment and runbook",
+          "repos": [
+            "customer"
+          ],
+          "status": "blocked",
+          "doneWhen": "A production backend with backups, monitoring and a tested restore.",
+          "notes": "Needs a production Convex project."
+        },
+        {
+          "id": "W15.7",
+          "title": "Legal pages reviewed",
+          "repos": [
+            "customer",
+            "rebound"
+          ],
+          "status": "blocked",
+          "doneWhen": "Terms, Privacy, Kit Protection and Rescue Guarantee are signed off.",
+          "notes": "Needs a lawyer."
+        },
+        {
+          "id": "W15.8",
+          "title": "Screenshots, walkthroughs and READMEs refreshed for every app",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit",
+            "hub",
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "Every image and claim reflects the shipped product."
+        }
+      ]
+    }
+  ]
+}
