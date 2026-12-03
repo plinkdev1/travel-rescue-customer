@@ -3039,7 +3039,7 @@
             "demo",
             "rebound"
           ],
-          "status": "todo",
+          "status": "doing",
           "doneWhen": "Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all."
         },
         {
