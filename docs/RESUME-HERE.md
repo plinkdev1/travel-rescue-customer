@@ -48,7 +48,7 @@ Tooling added: `pnpm api --sync` (typed backend API with exact results, copied t
   `travel-rescue-website/docs/DESIGN-BRIEF.md`. Next: refine with the owner's feedback, Rebound-
   specific copy, legal pages, language switcher, store links. Review notes: `docs/REVIEW-FOR-FABLE.md`.
 - **Still to do in W21**: README overhaul in every repo of both editions (W21.8), business
-  documents (W21.9), pitch deck and concept PDFs (W21.10).
+  documents (W21.9), pitch deck and concept PDFs (W21.10) — the owner's story is in `docs/PITCH-BRIEF.md`.
 
 ## How to run things in a cloud session
 

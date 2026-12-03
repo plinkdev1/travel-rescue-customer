@@ -574,7 +574,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W21.7 | Website delivered as reviewable HTML | website | 🔄 In progress | A static build of each edition the owner can open, plus screenshots at phone and desktop widths. |
 | W21.8 | README overhaul in every repository (both editions) | customer, admin, partner, driver, servicer, ops, website, toolkit, hub, demo, rebound | ⏳ To do | Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all. |
 | W21.9 | Business documentation rebuilt | hub, rebound | ⏳ To do | Concept, business model, market, operations and partner documents rewritten for the current product. |
-| W21.10 | Pitch deck and concept PDFs rebuilt | hub, rebound | ⏳ To do | A designed deck and concept one-pagers for both editions, exported as PDF. |
+| W21.10 | Pitch deck and concept PDFs rebuilt | hub, rebound | ⏳ To do | A problem → solution → facilitation deck (refund-or-keep, brand tiers, fit with a locker and partner network) and concept one-pagers for both editions, exported as PDF, following docs/PITCH-BRIEF.md. |
 
 ## Repositories
 
