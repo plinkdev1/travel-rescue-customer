@@ -13,6 +13,7 @@
  *     security screens, settings, inbox, header, form pieces. Original: the
  *     partner repository. Copies: driver and servicer. What differs between the
  *     three apps lives in each one's `lib/app.ts`, which is never copied.
+ *     The admin console takes one file from the same original: `lib/errors.ts`.
  *
  * The typed backend API is a third copy with its own generator: `pnpm api --sync`.
  */
@@ -75,6 +76,9 @@ const PROVIDER_LAYER = {
   },
 };
 
+/** Pure helpers the admin console shares with the provider apps. */
+const CONSOLE_SHARED = { from: "travel-rescue-partner", to: "travel-rescue-admin", files: ["lib/errors.ts"] };
+
 const check = process.argv.includes("--check");
 const stale = [];
 let copied = 0;
@@ -117,6 +121,12 @@ if (!fs.existsSync(beside(PROVIDER_LAYER.from))) {
     for (const file of [...PROVIDER_LAYER.files, ...(PROVIDER_LAYER.onlyIn[repo] ?? [])]) {
       place(path.join(beside(PROVIDER_LAYER.from), file), path.join(beside(repo), file), `${repo}/${file}`);
     }
+  }
+}
+
+if (fs.existsSync(beside(CONSOLE_SHARED.from)) && fs.existsSync(beside(CONSOLE_SHARED.to))) {
+  for (const file of CONSOLE_SHARED.files) {
+    place(path.join(beside(CONSOLE_SHARED.from), file), path.join(beside(CONSOLE_SHARED.to), file), `${CONSOLE_SHARED.to}/${file}`);
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "title": "Travel Rescue / Rebound — development task log",
-  "updated": "2026-11-20",
+  "updated": "2026-12-03",
   "intro": "The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for \"done\". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.",
   "repos": {
     "customer": "travel-rescue-customer — customer app, backend, shared packages",
@@ -538,8 +538,13 @@
           "repos": [
             "admin"
           ],
-          "status": "todo",
-          "doneWhen": "Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded."
+          "status": "done",
+          "doneWhen": "Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded.",
+          "notes": "Real sign-in; every page behind a session and its permission (lib/routes.ts), never role names; owners invite from Users & access; money actions confirm first. Verified in a browser: 17 checks (e2e/live/admin.cjs). Open: phone-width layout; a few catalogue forms still use loose types.",
+          "done": {
+            "date": "2026-12-03",
+            "version": "admin 0.15.0"
+          }
         },
         {
           "id": "W1.22",

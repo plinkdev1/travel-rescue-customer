@@ -5,7 +5,7 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-11-20** · **27 of 253 tasks done (11%)** · 5 in progress · 215 to do · 6 waiting on the owner
+**Updated 2026-12-03** · **28 of 253 tasks done (11%)** · 5 in progress · 214 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
@@ -20,7 +20,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 - ⏳ **F.8** Linter and formatter on every repository
 - ⏳ **F.9** Documents state what exists
 - ⏳ **F.10** Rule modules import no database code
-- ⏳ **W1.21** Admin console on the new sign-in
+- ⏳ **W1.22** Internal-ops console behind staff sign-in
 
 ## Waiting on the owner
 
@@ -45,7 +45,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | # | Workstream | Done | Progress |
 |---|---|---|---|
 | F | [Foundations and hygiene](#f--foundations-and-hygiene) | 5/10 | 50% |
-| W1 | [Identity and access](#w1--identity-and-access) | 20/23 | 87% |
+| W1 | [Identity and access](#w1--identity-and-access) | 21/23 | 91% |
 | W2 | [Money and state](#w2--money-and-state) | 0/25 | 0% |
 | W3 | [Payments on Stripe Connect](#w3--payments-on-stripe-connect) | 0/13 | 0% |
 | W4 | [One source of truth](#w4--one-source-of-truth) | 0/6 | 0% |
@@ -93,7 +93,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** The 38 attack tests no longer succeed, and no public function accepts an identity as an argument.
 
-**Progress.** 20 of 23 done · 1 in progress · 2 to do · 0 waiting on the owner
+**Progress.** 21 of 23 done · 1 in progress · 1 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W1.18 | Platform metrics behind a staff session | customer, ops | 🔄 In progress | The metrics query refuses without a staff session holding the analytics permission. _Backend refuses without a platform staff session (tested). The ops console still has to sign in._ |
 | W1.19 | Customer app: sign-in, sign-up, guarded routes, safe session storage | customer | ✅ Done | Signed-out visitors can browse and quote; booking asks them to sign in; an expired session returns them to sign-in. _34 browser checks: apps/customer/e2e/live/journey.cjs_ Done 2026-11-20 — customer 0.64.0-dev.6 (feature branch; released with 0.64.0) |
 | W1.20 | Provider apps on the new sign-in | partner, driver, servicer | ✅ Done | Each app requires a session for every screen and sends no identity arguments. _Every screen sits behind a session gate; the typed API has no identity arguments left to send. Verified in a browser: partner 59 checks, driver 31, servicer 32 (e2e/live)._ Done 2026-11-20 — partner 0.10.0 · driver 0.9.0 · servicer 0.9.0 |
-| W1.21 | Admin console on the new sign-in | admin | ⏳ To do | Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded. |
+| W1.21 | Admin console on the new sign-in | admin | ✅ Done | Access follows permissions, not role names; an owner can enter; a merchant sees only what the backend allows; every route is guarded. _Real sign-in; every page behind a session and its permission (lib/routes.ts), never role names; owners invite from Users & access; money actions confirm first. Verified in a browser: 17 checks (e2e/live/admin.cjs). Open: phone-width layout; a few catalogue forms still use loose types._ Done 2026-12-03 — admin 0.15.0 |
 | W1.22 | Internal-ops console behind staff sign-in | ops | ⏳ To do | The console shows nothing until a platform staff member signs in. |
 | W1.23 | Attack tests adopted as regression tests | customer | ✅ Done | All 38 run in the normal suite and assert that the attack is refused. Done 2026-11-20 — customer 0.64.0-dev.5 (feature branch; released with 0.64.0) |
 

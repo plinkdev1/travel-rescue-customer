@@ -25,7 +25,7 @@ export type Catalogue = {
   // Admin: nodes, catalogue, custody, protection, deployment. Missing locales fall back to EN.
   aNodes?: string; aCatalogue?: string; aCustody?: string; aProtection?: string; aDeployment?: string;
   aCatalogueManage?: string;
-} & Partial<AccountStrings> & Partial<WorkStrings>;
+} & Partial<AccountStrings> & Partial<WorkStrings> & Partial<ConsoleStrings>;
 
 /**
  * Sign-in, account and error messages. English only for now: every other locale
@@ -348,6 +348,37 @@ export const workEn = {
 
 export type WorkStrings = { [K in keyof typeof workEn]: string };
 
+/**
+ * The admin console: sign-in, the screens for an account without access, and
+ * the account page. English only for now, like `accountEn`.
+ * Tokens: {email}, {page}, {brand}.
+ */
+export const consoleEn = {
+  co_signInTitle: "Sign in to the console",
+  co_signInSubtitle: "Bookings, people, money and settings — in one place.",
+  co_createSubtitle: "Use the address you were invited with. We'll e-mail you a link to confirm it.",
+  co_createNote: "Access to the console comes from an invitation. Once your account exists, the invitation appears here to accept.",
+  co_demoAs_admin: "Try the demo as an administrator",
+  co_demoAs_merchant: "Try the demo as a brand partner",
+  co_demoNote: "No account needed — opens a shared demo account. Anything that would affect other visitors is switched off.",
+  co_noAccessTitle: "No access to the console yet",
+  co_noAccessBody: "{email} is signed in, but hasn't been given a role in the console. An owner can invite this address from Users & access.",
+  co_forbiddenTitle: "This page isn't part of your role",
+  co_forbiddenBody: "Your role doesn't include {page}. Ask an owner if you need it.",
+  co_goTo: "Go to {page}",
+  co_account: "Your account",
+  co_accountSubtitle: "Your details, how you sign in, and where you are signed in.",
+  co_console: "Console",
+  co_group_operations: "Operations",
+  co_group_catalogue: "Catalogue",
+  co_group_money: "Money",
+  co_group_people: "People",
+  co_group_platform: "Platform",
+  co_signOut: "Sign out",
+} as const;
+
+export type ConsoleStrings = { [K in keyof typeof consoleEn]: string };
+
 const en: Catalogue = {
   continue: "Continue", skip: "Skip", getStarted: "Get started", save: "Save", cancel: "Cancel", seeAll: "See all", gotIt: "Got it",
   navSearch: "Search", navDelivery: "Delivery", navBookings: "Bookings", navProfile: "Profile",
@@ -367,6 +398,7 @@ const en: Catalogue = {
   aCatalogueManage: "Tiers & add-ons",
   ...accountEn,
   ...workEn,
+  ...consoleEn,
 };
 
 const es: Catalogue = {

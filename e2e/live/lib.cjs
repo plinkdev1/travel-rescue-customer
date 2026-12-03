@@ -54,12 +54,12 @@ function linkFor(email) {
  * Open the app in a phone-sized browser window.
  * `storageKey` + `preferences` skip the first-run introduction when given.
  */
-async function open({ name, url, shotsDir, storageKey, preferences }) {
+async function open({ name, url, shotsDir, storageKey, preferences, viewport }) {
   assertLocalBackend();
   const shots = process.env.E2E_SHOTS_DIR ?? shotsDir ?? path.join(__dirname, "screenshots", name);
   fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const context = await browser.newContext({ viewport: viewport ?? { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   const errors = [];
   const watch = (p) => {
