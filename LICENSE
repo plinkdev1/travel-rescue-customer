@@ -1,60 +1,33 @@
-Travel Rescue — Proprietary Software License
+Proprietary — All Rights Reserved
 
-Copyright © 2026 [Developer]. All rights reserved.
+Copyright (c) 2026 plinkdev1 (https://github.com/plinkdev1). All rights reserved.
 
-This repository and all of its contents — source code, configuration,
-documentation, designs, and associated materials (the "Software") — were
-developed by [Developer] ("Licensor") and delivered to [Client] ("Licensee")
-under the engagement between the parties.
+This repository and everything in it — source code, configuration, documentation,
+designs, images and other materials (the "Software") — is a proof of concept,
+made available for the sole purpose of evaluating its author's work.
 
-1. Ownership of intellectual property.
-   All right, title, and interest in and to the Software, including all
-   intellectual-property rights, are and remain the exclusive property of
-   [Developer]. This license transfers no ownership.
+You may view the Software and run it privately to evaluate it.
 
-2. License grant to [Client].
-   Subject to this license, [Developer] grants [Client] a perpetual,
-   irrevocable, worldwide, royalty-free, non-exclusive license to use, host,
-   run, modify, create derivative works of, and deploy the Software for
-   [Client]'s own business purposes, including operating it as a commercial
-   service for [Client]'s end users.
+You may not, without the author's prior written permission:
+  - copy, modify, merge, publish, distribute, sublicense or sell the Software or
+    any part of it;
+  - deploy or operate it, or any derivative of it, for any commercial or
+    production purpose;
+  - use it, or any part of it, to build a product or service.
 
-3. Your deployment and your data.
-   [Client]'s own deployment, configuration, tenant content, branding,
-   end-user and customer data, and third-party account credentials are owned
-   by [Client]. Nothing in this license grants [Developer] any rights in
-   [Client]'s data.
+No licence or other right is granted by implication, estoppel or otherwise,
+except as stated above.
 
-4. Restrictions.
-   Except as granted above, [Client] shall not redistribute or resell the
-   Software's source code as a stand-alone development template or competing
-   toolkit, nor remove this notice, without [Developer]'s prior written
-   consent. (Exclusivity, resale, and white-label resale rights, if any, are
-   as set out in the parties' separate agreement.)
+Brand names shown inside the product (for example "Núa Basics", "Vesta",
+"Lumen Care") are fictional stand-ins. Payment-scheme marks and other
+third-party marks belong to their respective owners and are used only to show
+accepted payment methods. Third-party open-source components remain under
+their own licences.
 
-5. Third-party components.
-   The Software includes open-source components licensed by their respective
-   authors under their own terms, and integrates third-party services (e.g.
-   Convex, Lemon Squeezy / Stripe, Google Maps, Resend, Expo). Use of those
-   components and services is governed by their respective licenses and terms.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
 
-6. No warranty.
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
-
-7. Limitation of liability.
-   TO THE MAXIMUM EXTENT PERMITTED BY LAW, [Developer] SHALL NOT BE LIABLE FOR
-   ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM THE
-   SOFTWARE. ANY LIABILITY IS LIMITED AS SET OUT IN THE PARTIES' SEPARATE
-   SERVICES AGREEMENT.
-
-8. Support.
-   This license does not include maintenance, support, or updates. Ongoing
-   support is available only under a separate, optional agreement. See
-   docs/OWNERSHIP.md.
-
-— — —
-This document is a plain-language template provided for convenience and is not
-legal advice. The parties should have it reviewed by counsel and aligned with
-their signed agreement before relying on it.
+Permission requests: contact the author through https://github.com/plinkdev1.
