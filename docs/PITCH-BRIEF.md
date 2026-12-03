@@ -80,3 +80,28 @@ finished company and not a pitch to fund a separate brand.
   Export to PDF, in both editions (Travel Rescue and Rebound).
 - Concept one-pagers: traveller, partner and brand, as PDF.
 - Use the site's imagery and type so deck and website read as one brand.
+
+## 7. The owner's additions (3 December) — each one gets space in the decks
+
+- **Not only airports.** Airline figures are the measurable floor, not the market: bags are
+  also stolen in the street, lost to scams, dropped in the water, left on trains. Those causes
+  are real and largely uncounted — say so, and size them as an upside, not as a claimed number.
+- **Brands are the main game.** Brands pay upfront fees and costs to be *the* clothes and
+  equipment in the kits, tier by tier — and can supply the items outright under contract, so
+  the kits arrive with little stock cost to the operator.
+- **Nothing is wasted.** Anything returned that cannot be reused or repurposed goes to
+  charities and recycling flows — a cleaner story for brands and for cities.
+- **Hotels and hostels gain a product.** The partner network is mostly hotels, hostels and
+  shops, not lockers: holding kits gives them packages to hand out and deliver, and gives the
+  network a reason to add self-service lockers.
+- **Drivers get well-paid jobs.** One or two scheduled, high-value pickups a day are worth
+  having for ride-hailing and courier drivers — which opens direct partnerships with Uber,
+  Bolt and the like instead of building a fleet.
+- **Airlines and insurers are the bigger prize.** Under the Montreal Convention airlines
+  already owe delayed passengers interim expenses: "we hand your passenger a kit within twenty
+  minutes" can replace a cash claim and a complaint — a B2B contract with volume. Put it in the
+  prospects.
+- **Airports and airlines open the door to airside space.** As partners they can push handlers
+  and lockers into the airports themselves, far faster than a startup could alone.
+- **The flywheel.** More kits on shelves → more rescues → more brands paying for placement →
+  more partners and drivers earning → more locations and lockers → more rescues.
