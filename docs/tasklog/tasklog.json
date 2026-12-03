@@ -2940,6 +2940,129 @@
           "doneWhen": "Staff turn a listed app on or off per place and see when its listing was last read."
         }
       ]
+    },
+    {
+      "id": "W21",
+      "title": "Brand, websites and the story we tell",
+      "goal": "The proof of concept looks and reads like a product: both brands have a refined identity, both marketing sites are modern and complete, every README is a showcase, and the business material is rebuilt.",
+      "doneWhen": "A reviewer who opens either site, any repository or the pitch deck sees a consistent, current, professional brand.",
+      "tasks": [
+        {
+          "id": "W21.1",
+          "title": "Design brief from the chosen theme reference",
+          "repos": [
+            "website"
+          ],
+          "status": "done",
+          "doneWhen": "A written spec of layout, motion, type, cards, modals and pages, adapted to rental kits; no copied assets or copy.",
+          "done": {
+            "date": "2026-12-03",
+            "version": "website-0.6.0"
+          }
+        },
+        {
+          "id": "W21.2",
+          "title": "Brand identity refresh: Travel Rescue and Rebound",
+          "repos": [
+            "website",
+            "rebound",
+            "customer"
+          ],
+          "status": "todo",
+          "doneWhen": "Wordmarks, colour and type for both brands, tokens shared with the apps, written into the brand kits."
+        },
+        {
+          "id": "W21.3",
+          "title": "Photography library",
+          "repos": [
+            "website",
+            "rebound"
+          ],
+          "status": "done",
+          "doneWhen": "Realistic, on-brand images of travellers, kits, partners and cities, generated and stored with the sites, brand-neutral so both editions share them.",
+          "notes": "First 15 images generated in Figma and stored in travel-rescue-website/public/img.",
+          "done": {
+            "date": "2026-12-03",
+            "version": "website-0.6.0"
+          }
+        },
+        {
+          "id": "W21.4",
+          "title": "Travel Rescue website: home",
+          "repos": [
+            "website"
+          ],
+          "status": "doing",
+          "doneWhen": "Hero carousel, kit shelf, story, product moments, reviews, social wall, newsletter modal, footer — responsive, with motion that respects reduced-motion."
+        },
+        {
+          "id": "W21.5",
+          "title": "Travel Rescue website: inner pages",
+          "repos": [
+            "website"
+          ],
+          "status": "doing",
+          "doneWhen": "Kit detail, how it works, partners, cities, about, contact, FAQ — all reachable and complete."
+        },
+        {
+          "id": "W21.6",
+          "title": "Rebound edition of the website",
+          "repos": [
+            "website",
+            "rebound"
+          ],
+          "status": "doing",
+          "doneWhen": "The same site built from the Rebound brand config, with no Travel Rescue string or colour left."
+        },
+        {
+          "id": "W21.7",
+          "title": "Website delivered as reviewable HTML",
+          "repos": [
+            "website"
+          ],
+          "status": "doing",
+          "doneWhen": "A static build of each edition the owner can open, plus screenshots at phone and desktop widths."
+        },
+        {
+          "id": "W21.8",
+          "title": "README overhaul in every repository (both editions)",
+          "repos": [
+            "customer",
+            "admin",
+            "partner",
+            "driver",
+            "servicer",
+            "ops",
+            "website",
+            "toolkit",
+            "hub",
+            "demo",
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all."
+        },
+        {
+          "id": "W21.9",
+          "title": "Business documentation rebuilt",
+          "repos": [
+            "hub",
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "Concept, business model, market, operations and partner documents rewritten for the current product."
+        },
+        {
+          "id": "W21.10",
+          "title": "Pitch deck and concept PDFs rebuilt",
+          "repos": [
+            "hub",
+            "rebound"
+          ],
+          "status": "todo",
+          "doneWhen": "A designed deck and concept one-pagers for both editions, exported as PDF."
+        }
+      ]
     }
   ]
 }

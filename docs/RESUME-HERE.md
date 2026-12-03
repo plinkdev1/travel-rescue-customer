@@ -40,14 +40,15 @@ Tooling added: `pnpm api --sync` (typed backend API with exact results, copied t
    by place (W17) → identity verification, Sumsub first (W16) + payments (W3) → storage vertical
    (W19) → super-app listing (W20) → handbook (W18) as each lands.
 
-## New owner requests (December) — not started
+## New owner requests (December) — in progress (workstream W21)
 
-- **Website / marketing / demo sites of Travel Rescue and Rebound**: full overhaul in a modern,
-  Shopify-template style, with effects, better typography and wordmarks (reuse and improve the
-  existing logos), and realistic on-brand imagery of people for cards, sections and modals (via
-  Figma). The owner will share a handoff of their working methods and the templates they like —
-  **wait for those before designing.** Best done with the stronger model.
-- Add these as tasks to `docs/tasklog/tasklog.json` (new workstream) when work starts.
+- **Websites (W21.1–W21.7)**: first full pass built — both editions, nine pages, 21 generated
+  images, reviewable from disk (`docs/previews/website-preview-2026-12-03.zip`, git-ignored).
+  Reference: the owner chose the COCO commerce theme; its patterns are written up in
+  `travel-rescue-website/docs/DESIGN-BRIEF.md`. Next: refine with the owner's feedback, Rebound-
+  specific copy, legal pages, language switcher, store links. Review notes: `docs/REVIEW-FOR-FABLE.md`.
+- **Still to do in W21**: README overhaul in every repo of both editions (W21.8), business
+  documents (W21.9), pitch deck and concept PDFs (W21.10).
 
 ## How to run things in a cloud session
 

@@ -5,7 +5,7 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-12-03** · **28 of 253 tasks done (11%)** · 5 in progress · 214 to do · 6 waiting on the owner
+**Updated 2026-12-03** · **30 of 263 tasks done (11%)** · 9 in progress · 218 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
@@ -16,6 +16,10 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 - 🔄 **W4.2** Shared kit for the provider apps
 - 🔄 **W7.5** Delivery: address step with place search and the right region
 - 🔄 **W11.6** Confirmation on irreversible steps; visible failures; no double taps
+- 🔄 **W21.4** Travel Rescue website: home
+- 🔄 **W21.5** Travel Rescue website: inner pages
+- 🔄 **W21.6** Rebound edition of the website
+- 🔄 **W21.7** Website delivered as reviewable HTML
 - ⏳ **F.7** Continuous integration on every repository
 - ⏳ **F.8** Linter and formatter on every repository
 - ⏳ **F.9** Documents state what exists
@@ -65,6 +69,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W18 | [Handbook for clients](#w18--handbook-for-clients) | 0/13 | 0% |
 | W19 | [Luggage-storage vertical](#w19--luggage-storage-vertical) | 0/12 | 0% |
 | W20 | [Listing in the Plink super-app](#w20--listing-in-the-plink-super-app) | 0/6 | 0% |
+| W21 | [Brand, websites and the story we tell](#w21--brand-websites-and-the-story-we-tell) | 2/10 | 20% |
 
 ## F — Foundations and hygiene
 
@@ -549,6 +554,27 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W20.4 | Partner apps in the super-app backend | plink | ⏳ To do | A registry of listed apps, read from their listing on a schedule, with a switch per place. |
 | W20.5 | Tile in the super-app | plink | ⏳ To do | The rider prototype shows listed apps where both switches are on; tapping opens the store or the website. |
 | W20.6 | Switch in the super-app console | plink | ⏳ To do | Staff turn a listed app on or off per place and see when its listing was last read. |
+
+## W21 — Brand, websites and the story we tell
+
+**Goal.** The proof of concept looks and reads like a product: both brands have a refined identity, both marketing sites are modern and complete, every README is a showcase, and the business material is rebuilt.
+
+**Finished when.** A reviewer who opens either site, any repository or the pitch deck sees a consistent, current, professional brand.
+
+**Progress.** 2 of 10 done · 4 in progress · 4 to do · 0 waiting on the owner
+
+| ID | Task | Repositories | Status | Done when |
+|---|---|---|---|---|
+| W21.1 | Design brief from the chosen theme reference | website | ✅ Done | A written spec of layout, motion, type, cards, modals and pages, adapted to rental kits; no copied assets or copy. Done 2026-12-03 — website-0.6.0 |
+| W21.2 | Brand identity refresh: Travel Rescue and Rebound | website, rebound, customer | ⏳ To do | Wordmarks, colour and type for both brands, tokens shared with the apps, written into the brand kits. |
+| W21.3 | Photography library | website, rebound | ✅ Done | Realistic, on-brand images of travellers, kits, partners and cities, generated and stored with the sites, brand-neutral so both editions share them. _First 15 images generated in Figma and stored in travel-rescue-website/public/img._ Done 2026-12-03 — website-0.6.0 |
+| W21.4 | Travel Rescue website: home | website | 🔄 In progress | Hero carousel, kit shelf, story, product moments, reviews, social wall, newsletter modal, footer — responsive, with motion that respects reduced-motion. |
+| W21.5 | Travel Rescue website: inner pages | website | 🔄 In progress | Kit detail, how it works, partners, cities, about, contact, FAQ — all reachable and complete. |
+| W21.6 | Rebound edition of the website | website, rebound | 🔄 In progress | The same site built from the Rebound brand config, with no Travel Rescue string or colour left. |
+| W21.7 | Website delivered as reviewable HTML | website | 🔄 In progress | A static build of each edition the owner can open, plus screenshots at phone and desktop widths. |
+| W21.8 | README overhaul in every repository (both editions) | customer, admin, partner, driver, servicer, ops, website, toolkit, hub, demo, rebound | ⏳ To do | Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all. |
+| W21.9 | Business documentation rebuilt | hub, rebound | ⏳ To do | Concept, business model, market, operations and partner documents rewritten for the current product. |
+| W21.10 | Pitch deck and concept PDFs rebuilt | hub, rebound | ⏳ To do | A designed deck and concept one-pagers for both editions, exported as PDF. |
 
 ## Repositories
 
