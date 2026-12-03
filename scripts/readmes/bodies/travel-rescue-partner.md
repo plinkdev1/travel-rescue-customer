@@ -18,11 +18,13 @@ receive a copy (`pnpm shared` in the canonical repo); what differs per app is in
 
 ## Screens
 
-| Queue | A live reservation | Walk-in rental |
-|:---:|:---:|:---:|
-| <img src="./docs/screenshots/02-queue.png" width="230" alt="Queue of reservations, nearest first" /> | <img src="./docs/screenshots/03-job.png" width="230" alt="Reservation with route, map and chat" /> | <img src="./docs/screenshots/08-walkin.png" width="230" alt="Renting a kit to a walk-in traveller" /> |
-| **Earnings** | **Settings** | **Inbox** |
-| <img src="./docs/screenshots/04-earnings.png" width="230" alt="Earnings" /> | <img src="./docs/screenshots/05-settings.png" width="230" alt="Settings: Maps or Waze" /> | <img src="./docs/screenshots/06-notifications.png" width="230" alt="Notifications" /> |
+Captured from the live app against a local backend by its browser journey (59 of 59 checks).
+
+| Sign in | Invitation | Queue | Station |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/sign-in.png" width="200" alt="Sign in to work, with demo entry points" /> | <img src="./docs/screenshots/invitation.png" width="200" alt="Accepting an invitation" /> | <img src="./docs/screenshots/queue.png" width="200" alt="Queue of reservations" /> | <img src="./docs/screenshots/station.png" width="200" alt="Station: kits to hand over, sealed" /> |
+| **Seal check refused** | **Walk-in rental** | **Nearest hand-over point** | **Settings** |
+| <img src="./docs/screenshots/seal-refused.png" width="200" alt="A seal number that does not match is refused" /> | <img src="./docs/screenshots/walk-in.png" width="200" alt="Walk-in rental with a pickup code" /> | <img src="./docs/screenshots/choose-point.png" width="200" alt="Choosing the nearest point" /> | <img src="./docs/screenshots/settings.png" width="200" alt="Settings" /> |
 
 ## Run it
 

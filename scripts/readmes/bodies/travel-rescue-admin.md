@@ -17,15 +17,17 @@ their permissions, in the browser and again on the server.
 
 ## Screens
 
-![Overview](./docs/screenshots/01-overview.png)
+Captured from the live console against a local backend by its browser journey (17 of 17 checks).
 
-| Reservations | Payments |
+![Overview](./docs/screenshots/overview-live.png)
+
+| Sign in | Users and invitations |
 |:---:|:---:|
-| ![Reservations](./docs/screenshots/02-reservations.png) | ![Payments — one provider at a time](./docs/screenshots/04-payments.png) |
-| **Users and invitations** | **Brand portal** |
-| ![Users and invitations](./docs/screenshots/12-users.png) | ![Brand portal](./docs/screenshots/13-brand-portal.png) |
-| **White-label theme** | **Markets** |
-| ![White-label theme](./docs/screenshots/07-white-label.png) | ![Markets and geofences](./docs/screenshots/08-markets.png) |
+| ![Sign in to the console](./docs/screenshots/sign-in.png) | ![Users and invitations](./docs/screenshots/users-invitations.png) |
+| **A refund, confirmed first** | **Payments — one provider at a time** |
+| ![Refund confirmation](./docs/screenshots/refund-confirm.png) | ![Payments](./docs/screenshots/04-payments.png) |
+| **Brand portal** | **White-label theme** |
+| ![Brand portal](./docs/screenshots/13-brand-portal.png) | ![White-label theme](./docs/screenshots/07-white-label.png) |
 
 ## Run it
 

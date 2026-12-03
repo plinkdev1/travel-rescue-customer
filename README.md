@@ -6,7 +6,7 @@
 
 **Find a sealed kit nearby or have it delivered, book it, follow it, hand it back. This repo also owns the one Convex backend every other app talks to.**
 
-![version](https://img.shields.io/badge/version-0.64.0--dev.7-FF5A1F)
+![version](https://img.shields.io/badge/version-0.64.0--dev.8-FF5A1F)
 ![status](https://img.shields.io/badge/status-proof%20of%20concept-141414)
 ![role](https://img.shields.io/badge/role-Canonical%20%C2%B7%20Expo%20%2B%20Convex-6B6862)
 ![backend tests](https://img.shields.io/badge/backend%20tests-279%20tests-1E8A5F)
@@ -53,13 +53,16 @@ The canonical repository. It holds three things:
 
 ## Screens
 
-| Map home | Rescue point | Choose dates |
+| Map home | Rescue point | Choose a kit |
 |:---:|:---:|:---:|
-| <img src="./docs/screenshots/02-home.png" width="230" alt="Map of nearby rescue points" /> | <img src="./docs/screenshots/03-spot-detail.png" width="230" alt="A rescue point with kits in stock" /> | <img src="./docs/screenshots/04-book-dates.png" width="230" alt="Date range picker" /> |
-| **Choose a kit** | **Review and pay** | **Delivery** |
-| <img src="./docs/screenshots/05-book-tier.png" width="230" alt="Kit tiers" /> | <img src="./docs/screenshots/06-book-review.png" width="230" alt="Booking summary" /> | <img src="./docs/screenshots/09-delivery.png" width="230" alt="Delivery option" /> |
-| **Follow the sealed kit** | **Rate it** | **16 languages** |
-| <img src="./docs/screenshots/13-track.png" width="230" alt="Custody and seal trail" /> | <img src="./docs/screenshots/14-rate.png" width="230" alt="Rating" /> | <img src="./docs/screenshots/16-languages.png" width="230" alt="Language picker" /> |
+| <img src="./docs/screenshots/02-home.png" width="230" alt="Map of nearby rescue points" /> | <img src="./docs/screenshots/03-spot-detail.png" width="230" alt="A rescue point with kits in stock" /> | <img src="./docs/screenshots/05-book-tier.png" width="230" alt="Kit tiers" /> |
+| **Sign in** | **Review and pay** | **Where you'll return it** |
+| <img src="./docs/screenshots/sign-in.png" width="230" alt="Sign in or create an account" /> | <img src="./docs/screenshots/review.png" width="230" alt="Booking summary with a discount code" /> | <img src="./docs/screenshots/delivery-return.png" width="230" alt="Choose where to return the kit" /> |
+| **Your bookings** | **Sign-in and security** | **Follow the sealed kit** |
+| <img src="./docs/screenshots/bookings.png" width="230" alt="Bookings" /> | <img src="./docs/screenshots/security.png" width="230" alt="Password and signed-in devices" /> | <img src="./docs/screenshots/13-track.png" width="230" alt="Custody and seal trail" /> |
+
+The second and third rows were captured from the live app against a local backend by its
+browser journey (34 of 34 checks).
 
 ## Inside the backend
 

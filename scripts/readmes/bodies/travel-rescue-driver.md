@@ -14,9 +14,11 @@ The courier's app. Couriers are invited, sign in, and work legs:
 
 ## Screens
 
-| Available legs | A leg | Earnings | Settings |
-|:---:|:---:|:---:|:---:|
-| <img src="./docs/screenshots/02-queue.png" width="200" alt="Available legs" /> | <img src="./docs/screenshots/03-leg.png" width="200" alt="Leg with map, navigation and chat" /> | <img src="./docs/screenshots/04-earnings.png" width="200" alt="Earnings" /> | <img src="./docs/screenshots/05-settings.png" width="200" alt="Settings: Maps or Waze" /> |
+Captured from the live app against a local backend by its browser journey (31 of 31 checks).
+
+| Sign in | Available legs | A leg and its pay | Leg complete | Earnings |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/sign-in.png" width="170" alt="Sign in to work" /> | <img src="./docs/screenshots/legs.png" width="170" alt="Available legs" /> | <img src="./docs/screenshots/leg.png" width="170" alt="A leg with its pay breakdown" /> | <img src="./docs/screenshots/leg-complete.png" width="170" alt="Leg complete" /> | <img src="./docs/screenshots/earnings.png" width="170" alt="Earnings" /> |
 
 ## Run it
 

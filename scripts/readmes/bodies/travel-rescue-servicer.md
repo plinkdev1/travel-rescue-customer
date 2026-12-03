@@ -11,9 +11,11 @@ The app for service partners — the people who make a returned kit ready to go 
 
 ## Screens
 
-| Service queue | Inspect and decide | Earnings | Settings |
-|:---:|:---:|:---:|:---:|
-| <img src="./docs/screenshots/02-queue.png" width="200" alt="Queue of returned kits" /> | <img src="./docs/screenshots/03-job.png" width="200" alt="Inspection with outcome" /> | <img src="./docs/screenshots/04-earnings.png" width="200" alt="Earnings" /> | <img src="./docs/screenshots/05-settings.png" width="200" alt="Settings" /> |
+Captured from the live app against a local backend by its browser journey (32 of 32 checks).
+
+| Sign in | Service queue | A service job | Quality control | Earnings |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/sign-in.png" width="170" alt="Sign in to work" /> | <img src="./docs/screenshots/queue.png" width="170" alt="Queue of returned kits" /> | <img src="./docs/screenshots/job.png" width="170" alt="A job with its outcome" /> | <img src="./docs/screenshots/quality-control.png" width="170" alt="Quality control at the hub" /> | <img src="./docs/screenshots/earnings.png" width="170" alt="Earnings" /> |
 
 ## Run it
 

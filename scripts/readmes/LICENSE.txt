@@ -1,0 +1,33 @@
+Proprietary — All Rights Reserved
+
+Copyright (c) 2026 plinkdev1 (https://github.com/plinkdev1). All rights reserved.
+
+This repository and everything in it — source code, configuration, documentation,
+designs, images and other materials (the "Software") — is a proof of concept,
+made available for the sole purpose of evaluating its author's work.
+
+You may view the Software and run it privately to evaluate it.
+
+You may not, without the author's prior written permission:
+  - copy, modify, merge, publish, distribute, sublicense or sell the Software or
+    any part of it;
+  - deploy or operate it, or any derivative of it, for any commercial or
+    production purpose;
+  - use it, or any part of it, to build a product or service.
+
+No licence or other right is granted by implication, estoppel or otherwise,
+except as stated above.
+
+Brand names shown inside the product (for example "Núa Basics", "Vesta",
+"Lumen Care") are fictional stand-ins. Payment-scheme marks and other
+third-party marks belong to their respective owners and are used only to show
+accepted payment methods. Third-party open-source components remain under
+their own licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+Permission requests: contact the author through https://github.com/plinkdev1.
