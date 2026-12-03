@@ -6,8 +6,7 @@
 
 **Find a sealed kit nearby or have it delivered, book it, follow it, hand it back. This repo also owns the one Convex backend every other app talks to.**
 
-![version](https://img.shields.io/badge/version-0.64.0--dev.8-FF5A1F)
-![status](https://img.shields.io/badge/status-proof%20of%20concept-141414)
+![status](https://img.shields.io/badge/status-proof%20of%20concept-FF5A1F)
 ![role](https://img.shields.io/badge/role-Canonical%20%C2%B7%20Expo%20%2B%20Convex-6B6862)
 ![backend tests](https://img.shields.io/badge/backend%20tests-279%20tests-1E8A5F)
 

@@ -27,10 +27,8 @@ function header(r) {
   const rebound = r.edition === "rebound";
   const brandName = rebound ? "Rebound" : "Travel Rescue";
   const color = rebound ? "4F46E5" : "FF5A1F";
-  const v = version(r.dir);
   const badges = [
-    v ? badge("version", v, color) : null,
-    badge("status", "proof of concept", "141414"),
+    badge("status", "proof of concept", color),
     badge("role", r.kind, "6B6862"),
     r.public ? null : badge("backend tests", FACTS.backendTests.split(" in")[0], "1E8A5F"),
   ].filter(Boolean).join("\n");
