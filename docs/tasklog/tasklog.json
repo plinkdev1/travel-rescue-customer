@@ -3039,8 +3039,12 @@
             "demo",
             "rebound"
           ],
-          "status": "doing",
-          "doneWhen": "Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all."
+          "status": "done",
+          "doneWhen": "Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all.",
+          "done": {
+            "date": "2026-12-03",
+            "version": "customer 0.64.0-dev.10"
+          }
         },
         {
           "id": "W21.9",
