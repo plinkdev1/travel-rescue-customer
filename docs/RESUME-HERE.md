@@ -46,7 +46,13 @@ Tooling added: `pnpm api --sync` (typed backend API with exact results, copied t
   images, reviewable from disk (`docs/previews/website-preview-2026-12-03.zip`, git-ignored).
   Reference: the owner chose the COCO commerce theme; its patterns are written up in
   `travel-rescue-website/docs/DESIGN-BRIEF.md`. Next: refine with the owner's feedback, Rebound-
-  specific copy, legal pages, language switcher, store links. Review notes: `docs/REVIEW-FOR-FABLE.md`.
+  specific copy, language switcher, store links, Open Graph image. Review notes: `docs/REVIEW-FOR-FABLE.md`.
+  Done since (website 0.6.0-dev.5): spinning offer badge in a true cut-out, counter-running
+  marquees, contained auto-advancing kit shelf, 3D content icons, footer bottom bar (region
+  picker, legal links, payment tiles — names only until a provider is live), legal pages at
+  `#/legal/{privacy,terms,cookies}`, and a phone pass: no sideways overflow at 320/360/375/390/
+  414/430px on any page of either edition (audit script idea: walk every route at each width,
+  compare `scrollWidth` to the viewport, then capture screen by screen while scrolling).
 - **Still to do in W21**: README overhaul in every repo of both editions (W21.8), business
   documents (W21.9), pitch deck and concept PDFs (W21.10) — the owner's story is in `docs/PITCH-BRIEF.md`.
 
