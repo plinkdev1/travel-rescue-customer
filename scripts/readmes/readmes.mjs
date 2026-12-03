@@ -1,0 +1,160 @@
+// Writes README.md in every repository of both editions from one source.
+//
+//   node scripts/readmes/readmes.mjs           write every README
+//   node scripts/readmes/readmes.mjs --check   fail if any README differs from what would be written
+//
+// Each README = shared header (banner, badges, the proof-of-concept note, the idea in a minute)
+// + the repo's own body (scripts/readmes/bodies/<repo>.md) + shared footer (the platform map,
+// where it stands, ownership). Banners come from banner.cjs. Edit here or in a body, never in
+// a README directly.
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { REPOS, ROOT, GH, FACTS } = require("./repos.cjs");
+const HERE = path.dirname(new URL(import.meta.url).pathname);
+const check = process.argv.includes("--check");
+
+const badge = (label, value, color) =>
+  `![${label}](https://img.shields.io/badge/${encodeURIComponent(label).replace(/-/g, "--")}-${encodeURIComponent(value).replace(/-/g, "--")}-${color})`;
+
+function version(dir) {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, dir, "package.json"), "utf8")).version; } catch { return null; }
+}
+
+function header(r) {
+  const rebound = r.edition === "rebound";
+  const brandName = rebound ? "Rebound" : "Travel Rescue";
+  const color = rebound ? "4F46E5" : "FF5A1F";
+  const v = version(r.dir);
+  const badges = [
+    v ? badge("version", v, color) : null,
+    badge("status", "proof of concept", "141414"),
+    badge("role", r.kind, "6B6862"),
+    r.public ? null : badge("backend tests", FACTS.backendTests.split(" in")[0], "1E8A5F"),
+  ].filter(Boolean).join("\n");
+  return `<div align="center">
+
+<img src="./docs/brand/readme-banner.jpg" alt="${brandName} — ${r.title}" width="100%" />
+
+# ${brandName} · ${r.eyebrow.split("·")[0].trim()}
+
+**${r.line}**
+
+${badges}
+
+</div>
+
+> [!NOTE]
+> **This is a proof of concept**, built end to end by one developer to show product and
+> engineering range: ${FACTS.apps} apps on one real-time backend, white-label from day one, in
+> two brand editions. It is not a launched company. Cities, prices, reviews and brands on
+> screen are samples${r.public ? "" : "; payments are simulated"}.
+
+## The idea in one minute
+
+**The problem.** Millions of bags go astray every year, and the traveller standing at an
+empty carousel has the same problem every time: nothing to wear tonight, nothing to brush
+their teeth with, and a day of shopping ahead of them. The cause varies — the airline lost
+it, it was stolen while they looked the other way, it went over the side of a boat — the
+moment doesn't.
+
+**The answer.** A sealed, ready-packed ${rebound ? "Rebound" : "rescue"} kit — clothes in their size, new toiletries,
+a charger, a bag — waiting at a café, hotel or locker nearby, or delivered, in about twenty
+minutes. When the luggage turns up, they reseal the kit and drop it at any point and the
+deposit comes back. Or they keep it and pay its full value. Nobody has to decide at the
+worst moment of their trip.
+
+**Why it can work.** Brands pay for a place in the kits, tier by tier — a captive,
+high-intent customer opening their product at exactly the moment they need it. And the hard
+part, a network of lockers and partner shops in every city, already exists: a luggage-storage
+network could carry the kits on shelves it already has, for the same travellers.
+
+`;
+}
+
+function platformTable(r) {
+  if (r.public) {
+    return `## The full product
+
+The live product is eight apps on one real-time backend: the traveller's app you can try here,
+an app for rescue points (cafés, hotels, lockers), a courier app, a servicing app for returned
+kits, an admin and brand console, an internal operations console, an operator toolkit and the
+marketing website — in two brand editions. Their source and backend are private.
+
+`;
+  }
+  const rows = REPOS.filter((x) => x.edition === "travel-rescue" && !["travel-rescue-ecosystem", "travel-rescue-public-demo"].includes(x.dir));
+  const lines = rows.map((x) => {
+    const name = x.dir === r.dir ? `**${x.dir}** (this repo)` : `[${x.dir}](${GH}/${x.dir})`;
+    return `| ${name} | ${x.who} | ${x.platform} | ${x.eyebrow.split("·").slice(-1)[0].trim()} |`;
+  });
+  return `## The platform
+
+One Convex backend, owned by [travel-rescue-customer](${GH}/travel-rescue-customer), and the
+apps around it. Each app is its own repository and talks to the backend through one typed
+API file generated from the backend (${FACTS.publicFunctions} public functions).
+
+| Repository | For | Built with | What it does |
+|---|---|---|---|
+${lines.join("\n")}
+
+The same apps ship as a second brand, **Rebound**, in
+[rebound-ecosystem-bundle](${GH}/rebound-ecosystem-bundle); everything visual comes from the
+tenant's theme, so a new edition is configuration, not a fork. The whole family, with a
+screenshot tour of every surface, is in [travel-rescue-ecosystem](${GH}/travel-rescue-ecosystem).
+
+`;
+}
+
+function standing(r) {
+  if (r.public) return "";
+  return `## Where it stands
+
+What is verified:
+
+- The backend's ${FACTS.backendTests} run in memory with \`convex-test\`, and the type
+  checker passes in every app.
+- Real browser journeys drive the customer, partner, driver, servicer and admin apps against a
+  local backend: sign in, invitations, hand-overs, deliveries, inspections, money actions.
+- Sign-in is real (Convex Auth): every function finds the caller from the session, never from
+  an argument; each app has its own sign-in; staff join by invitation only.
+
+What is not done yet, on purpose and in writing
+([audit](${GH}/travel-rescue-customer/blob/main/docs/AUDIT-2026-11.md)):
+
+- **Payments are simulated.** Stripe Connect is the proposed provider, pending the owner's
+  decision; exactly one provider is ever active per operator.
+- **Third-party keys are obfuscated, not encrypted**, in the Integrations table. Real
+  encryption comes before any real key is stored.
+- Tenant separation and money handling are being hardened in the order the audit sets.
+
+`;
+}
+
+function ownership(r) {
+  return `## Ownership
+
+© 2026 [plinkdev1](${GH}). All rights reserved. Shared for evaluation as a proof of concept;
+no licence to use, copy or deploy it is granted without written permission. Brand names inside
+the kits are fictional stand-ins. Payment-scheme and other third-party marks belong to their
+owners and appear only to show accepted payment methods.
+`;
+}
+
+let drift = 0;
+for (const r of REPOS) {
+  const bodyFile = path.join(HERE, "bodies", `${r.dir}.md`);
+  if (!fs.existsSync(bodyFile)) { console.log(`skip ${r.dir} (no body yet)`); continue; }
+  const body = fs.readFileSync(bodyFile, "utf8").trim() + "\n\n";
+  const out = header(r) + body + platformTable(r) + standing(r) + ownership(r);
+  const target = path.join(ROOT, r.dir, "README.md");
+  const now = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "";
+  if (now === out) continue;
+  if (check) { console.log(`README out of date: ${r.dir}`); drift++; continue; }
+  fs.writeFileSync(target, out);
+  console.log(`wrote ${r.dir}/README.md`);
+}
+if (check && drift) process.exit(1);
+if (check) console.log("READMEs are up to date.");

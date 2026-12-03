@@ -57,6 +57,7 @@ pnpm --filter @rebound/backend seed        # convex run seed:run  (requires a ru
 pnpm api --sync                            # regenerate the typed API and copy it into the satellite repos
 pnpm shared                                # copy translations + the provider apps' shared layer into the satellites
 pnpm api --check && pnpm shared --check    # fail if any copy has drifted (run before every push)
+pnpm readmes                               # rebuild every README in both editions (scripts/readmes/; --check to verify)
 ```
 
 ### What the other repositories hold as copies

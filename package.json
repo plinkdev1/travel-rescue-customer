@@ -22,7 +22,9 @@
     "release": "bash scripts/make-release.sh",
     "tasklog": "node scripts/tasklog.mjs",
     "api": "node scripts/gen-api.mjs",
-    "shared": "node scripts/sync-shared.mjs"
+    "shared": "node scripts/sync-shared.mjs",
+    "readmes": "node scripts/readmes/readmes.mjs",
+    "readmes:banners": "node scripts/readmes/banner.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
