@@ -176,8 +176,17 @@
    0.0180625
   ]
  },
- "mix2031": {
+ "y5": {
   "Conservative": {
+   "Conservative scenario": "2031",
+   "Volume": null,
+   "Cities live at year end": 15,
+   "Average cities live in the year": 12.5,
+   "New cities launched": 5,
+   "Traveller-paid rentals": 36000,
+   "Airline/insurer kits (B2B)": 7200,
+   "Kits handed out": 43200,
+   "Revenue": null,
    "Rentals": 2480400,
    "Kits kept at full value": 345600,
    "Delivery fees": 54000,
@@ -185,11 +194,40 @@
    "Airline and insurer contracts": 288000,
    "Brand placements": 200000,
    "Total revenue": 3396800,
+   "Cost of revenue": null,
+   "Partner commission": -609048,
+   "Payment processing": -93355.2,
+   "Courier legs": -131040,
+   "Cleaning and resealing (network share)": -277200,
+   "Kept kits \u2014 paid to brands": -207360,
+   "Kit protection claims": -14400,
    "Gross profit": 2064396.8,
    "Gross margin": 0.607747527084315,
-   "EBITDA": 56228.8000000001
+   "Operating costs": null,
+   "Team": -900000,
+   "Marketing": -611424,
+   "City launches": -150000,
+   "Hosting and tools": -75000,
+   "General and administrative": -271744,
+   "EBITDA": 56228.8000000001,
+   "EBITDA margin": 0.0165534620819595,
+   "Depreciation (3-year straight line)": -48000,
+   "EBIT": 8228.80000000005,
+   "Cumulative EBITDA": -1245197.136,
+   "Memo \u2014 value to the storage network (not in the P&L)": null,
+   "Storage bookings from rescued travellers": 4320,
+   "Value of those bookings": 51840
   },
   "Base": {
+   "Base scenario": "2031",
+   "Volume": null,
+   "Cities live at year end": 30,
+   "Average cities live in the year": 25,
+   "New cities launched": 10,
+   "Traveller-paid rentals": 144000,
+   "Airline/insurer kits (B2B)": 50400,
+   "Kits handed out": 194400,
+   "Revenue": null,
    "Rentals": 10913760,
    "Kits kept at full value": 2073600,
    "Delivery fees": 302400,
@@ -197,11 +235,40 @@
    "Airline and insurer contracts": 2268000,
    "Brand placements": 1350000,
    "Total revenue": 17080560,
+   "Cost of revenue": null,
+   "Partner commission": -2636352,
+   "Payment processing": -426414.24,
+   "Courier legs": -846720,
+   "Cleaning and resealing (network share)": -552960,
+   "Kept kits \u2014 paid to brands": -1140480,
+   "Kit protection claims": -69120,
    "Gross profit": 11408513.76,
    "Gross margin": 0.66792387134848,
-   "EBITDA": 5755596.16
+   "Operating costs": null,
+   "Team": -1690000,
+   "Marketing": -2391278.4,
+   "City launches": -250000,
+   "Hosting and tools": -126000,
+   "General and administrative": -1195639.2,
+   "EBITDA": 5755596.16,
+   "EBITDA margin": 0.336967649772607,
+   "Depreciation (3-year straight line)": -80000,
+   "EBIT": 5675596.16,
+   "Cumulative EBITDA": 8908899.242,
+   "Memo \u2014 value to the storage network (not in the P&L)": null,
+   "Storage bookings from rescued travellers": 38880,
+   "Value of those bookings": 544320
   },
   "Ambitious": {
+   "Ambitious scenario": "2031",
+   "Volume": null,
+   "Cities live at year end": 50,
+   "Average cities live in the year": 42.5,
+   "New cities launched": 15,
+   "Traveller-paid rentals": 433500,
+   "Airline/insurer kits (B2B)": 216750,
+   "Kits handed out": 650250,
+   "Revenue": null,
    "Rentals": 37335187.5,
    "Kits kept at full value": 8323200,
    "Delivery fees": 1365525,
@@ -209,9 +276,185 @@
    "Airline and insurer contracts": 11921250,
    "Brand placements": 4590000,
    "Total revenue": 64402162.5,
+   "Cost of revenue": null,
+   "Partner commission": -8866158.75,
+   "Payment processing": -1497211.4625,
+   "Courier legs": -3641400,
+   "Cleaning and resealing (network share)": -676260,
+   "Kept kits \u2014 paid to brands": -4161600,
+   "Kit protection claims": -303450,
    "Gross profit": 45256082.2875,
    "Gross margin": 0.702710600556309,
-   "EBITDA": 31516736.2875
+   "Operating costs": null,
+   "Team": -2940000,
+   "Marketing": -6440216.25,
+   "City launches": -300000,
+   "Hosting and tools": -195000,
+   "General and administrative": -3864129.75,
+   "EBITDA": 31516736.2875,
+   "EBITDA margin": 0.489373882243473,
+   "Depreciation (3-year straight line)": -106666.666666667,
+   "EBIT": 31410069.6208333,
+   "Cumulative EBITDA": 55897203.656,
+   "Memo \u2014 value to the storage network (not in the P&L)": null,
+   "Storage bookings from rescued travellers": 195075,
+   "Value of those bookings": 3121200
+  }
+ },
+ "lifecycle": {
+  "items": [
+   "T-shirt / top",
+   "Trousers",
+   "Knit / hoodie",
+   "Outerwear",
+   "Shoes",
+   "Bag / case"
+  ],
+  "rows": {
+   "Wholesale cost to the brand (\u20ac)": [
+    6,
+    14,
+    16,
+    35,
+    28,
+    30
+   ],
+   "Rental cycles before retirement": [
+    15,
+    20,
+    20,
+    30,
+    10,
+    60
+   ],
+   "Days out per rental": [
+    2.2,
+    2.2,
+    2.2,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "Days back to shelf (return, clean, reseal, restock)": [
+    3,
+    3,
+    4,
+    5,
+    3,
+    2
+   ],
+   "Days on the shelf before the next rental (idle)": [
+    6,
+    6,
+    6,
+    8,
+    8,
+    6
+   ],
+   "Share kept by the traveller per rental": [
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15
+   ],
+   "Share lost or written off per rental": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.02,
+    0.005
+   ],
+   "Share of the kit's rental revenue this item carries": [
+    0.12,
+    0.15,
+    0.15,
+    0.22,
+    0.2,
+    0.16
+   ],
+   "Days per cycle (out + back + idle)": [
+    11.2,
+    11.2,
+    12.2,
+    15.2,
+    13.2,
+    10.2
+   ],
+   "Utilisation \u2014 share of its life out with a traveller": [
+    0.196428571428571,
+    0.196428571428571,
+    0.180327868852459,
+    0.144736842105263,
+    0.166666666666667,
+    0.215686274509804
+   ],
+   "Chance a piece leaves the pool each rental (kept + lost)": [
+    0.16,
+    0.16,
+    0.16,
+    0.16,
+    0.17,
+    0.155
+   ],
+   "Expected rentals in its life (wear-out or leaving the pool)": [
+    5.7928388586852,
+    6.05880975110094,
+    6.05880975110094,
+    6.21656059053948,
+    4.96964463604672,
+    6.45134922708189
+   ],
+   "Expected life in days": [
+    64.8797952172743,
+    67.8586692123305,
+    73.9174789634314,
+    94.4917209762001,
+    65.5993091958166,
+    65.8037621162352
+   ],
+   "Rental revenue this item earns per rental (\u20ac)": [
+    7.9068,
+    9.8835,
+    9.8835,
+    14.4958,
+    13.178,
+    10.5424
+   ],
+   "Lifetime rental revenue (\u20ac)": [
+    45.8028182878522,
+    59.8822461750061,
+    59.8822461750061,
+    90.1140190083422,
+    65.4899770138236,
+    68.0127040915881
+   ],
+   "Lifetime revenue \u00f7 wholesale cost": [
+    7.63380304797536,
+    4.27730329821472,
+    3.74264038593788,
+    2.57468625738121,
+    2.3389277504937,
+    2.26709013638627
+   ],
+   "Cleaning cost over its life (network share, \u20ac)": [
+    2.22445012173512,
+    2.90822868052845,
+    2.90822868052845,
+    4.37645865573979,
+    3.1805725670699,
+    3.30309080426593
+   ],
+   "Loss to write off per piece (lost share \u00d7 cost, \u20ac)": [
+    0.347570331521112,
+    0.848233365154131,
+    0.96940956017615,
+    2.17579620668882,
+    2.78300099618616,
+    0.967702384062283
+   ]
   }
  }
 }

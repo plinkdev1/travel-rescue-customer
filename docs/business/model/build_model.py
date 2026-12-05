@@ -359,6 +359,68 @@ lc.roundedCorners = False; lc.legend.overlay = False; lc.title.overlay = False
 lc.x_axis.delete = False; lc.y_axis.delete = False
 sm.add_chart(lc, "E30")
 
+# ── Item lifecycle ───────────────────────────────────────────────────────────
+lc_ws = wb.create_sheet("Item lifecycle")
+lc_ws["A1"] = "Item lifecycle — how long a piece lasts, how often it works, what it earns"; lc_ws["A1"].font = H1
+lc_ws["A2"] = "Per item type, Base scenario rental length. Blue = input (assumption until the pilot measures it); black = formula."
+lc_ws["A2"].font = Font(name=F, italic=True, color="666666")
+lc_ws.column_dimensions["A"].width = 52
+for col in "BCDEFG":
+    lc_ws.column_dimensions[col].width = 15
+items = ["T-shirt / top", "Trousers", "Knit / hoodie", "Outerwear", "Shoes", "Bag / case"]
+header(lc_ws, 4, "Inputs", 7)
+for j, t in enumerate(items):
+    lc_ws.cell(4, 2 + j, t).font = H2
+LIN = [
+    ("Wholesale cost to the brand (€)", [6, 14, 16, 35, 28, 30], EUR2, "Assumption; brands supply under contract, so this is the brand's cost, not the network's."),
+    ("Rental cycles before retirement", [15, 20, 20, 30, 10, 60], NUM, "Assumption: industrial washing wears cotton faster than outerwear; shoes retire soonest for hygiene."),
+    ("Days out per rental", [None] * 6, NUM1, "Equals the scenario's average rental length (Base)."),
+    ("Days back to shelf (return, clean, reseal, restock)", [3, 3, 4, 5, 3, 2], NUM1, "Assumption; done by service partners."),
+    ("Days on the shelf before the next rental (idle)", [6, 6, 6, 8, 8, 6], NUM1, "Assumption; falls as demand per location grows."),
+    ("Share kept by the traveller per rental", [None] * 6, PCT, "Equals the scenario's keep rate (Base); kept pieces are paid at full value."),
+    ("Share lost or written off per rental", [0.01, 0.01, 0.01, 0.01, 0.02, 0.005], PCT, "Assumption: damage beyond repair, missing pieces."),
+    ("Share of the kit's rental revenue this item carries", [0.12, 0.15, 0.15, 0.22, 0.20, 0.16], PCT, "Assumption: rough share of a Comfort kit's price by item."),
+]
+for i, (lab, vals, fmt, note) in enumerate(LIN):
+    r = 5 + i
+    lc_ws.cell(r, 1, lab)
+    for j, v in enumerate(vals):
+        col = L(2 + j)
+        if lab.startswith("Days out"):
+            cell = lc_ws.cell(r, 2 + j, f"=Assumptions!$D${R['days']}"); cell.font = GREEN
+        elif lab.startswith("Share kept"):
+            cell = lc_ws.cell(r, 2 + j, f"=Assumptions!$D${R['keep']}"); cell.font = GREEN
+        else:
+            cell = lc_ws.cell(r, 2 + j, v); cell.font = BLUE
+        cell.number_format = fmt
+    lc_ws.cell(r, 8, note).font = Font(name=F, color="666666")
+lc_ws.column_dimensions["H"].width = 70
+# rows: 5 cost, 6 cycles, 7 days out, 8 back, 9 idle, 10 kept, 11 lost, 12 revenue share
+header(lc_ws, 14, "Results", 7)
+for j, t in enumerate(items):
+    lc_ws.cell(14, 2 + j, t).font = H2
+RES = [
+    ("Days per cycle (out + back + idle)", lambda c: f"={c}7+{c}8+{c}9", NUM1),
+    ("Utilisation — share of its life out with a traveller", lambda c: f"=IF({c}15=0,0,{c}7/{c}15)", PCT),
+    ("Chance a piece leaves the pool each rental (kept + lost)", lambda c: f"={c}10+{c}11", PCT),
+    ("Expected rentals in its life (wear-out or leaving the pool)", lambda c: f"=IF({c}17=0,{c}6,MIN({c}6,(1-(1-{c}17)^{c}6)/{c}17))", NUM1),
+    ("Expected life in days", lambda c: f"={c}18*{c}15", NUM),
+    ("Rental revenue this item earns per rental (€)", lambda c: f"={c}12*'Unit economics'!$C$4*Assumptions!$D${R['days']}", EUR2),
+    ("Lifetime rental revenue (€)", lambda c: f"={c}18*{c}20", EUR2),
+    ("Lifetime revenue ÷ wholesale cost", lambda c: f"=IF({c}5=0,0,{c}21/{c}5)", '0.0"x"'),
+    ("Cleaning cost over its life (network share, €)", lambda c: f"={c}18*Assumptions!$D${R['refurb']}*(1-Assumptions!$D${R['brefurb']})*{c}12", EUR2),
+    ("Loss to write off per piece (lost share × cost, €)", lambda c: f"={c}18*{c}11*{c}5", EUR2),
+]
+for i, (lab, fn, fmt) in enumerate(RES):
+    r = 15 + i
+    lc_ws.cell(r, 1, lab).font = BOLD if lab.startswith(("Utilisation", "Expected rentals", "Lifetime revenue")) else Font(name=F)
+    for j in range(6):
+        c = L(2 + j)
+        cell = lc_ws.cell(r, 2 + j, fn(c)); cell.number_format = fmt
+lc_ws["A26"] = ("Reading: utilisation is low on purpose — kits wait near where people need them, so most of an item's life is shelf time. "
+                "Each piece still earns many times its wholesale cost before it retires, and when it retires it goes to charity or recycling.")
+lc_ws["A26"].font = Font(name=F, italic=True, color="666666")
+
 # ── Market check ─────────────────────────────────────────────────────────────
 m = wb.create_sheet("Market check")
 m["A1"] = "Market check — are the volumes plausible?"; m["A1"].font = H1
