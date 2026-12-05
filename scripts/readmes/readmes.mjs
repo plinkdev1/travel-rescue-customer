@@ -46,7 +46,7 @@ ${contents(r)}
 
 </div>
 
-> [!NOTE]
+${tryIt(r)}> [!NOTE]
 > **This is a proof of concept**, built end to end by one developer to show product and
 > engineering range: ${FACTS.apps} apps on one real-time backend, white-label from day one, in
 > two brand editions. It is not a launched company. Cities, prices, reviews and brands on
@@ -72,6 +72,27 @@ part, a network of lockers and partner shops in every city, already exists: a lu
 network could carry the kits on shelves it already has, for the same travellers.
 
 ${storefront(r)}`;
+}
+
+/**
+ * Downloads, first thing under the banner: the desktop sandbox (every prototype, offline)
+ * and this repo's Android test app when its APK is committed in downloads/.
+ */
+function tryIt(r) {
+  if (r.public || r.edition === "rebound") return "";
+  const apk = fs.existsSync(path.join(ROOT, r.dir, "downloads")) ? fs.readdirSync(path.join(ROOT, r.dir, "downloads")).find((f) => f.endsWith(".apk")) : null;
+  const rows = [
+    `| **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](${GH}/travel-rescue-customer/releases/latest) |`,
+    apk ? `| **This app on an Android phone** — install, then point it at the sandbox from its sign-in screen | [${apk}](./downloads/${apk}) |` : null,
+  ].filter(Boolean);
+  return `> [!TIP]
+> **Try it**
+>
+> | | |
+> |---|---|
+${rows.map((x) => "> " + x).join("\n")}
+
+`;
 }
 
 /** Anchor links to the sections every README has, in order. */

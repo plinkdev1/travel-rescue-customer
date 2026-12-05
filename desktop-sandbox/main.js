@@ -1,4 +1,4 @@
-// Travel Rescue Sandbox — every prototype app, offline, on its own backend with sample data.
+// The desktop sandbox — every prototype app, offline, on its own backend with sample data.
 //
 // On start it copies the seeded sandbox data into the user's app-data folder (first run, or
 // after "Reset sample data"), starts the bundled backend program on 127.0.0.1:47210, serves
@@ -13,16 +13,18 @@ const path = require("path");
 
 const ROOT = __dirname;
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "sandbox.json"), "utf8"));
-const BACKEND_PORT = 47210, SITE_PORT = 47211;
+const BACKEND_PORT = CFG.backendPort ?? 47210, SITE_PORT = BACKEND_PORT + 1;
+const BASE = CFG.appPortBase ?? 47301;
+const BRAND = CFG.brand ?? { name: "Travel Rescue" };
 const APPS = [
-  { id: "customer", name: "Traveller app", port: 47301, phone: true, blurb: "Find a kit, book, follow it, return it." },
-  { id: "partner", name: "Rescue point", port: 47302, phone: true, blurb: "Hand over with a seal check, take returns, walk-ins." },
-  { id: "driver", name: "Courier", port: 47303, phone: true, blurb: "Delivery and return legs, pay per leg." },
-  { id: "servicer", name: "Servicer", port: 47304, phone: true, blurb: "Inspect, clean, reseal, restock." },
-  { id: "admin", name: "Admin & brand console", port: 47305, phone: false, blurb: "Reservations, money, partners, brands, roles." },
-  { id: "website", name: "Website", port: 47306, phone: false, blurb: "The storefront, four kit tiers." },
-  { id: "ops", name: "Operations console", port: 47307, phone: false, blurb: "Operator health, settlements, incidents." },
-  { id: "toolkit", name: "Operator toolkit", port: 47308, phone: false, blurb: "Revenue planner, data, handbook, theme." },
+  { id: "customer", name: "Traveller app", port: BASE + 0, phone: true, blurb: "Find a kit, book, follow it, return it." },
+  { id: "partner", name: "Rescue point", port: BASE + 1, phone: true, blurb: "Hand over with a seal check, take returns, walk-ins." },
+  { id: "driver", name: "Courier", port: BASE + 2, phone: true, blurb: "Delivery and return legs, pay per leg." },
+  { id: "servicer", name: "Servicer", port: BASE + 3, phone: true, blurb: "Inspect, clean, reseal, restock." },
+  { id: "admin", name: "Admin & brand console", port: BASE + 4, phone: false, blurb: "Reservations, money, partners, brands, roles." },
+  { id: "website", name: "Website", port: BASE + 5, phone: false, blurb: "The storefront, four kit tiers." },
+  { id: "ops", name: "Operations console", port: BASE + 6, phone: false, blurb: "Operator health, settlements, incidents." },
+  { id: "toolkit", name: "Operator toolkit", port: BASE + 7, phone: false, blurb: "Revenue planner, data, handbook, theme." },
 ];
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon", ".ttf": "font/ttf", ".woff": "font/woff", ".woff2": "font/woff2", ".txt": "text/plain", ".map": "application/json" };
@@ -92,8 +94,8 @@ function openApp(id) {
   const a = APPS.find((x) => x.id === id);
   if (!a) return;
   const w = new BrowserWindow({
-    width: a.phone ? 410 : 1360, height: a.phone ? 860 : 880, title: `Travel Rescue — ${a.name}`,
-    backgroundColor: "#F1F0EC", autoHideMenuBar: true,
+    width: a.phone ? 410 : 1360, height: a.phone ? 860 : 880, title: `${BRAND.name} — ${a.name}`,
+    backgroundColor: BRAND.paper ?? "#F1F0EC", autoHideMenuBar: true,
     webPreferences: { partition: `persist:${a.id}` },
   });
   w.loadURL(`http://127.0.0.1:${a.port}/`);
@@ -109,6 +111,7 @@ app.on("second-instance", () => { if (launcher) { if (launcher.isMinimized()) la
 
 app.whenReady().then(async () => {
   ipcMain.handle("apps", () => APPS);
+  ipcMain.handle("brand", () => BRAND);
   ipcMain.on("open", (_e, id) => openApp(id));
   ipcMain.handle("status", () => status);
   ipcMain.handle("reset", async () => {
@@ -116,7 +119,7 @@ app.whenReady().then(async () => {
     const ok = await waitForBackend(); status = { up: ok, lan: lanAddress(), port: BACKEND_PORT }; send("backend", status); return ok;
   });
   launcher = new BrowserWindow({
-    width: 1120, height: 760, title: "Travel Rescue Sandbox", backgroundColor: "#F1F0EC", autoHideMenuBar: true,
+    width: 1120, height: 760, title: `${BRAND.name} Sandbox`, backgroundColor: BRAND.paper ?? "#F1F0EC", autoHideMenuBar: true,
     webPreferences: { preload: path.join(ROOT, "launcher", "preload.js") },
   });
   launcher.loadFile(path.join(ROOT, "launcher", "index.html"));

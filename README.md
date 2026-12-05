@@ -14,6 +14,13 @@
 
 </div>
 
+> [!TIP]
+> **Try it**
+>
+> | | |
+> |---|---|
+> | **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](https://github.com/plinkdev1/travel-rescue-customer/releases/latest) |
+
 > [!NOTE]
 > **This is a proof of concept**, built end to end by one developer to show product and
 > engineering range: 8 apps on one real-time backend, white-label from day one, in

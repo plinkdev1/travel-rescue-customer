@@ -36,13 +36,13 @@
 </head>
 <body>
 <header>
-  <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+  <span id="mark"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
     <path d="M 55 14.4 A 36 36 0 0 1 85.6 45" stroke="#FF5A1F" stroke-width="16" fill="none"/>
     <path d="M 85.6 55 A 36 36 0 0 1 55 85.6" stroke="#141414" stroke-width="16" fill="none"/>
     <path d="M 45 85.6 A 36 36 0 0 1 14.4 55" stroke="#FF5A1F" stroke-width="16" fill="none"/>
     <path d="M 14.4 45 A 36 36 0 0 1 45 14.4" stroke="#141414" stroke-width="16" fill="none"/>
-  </svg>
-  <span class="wm">Travel Rescue</span>
+  </svg></span>
+  <span class="wm" id="wm">Travel Rescue</span>
   <span class="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="state">Starting the sandbox…</span></span>
 </header>
 <main>
@@ -63,6 +63,17 @@
 </main>
 <script>
   const grid = document.getElementById("grid");
+  window.sandbox.brand().then((b) => {
+    if (!b) return;
+    const r = document.documentElement.style;
+    for (const k of ["paper", "ink", "muted", "accent", "soft"]) if (b[k]) r.setProperty("--" + k, b[k]);
+    if (b.font) document.body.style.fontFamily = b.font;
+    document.getElementById("wm").textContent = b.upper ? b.name.toUpperCase() : b.name.toLowerCase();
+    document.getElementById("wm").style.textTransform = b.upper ? "uppercase" : "none";
+    if (b.markSvg) document.getElementById("mark").innerHTML = b.markSvg;
+    if (!b.upper) document.querySelectorAll("h1").forEach((h) => { h.style.textTransform = "none"; h.style.fontStretch = "100%"; });
+    document.title = b.name + " Sandbox";
+  });
   const show = (s) => {
     document.getElementById("dot").className = "dot" + (s.up ? " up" : "");
     document.getElementById("state").textContent = s.up ? "Sandbox running" : s.error ? s.error : s.starting ? "Starting the sandbox…" : "Sandbox stopped";

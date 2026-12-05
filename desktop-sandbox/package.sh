@@ -12,7 +12,8 @@
 set -euo pipefail
 B="$(cd "$1" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-NAME="Travel Rescue Sandbox"
+NAME="$(node -e "console.log((JSON.parse(require('fs').readFileSync(process.argv[1])).brand||{name:'Travel Rescue'}).name+' Sandbox')" "$B/sandbox.json")"
+SLUG="$(echo "$NAME" | tr ' ' '-')"
 OUT="$B/out"; rm -rf "$OUT"; mkdir -p "$OUT"
 
 payload() { # $1 = destination app folder, $2 = backend zip target, $3 = backend file name
@@ -20,6 +21,7 @@ payload() { # $1 = destination app folder, $2 = backend zip target, $3 = backend
   mkdir -p "$dest/backend"
   cp "$HERE/main.js" "$HERE/package.json" "$dest/"
   cp -r "$HERE/launcher" "$dest/launcher"
+  [ -d "$B/launcher-img" ] && cp "$B/launcher-img/"* "$dest/launcher/img/"
   cp -r "$B/apps" "$dest/apps"
   cp -r "$B/seed-data" "$dest/data"
   cp "$B/sandbox.json" "$dest/sandbox.json"
@@ -34,7 +36,7 @@ W="$OUT/win/$NAME"; mkdir -p "$W"
 unzip -q "$B/dl/electron-win32-x64.zip" -d "$W"
 mv "$W/electron.exe" "$W/$NAME.exe"
 payload "$W/resources/app" x86_64-pc-windows-msvc convex-local-backend.exe
-(cd "$OUT/win" && zip -qr -9 "$OUT/Travel-Rescue-Sandbox-Windows.zip" "$NAME")
+(cd "$OUT/win" && zip -qr -9 "$OUT/$SLUG-Windows.zip" "$NAME")
 
 # macOS — "Travel Rescue Sandbox.app", one per chip.
 for arch in arm64 x64; do
@@ -46,7 +48,7 @@ for arch in arm64 x64; do
   sed -i "s#<string>Electron</string>#<string>$NAME</string>#g" "$plist"
   payload "$M/$NAME.app/Contents/Resources/app" "$target" convex-local-backend
   label=$([ $arch = arm64 ] && echo "Mac-Apple-silicon" || echo "Mac-Intel")
-  (cd "$M" && zip -qry -9 "$OUT/Travel-Rescue-Sandbox-$label.zip" "$NAME.app")
+  (cd "$M" && zip -qry -9 "$OUT/$SLUG-$label.zip" "$NAME.app")
 done
 
 # Linux — used to test the package in CI and in the cloud workspace.
@@ -55,7 +57,7 @@ if [ -f "$B/dl/electron-linux-x64.zip" ]; then
   unzip -q "$B/dl/electron-linux-x64.zip" -d "$X"
   mv "$X/electron" "$X/travel-rescue-sandbox"
   D="$X/resources/app"; mkdir -p "$D/backend"
-  cp "$HERE/main.js" "$HERE/package.json" "$D/"; cp -r "$HERE/launcher" "$D/launcher"; cp -r "$B/apps" "$D/apps"
+  cp "$HERE/main.js" "$HERE/package.json" "$D/"; cp -r "$HERE/launcher" "$D/launcher"; [ -d "$B/launcher-img" ] && cp "$B/launcher-img/"* "$D/launcher/img/"; cp -r "$B/apps" "$D/apps"
   cp -r "$B/seed-data" "$D/data"; cp "$B/sandbox.json" "$D/sandbox.json"
   cp "${LINUX_BACKEND:?set LINUX_BACKEND to a Linux convex-local-backend}" "$D/backend/convex-local-backend"; chmod +x "$D/backend/convex-local-backend"
 fi

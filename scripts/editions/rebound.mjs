@@ -73,6 +73,13 @@ change the original and generate again. Screens of this edition, in its own colo
 How to install, run and test it is the same as the original's; see the
 [bundle README](../../README.md) for the whole Rebound family.
 `));
+  // Expo apps: Rebound gets its own Expo projects — never the Travel Rescue project ids.
+  for (const f of ["app.json", "apps/customer/app.json"]) {
+    if (!want.has(f)) continue;
+    const j = JSON.parse(want.get(f).toString());
+    if (j.expo?.extra?.eas) delete j.expo.extra.eas;
+    want.set(f, Buffer.from(JSON.stringify(j, null, 2) + "\n"));
+  }
   if (app !== "website") return;
   want.delete("src/brands/travelRescue.ts");
   // The Rebound brand lives with this generator, not in the Travel Rescue website.

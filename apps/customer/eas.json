@@ -1,10 +1,19 @@
 {
-  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
+  "cli": {
+    "version": ">= 12.0.0",
+    "appVersionSource": "local"
+  },
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_CONVEX_URL": "http://127.0.0.1:47210" }
+      "android": {
+        "buildType": "apk",
+        "withoutCredentials": true
+      },
+      "env": {
+        "EXPO_PUBLIC_CONVEX_URL": "http://127.0.0.1:47210"
+      },
+      "node": "22.23.0"
     }
   }
 }
