@@ -107,7 +107,7 @@ ${apkLine}>
 >
 > **On a computer**
 > 1. Download the sandbox for your computer and unzip it.
-> 2. Open **${name} Sandbox** — on Windows the \`.exe\` inside the folder (if SmartScreen appears: *More info → Run anyway*); on a Mac, right-click the app → *Open* the first time. These test builds aren't code-signed.
+> 2. Open **${name} Sandbox** — on Windows the \`.exe\` inside the folder (if SmartScreen appears: *More info → Run anyway*); on a Mac, right-click the app → *Open* the first time. These test builds aren't code-signed — signing needs paid Apple and Microsoft certificates, which a proof of concept doesn't carry; the software is the same either way.
 > 3. A launcher opens with every prototype — the traveller app, the rescue-point, courier and servicer apps, the admin console, the website, the operations console and the operator toolkit — each running on this computer against its own backend with sample data. Nothing leaves the machine.
 > 4. Open any app and press **Try the demo** on its sign-in screen. *Reset sample data* in the launcher starts over.
 >${apks.length ? `
