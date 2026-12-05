@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Travel Rescue",
-    "slug": "rebound-customer",
+    "slug": "travel-rescue-customer",
     "scheme": "rebound",
     "version": "0.3.0",
     "orientation": "portrait",
@@ -11,9 +11,34 @@
       "bundler": "metro",
       "output": "single"
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "plinkdev",
+    "android": {
+      "package": "dev.plinkdev.travelrescue.customer"
+    },
+    "ios": {
+      "bundleIdentifier": "dev.plinkdev.travelrescue.customer"
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "545c6e67-2ba3-4b54-8ca3-9f8c69ed734a"
+      }
     }
   }
 }

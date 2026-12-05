@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBrand, useTheme } from "../theme/theme";
+import { BackendSwitch } from "./BackendSwitch";
 import { Body, Heading } from "./ui";
 
 export function AuthShell({
@@ -56,6 +57,7 @@ export function AuthShell({
             {subtitle ? <Body size="bodyLg">{subtitle}</Body> : null}
           </View>
           {children}
+          <BackendSwitch />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

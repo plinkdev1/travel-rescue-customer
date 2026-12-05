@@ -47,6 +47,7 @@ const PROVIDER_LAYER = {
     "lib/webBootstrap.ts",
     "store/appStore.ts",
     "components/AuthShell.tsx",
+    "components/BackendSwitch.tsx",
     "components/Gate.tsx",
     "components/Header.tsx",
     "components/Invitations.tsx",

@@ -1,0 +1,8 @@
+{
+  "name": "travel-rescue-sandbox",
+  "productName": "Travel Rescue Sandbox",
+  "version": "1.0.0",
+  "description": "Every Travel Rescue prototype on one offline sandbox backend with sample data.",
+  "main": "main.js",
+  "private": true
+}

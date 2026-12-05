@@ -14,12 +14,12 @@
  */
 import React from "react";
 import { Platform } from "react-native";
-import { useConvexAuth, useQuery } from "convex/react";
+import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { ConvexAuthProvider, type TokenStorage } from "@convex-dev/auth/react";
 import * as SecureStore from "expo-secure-store";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "./api";
-import { convex } from "./convex";
+import { useBackendUrl } from "./convex";
 
 /**
  * The e-mail sign-in functions this app uses. Each app has its own set so that
@@ -34,9 +34,14 @@ const keychain: TokenStorage = {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const url = useBackendUrl();
+  // One client per backend address; changing the address starts a fresh session.
+  const client = React.useMemo(() => (url ? new ConvexReactClient(url, { unsavedChangesWarning: false }) : null), [url]);
+  if (!client || !url) return null;
   return (
     <ConvexAuthProvider
-      client={convex}
+      key={url}
+      client={client}
       api={{
         refreshSession: api.auth.refreshSession,
         signOut: api.auth.signOut,

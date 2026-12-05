@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:" />
+<title>Travel Rescue Sandbox</title>
+<style>
+  :root { --paper:#F1F0EC; --sheet:#fff; --ink:#141414; --muted:#6B6862; --accent:#FF5A1F; --soft:#FFF1E9; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.45 "Inter Tight", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { display: flex; align-items: center; gap: 14px; padding: 26px 36px 0; }
+  .wm { font-weight: 900; font-size: 20px; letter-spacing: -.01em; text-transform: uppercase; font-stretch: 125%; }
+  .status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--sheet); font-weight: 600; font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 99px; background: #c9c5bd; }
+  .dot.up { background: #1E8A5F; box-shadow: 0 0 0 4px #1E8A5F22; }
+  main { padding: 22px 36px 36px; }
+  h1 { font-size: 38px; line-height: 1; font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; font-stretch: 125%; }
+  .lead { color: var(--muted); margin-top: 10px; max-width: 760px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+  .card { background: var(--sheet); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; border: 0; text-align: left; cursor: pointer; transition: transform .25s, box-shadow .25s; font: inherit; color: inherit; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,.09); }
+  .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .thumb { height: 150px; width: 100%; object-fit: cover; object-position: top; background: #ECEBE6; display: block; }
+  .body { padding: 14px 16px 16px; }
+  .name { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .tag { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 99px; padding: 3px 8px; }
+  .blurb { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 16px; }
+  .panel { background: var(--sheet); border-radius: 22px; padding: 18px 20px; }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  .panel p { margin-top: 8px; font-size: 14px; }
+  code { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; background: var(--soft); padding: 2px 6px; border-radius: 6px; }
+  button.reset { margin-top: 12px; border: 1.5px solid var(--ink); background: transparent; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  button.reset:hover { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M 55 14.4 A 36 36 0 0 1 85.6 45" stroke="#FF5A1F" stroke-width="16" fill="none"/>
+    <path d="M 85.6 55 A 36 36 0 0 1 55 85.6" stroke="#141414" stroke-width="16" fill="none"/>
+    <path d="M 45 85.6 A 36 36 0 0 1 14.4 55" stroke="#FF5A1F" stroke-width="16" fill="none"/>
+    <path d="M 14.4 45 A 36 36 0 0 1 45 14.4" stroke="#141414" stroke-width="16" fill="none"/>
+  </svg>
+  <span class="wm">Travel Rescue</span>
+  <span class="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="state">Starting the sandbox…</span></span>
+</header>
+<main>
+  <h1>The sandbox</h1>
+  <p class="lead">Every prototype, running on this computer against its own backend with sample data — nothing leaves your machine. Open an app, then use <b>Try the demo</b> on its sign-in screen. A proof of concept: payments are simulated.</p>
+  <div class="grid" id="grid"></div>
+  <div class="row">
+    <div class="panel">
+      <h2>Test on a phone</h2>
+      <p id="lan">Install the Android test app, connect the phone to the same Wi-Fi, and on its sign-in screen set the backend address to the one shown here.</p>
+    </div>
+    <div class="panel">
+      <h2>Sample data</h2>
+      <p>Bookings, hand-overs and accounts you create stay between sessions. Start over at any time.</p>
+      <button class="reset" id="reset">Reset sample data</button>
+    </div>
+  </div>
+</main>
+<script>
+  const grid = document.getElementById("grid");
+  const show = (s) => {
+    document.getElementById("dot").className = "dot" + (s.up ? " up" : "");
+    document.getElementById("state").textContent = s.up ? "Sandbox running" : s.error ? s.error : s.starting ? "Starting the sandbox…" : "Sandbox stopped";
+    if (s.up) document.getElementById("lan").innerHTML = s.lan
+      ? `Install the Android test app, join the same Wi-Fi, and on its sign-in screen set the backend address to <code>http://${s.lan}:${s.port}</code>.`
+      : "No Wi-Fi network found — phones can't reach this computer right now.";
+  };
+  window.sandbox.apps().then((apps) => {
+    grid.innerHTML = apps.map((a) => `<button class="card" data-id="${a.id}" aria-label="Open ${a.name}">
+      <img class="thumb" src="img/${a.id}.webp" alt="" />
+      <div class="body"><div class="name">${a.name}${a.phone ? '<span class="tag">Phone</span>' : ""}</div><div class="blurb">${a.blurb}</div></div></button>`).join("");
+    grid.querySelectorAll(".card").forEach((c) => c.addEventListener("click", () => window.sandbox.open(c.dataset.id)));
+  });
+  window.sandbox.status().then(show);
+  window.sandbox.onBackend(show);
+  document.getElementById("reset").addEventListener("click", async (e) => {
+    e.target.disabled = true; e.target.textContent = "Resetting…";
+    await window.sandbox.reset();
+    e.target.disabled = false; e.target.textContent = "Reset sample data";
+  });
+</script>
+</body>
+</html>
