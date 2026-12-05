@@ -20,6 +20,7 @@
 > | | |
 > |---|---|
 > | **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](https://github.com/plinkdev1/travel-rescue-customer/releases/latest) |
+> | **This app on an Android phone** — install, then point it at the sandbox from its sign-in screen | [travel-rescue-traveller.apk](./downloads/travel-rescue-traveller.apk) |
 
 > [!NOTE]
 > **This is a proof of concept**, built end to end by one developer to show product and
