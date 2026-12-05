@@ -80,24 +80,46 @@ ${storefront(r)}`;
  */
 function tryIt(r) {
   if (r.public) return "";
-  if (r.edition === "rebound") {
-    return `> [!TIP]
-> **Try it** — every Rebound app on your computer, offline, with sample data and demo sign-in:
-> [Rebound Sandbox for Windows and Mac](${GH}/rebound-ecosystem-bundle/releases/latest)
-
-`;
-  }
-  const apk = fs.existsSync(path.join(ROOT, r.dir, "downloads")) ? fs.readdirSync(path.join(ROOT, r.dir, "downloads")).find((f) => f.endsWith(".apk")) : null;
-  const rows = [
-    `| **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](${GH}/travel-rescue-customer/releases/latest) |`,
-    apk ? `| **This app on an Android phone** — install, then point it at the sandbox from its sign-in screen | [${apk}](./downloads/${apk}) |` : null,
-  ].filter(Boolean);
+  const rebound = r.edition === "rebound";
+  const name = rebound ? "Rebound" : "Travel Rescue";
+  const slug = rebound ? "Rebound" : "Travel-Rescue";
+  const host = rebound ? "rebound-ecosystem-bundle" : "travel-rescue-customer";
+  const dl = (f) => `${GH}/${host}/raw/main/downloads/${f}`;
+  const apks = rebound ? [] : [
+    ["Traveller app", "travel-rescue-customer", "travel-rescue-traveller.apk"],
+    ["Rescue-point app", "travel-rescue-partner", "travel-rescue-partner.apk"],
+    ["Courier app", "travel-rescue-driver", "travel-rescue-driver.apk"],
+    ["Servicer app", "travel-rescue-servicer", "travel-rescue-servicer.apk"],
+  ].filter(([, repo, f]) => fs.existsSync(path.join(ROOT, repo, "downloads", f)));
+  const apkLine = apks.length
+    ? `> | **Android phone** | ${apks.map(([label, repo, f]) => `[${label}](${GH}/${repo}/raw/main/downloads/${f})`).join(" · ")} |\n`
+    : "";
   return `> [!TIP]
-> **Try it**
+> ### Try it — no setup, no account
 >
-> | | |
+> | On | Download |
 > |---|---|
-${rows.map((x) => "> " + x).join("\n")}
+> | **Windows 10/11** | [${name} Sandbox for Windows](${dl(`${slug}-Sandbox-Windows.zip`)}) |
+> | **Mac (Apple silicon, M1–M4)** | [${name} Sandbox for Apple silicon](${dl(`${slug}-Sandbox-Mac-Apple-silicon.zip`)}) |
+> | **Mac (Intel)** | [${name} Sandbox for Intel Macs](${dl(`${slug}-Sandbox-Mac-Intel.zip`)}) |
+${apkLine}>
+> <details><summary><b>How to try it</b> (two minutes)</summary>
+>
+> **On a computer**
+> 1. Download the sandbox for your computer and unzip it.
+> 2. Open **${name} Sandbox** — on Windows the \`.exe\` inside the folder (if SmartScreen appears: *More info → Run anyway*); on a Mac, right-click the app → *Open* the first time. These test builds aren't code-signed.
+> 3. A launcher opens with every prototype — the traveller app, the rescue-point, courier and servicer apps, the admin console, the website, the operations console and the operator toolkit — each running on this computer against its own backend with sample data. Nothing leaves the machine.
+> 4. Open any app and press **Try the demo** on its sign-in screen. *Reset sample data* in the launcher starts over.
+>${apks.length ? `
+> **On an Android phone**
+> 1. Keep the sandbox running on your computer.
+> 2. Download the app to the phone and install it (Android asks to allow installs from that source the first time).
+> 3. Put the phone on the same Wi-Fi as the computer.
+> 4. On the app's sign-in screen tap **Backend: … · Change** and enter the address the launcher shows.
+> 5. Press **Try the demo**.
+>` : ""}
+> A proof of concept: cities, prices, reviews and brands are samples; payments are simulated.
+> </details>
 
 `;
 }

@@ -15,12 +15,32 @@
 </div>
 
 > [!TIP]
-> **Try it**
+> ### Try it — no setup, no account
 >
-> | | |
+> | On | Download |
 > |---|---|
-> | **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](https://github.com/plinkdev1/travel-rescue-customer/releases/latest) |
-> | **This app on an Android phone** — install, then point it at the sandbox from its sign-in screen | [travel-rescue-traveller.apk](./downloads/travel-rescue-traveller.apk) |
+> | **Windows 10/11** | [Travel Rescue Sandbox for Windows](https://github.com/plinkdev1/travel-rescue-customer/raw/main/downloads/Travel-Rescue-Sandbox-Windows.zip) |
+> | **Mac (Apple silicon, M1–M4)** | [Travel Rescue Sandbox for Apple silicon](https://github.com/plinkdev1/travel-rescue-customer/raw/main/downloads/Travel-Rescue-Sandbox-Mac-Apple-silicon.zip) |
+> | **Mac (Intel)** | [Travel Rescue Sandbox for Intel Macs](https://github.com/plinkdev1/travel-rescue-customer/raw/main/downloads/Travel-Rescue-Sandbox-Mac-Intel.zip) |
+> | **Android phone** | [Traveller app](https://github.com/plinkdev1/travel-rescue-customer/raw/main/downloads/travel-rescue-traveller.apk) |
+>
+> <details><summary><b>How to try it</b> (two minutes)</summary>
+>
+> **On a computer**
+> 1. Download the sandbox for your computer and unzip it.
+> 2. Open **Travel Rescue Sandbox** — on Windows the `.exe` inside the folder (if SmartScreen appears: *More info → Run anyway*); on a Mac, right-click the app → *Open* the first time. These test builds aren't code-signed.
+> 3. A launcher opens with every prototype — the traveller app, the rescue-point, courier and servicer apps, the admin console, the website, the operations console and the operator toolkit — each running on this computer against its own backend with sample data. Nothing leaves the machine.
+> 4. Open any app and press **Try the demo** on its sign-in screen. *Reset sample data* in the launcher starts over.
+>
+> **On an Android phone**
+> 1. Keep the sandbox running on your computer.
+> 2. Download the app to the phone and install it (Android asks to allow installs from that source the first time).
+> 3. Put the phone on the same Wi-Fi as the computer.
+> 4. On the app's sign-in screen tap **Backend: … · Change** and enter the address the launcher shows.
+> 5. Press **Try the demo**.
+>
+> A proof of concept: cities, prices, reviews and brands are samples; payments are simulated.
+> </details>
 
 > [!NOTE]
 > **This is a proof of concept**, built end to end by one developer to show product and
