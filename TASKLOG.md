@@ -5,7 +5,7 @@
 
 The single status register for both ecosystems: the white-label Travel Rescue repositories and the branded Rebound edition. Work runs top to bottom, one workstream at a time; each task has a test for "done". This file is the source — TASKLOG.md and docs/tasklog.html are generated from it and always match.
 
-**Updated 2026-12-03** · **31 of 263 tasks done (12%)** · 9 in progress · 217 to do · 6 waiting on the owner
+**Updated 2026-12-03** · **33 of 266 tasks done (12%)** · 10 in progress · 217 to do · 6 waiting on the owner
 
 Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
@@ -20,6 +20,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 - 🔄 **W21.5** Travel Rescue website: inner pages
 - 🔄 **W21.6** Rebound edition of the website
 - 🔄 **W21.7** Website delivered as reviewable HTML
+- 🔄 **W21.12** Android test builds of the four phone apps, downloadable from each repo
 - ⏳ **F.7** Continuous integration on every repository
 - ⏳ **F.8** Linter and formatter on every repository
 - ⏳ **F.9** Documents state what exists
@@ -69,7 +70,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W18 | [Handbook for clients](#w18--handbook-for-clients) | 0/13 | 0% |
 | W19 | [Luggage-storage vertical](#w19--luggage-storage-vertical) | 0/12 | 0% |
 | W20 | [Listing in the Plink super-app](#w20--listing-in-the-plink-super-app) | 0/6 | 0% |
-| W21 | [Brand, websites and the story we tell](#w21--brand-websites-and-the-story-we-tell) | 3/10 | 30% |
+| W21 | [Brand, websites and the story we tell](#w21--brand-websites-and-the-story-we-tell) | 5/13 | 38% |
 
 ## F — Foundations and hygiene
 
@@ -561,7 +562,7 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 
 **Finished when.** A reviewer who opens either site, any repository or the pitch deck sees a consistent, current, professional brand.
 
-**Progress.** 3 of 10 done · 4 in progress · 3 to do · 0 waiting on the owner
+**Progress.** 5 of 13 done · 5 in progress · 3 to do · 0 waiting on the owner
 
 | ID | Task | Repositories | Status | Done when |
 |---|---|---|---|---|
@@ -575,6 +576,9 @@ Status: ✅ Done · 🔄 In progress · ⛔ Waiting on the owner · ⏳ To do
 | W21.8 | README overhaul in every repository (both editions) | customer, admin, partner, driver, servicer, ops, website, toolkit, hub, demo, rebound | ✅ Done | Each README opens with what the repo is, current screenshots, how to run it, and where it sits in the ecosystem; consistent across all. Done 2026-12-03 — customer 0.64.0-dev.10 |
 | W21.9 | Business documentation rebuilt | hub, rebound | ⏳ To do | Concept, business model, market, operations and partner documents rewritten for the current product. |
 | W21.10 | Pitch deck and concept PDFs rebuilt | hub, rebound | ⏳ To do | A problem → solution → facilitation deck (refund-or-keep, brand tiers, fit with a locker and partner network) and concept one-pagers for both editions, exported as PDF, following docs/PITCH-BRIEF.md. |
+| W21.11 | Desktop sandbox: every prototype offline, Windows and Mac, both editions | hub, rebound | ✅ Done | The packaged app starts its own backend from seeded data, serves all eight apps, and a scripted run signs in with the demo in the traveller, rescue-point and admin apps. Done 2026-12-05 — customer 0.64.0-dev.15 |
+| W21.12 | Android test builds of the four phone apps, downloadable from each repo | hub, partner, driver, servicer | 🔄 In progress | Each APK installs on a phone and signs in against a sandbox reached over Wi-Fi. |
+| W21.13 | Rebound editions generated from the Travel Rescue repos, fully in Rebound's brand | hub, rebound | ✅ Done | scripts/editions/rebound.mjs --check passes and the Rebound sandbox shows only Rebound name, colours and type in every app. Done 2026-12-05 — rebound bundle 1.4.7 |
 
 ## Repositories
 

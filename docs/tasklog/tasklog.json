@@ -3065,6 +3065,46 @@
           ],
           "status": "todo",
           "doneWhen": "A problem → solution → facilitation deck (refund-or-keep, brand tiers, fit with a locker and partner network) and concept one-pagers for both editions, exported as PDF, following docs/PITCH-BRIEF.md."
+        },
+        {
+          "id": "W21.11",
+          "title": "Desktop sandbox: every prototype offline, Windows and Mac, both editions",
+          "repos": [
+            "hub",
+            "rebound"
+          ],
+          "status": "done",
+          "doneWhen": "The packaged app starts its own backend from seeded data, serves all eight apps, and a scripted run signs in with the demo in the traveller, rescue-point and admin apps.",
+          "done": {
+            "date": "2026-12-05",
+            "version": "customer 0.64.0-dev.15"
+          }
+        },
+        {
+          "id": "W21.12",
+          "title": "Android test builds of the four phone apps, downloadable from each repo",
+          "repos": [
+            "hub",
+            "partner",
+            "driver",
+            "servicer"
+          ],
+          "status": "doing",
+          "doneWhen": "Each APK installs on a phone and signs in against a sandbox reached over Wi-Fi."
+        },
+        {
+          "id": "W21.13",
+          "title": "Rebound editions generated from the Travel Rescue repos, fully in Rebound's brand",
+          "repos": [
+            "hub",
+            "rebound"
+          ],
+          "status": "done",
+          "doneWhen": "scripts/editions/rebound.mjs --check passes and the Rebound sandbox shows only Rebound name, colours and type in every app.",
+          "done": {
+            "date": "2026-12-05",
+            "version": "rebound bundle 1.4.7"
+          }
         }
       ]
     }
