@@ -203,8 +203,8 @@ export const run = internalMutation({
       slug: "rebound",
       brandMode: "standalone",
       theme: {
-        tokens: { "brand/primary": "#4F46E5", "brand/cta": "#5B52F0", "accent/plum": "#5C1A46" },
-        typography: { fontFamily: "Hanken Grotesk", headingFontFamily: "Hanken Grotesk" },
+        tokens: { "brand/primary": "#FF5A1F", "brand/cta": "#141414", "accent/plum": "#2A2420" },
+        typography: { fontFamily: "Inter Tight", headingFontFamily: "Archivo" },
         buttonStyle: "pill",
         logos: {
           wordmarkUrl: "https://picsum.photos/seed/rebound-wordmark/240/64",

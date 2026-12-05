@@ -1,5 +1,5 @@
 /**
- * Travel Rescue design tokens — derived from the luggage-storage platforms reference screens (PRD §5).
+ * Travel Rescue design tokens — the brand system shared with the website: signal orange, ink, warm paper.
  * These are the *base* (standalone Travel Rescue) values; white-label tenants override
  * a subset via `tenants.theme.tokens`. Consumed by RN (customer/partner) and the
  * Next.js admin (as the Tailwind preset source).
@@ -7,23 +7,23 @@
 
 export const colors = {
   brand: {
-    primary: "#4F46E5", // app chrome / header, primary fills
-    primaryPressed: "#4338CA", // pressed/hover, darker chrome
-    cta: "#5B52F0", // primary pill buttons
+    primary: "#FF5A1F", // app chrome / header, primary fills
+    primaryPressed: "#E2480F", // pressed/hover, darker chrome
+    cta: "#141414", // primary pill buttons
     onPrimary: "#FFFFFF",
   },
   accent: {
-    plum: "#5C1A46", // promo ribbon, review header, dark glyphs
-    plumOnLavTile: "#E9E5FB", // "Your booking includes" icon tiles
+    plum: "#2A2420", // promo ribbon, review header, dark glyphs
+    plumOnLavTile: "#FFE4D6", // "Your booking includes" icon tiles
   },
   surface: {
-    lavender: "#ECEAFE", // soft cards, sheets, info panels, marker halos
+    lavender: "#FFF1E9", // soft cards, sheets, info panels, marker halos
     page: "#FFFFFF",
-    muted: "#F4F5F7", // dividers, calendar panel bg
+    muted: "#F1F0EC", // dividers, calendar panel bg
   },
   text: {
-    ink: "#16161A", // primary text, heavy headings
-    secondary: "#6E7079",
+    ink: "#141414", // primary text, heavy headings
+    secondary: "#6B6862",
   },
   success: {
     text: "#1E8A5F", // "Open 24h", open status
@@ -40,13 +40,13 @@ export const colors = {
 } as const;
 
 /**
- * Heavy geometric grotesk; ship a near-match free face (Hanken Grotesk). Headings
+ * Travel Rescue type: Archivo for display, Inter Tight for text (Rebound uses Hanken Grotesk). Headings
  * are very bold/large (H1 ≈ 32–40px / 900).
  */
 export const typography = {
   fontFamily: {
-    display: "Hanken Grotesk",
-    body: "Hanken Grotesk",
+    display: "Archivo",
+    body: "Inter Tight",
   },
   scale: {
     display: { size: 40, lineHeight: 44, weight: "900" },
@@ -83,14 +83,14 @@ export const radii = {
 /** Soft, low-contrast shadows; cards lift gently off lavender/white. */
 export const elevation = {
   card: {
-    shadowColor: "#16161A",
+    shadowColor: "#141414",
     shadowOpacity: 0.06,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
     elevation: 3,
   },
   sheet: {
-    shadowColor: "#16161A",
+    shadowColor: "#141414",
     shadowOpacity: 0.12,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: -4 },

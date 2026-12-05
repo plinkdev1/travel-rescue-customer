@@ -1,6 +1,6 @@
 /**
  * Web head bootstrap. Expo's `single` web output uses a fixed index.html
- * template (it ignores app/+html.tsx), so we inject the Hanken Grotesk display
+ * template (it ignores app/+html.tsx), so we inject the Archivo + Inter Tight
  * face and Leaflet (map) at runtime. No-op off web. Idempotent.
  */
 import { Platform } from "react-native";
@@ -18,7 +18,7 @@ export function installWebHead() {
   add("rb-font", () => {
     const l = document.createElement("link");
     l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap";
+    l.href = "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter+Tight:wght@400;500;600;700;800&display=swap";
     return l;
   });
   add("rb-leaflet-css", () => {
@@ -36,8 +36,8 @@ export function installWebHead() {
   add("rb-base-css", () => {
     const st = document.createElement("style");
     st.innerHTML = `
-      body { font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-      .leaflet-container { background: #ECEAFE; font-family: inherit; }
+      body { font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+      .leaflet-container { background: #FFF1E9; font-family: inherit; }
       .leaflet-control-attribution { font-size: 9px; opacity: .5; }
     `;
     return st;

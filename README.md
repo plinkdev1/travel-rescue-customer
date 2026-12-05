@@ -10,6 +10,8 @@
 ![role](https://img.shields.io/badge/role-Canonical%20%C2%B7%20Expo%20%2B%20Convex-6B6862)
 ![backend tests](https://img.shields.io/badge/backend%20tests-279%20tests-1E8A5F)
 
+<a href="#the-idea-in-one-minute">The idea</a> · <a href="#the-storefront">The storefront</a> · <a href="#what-this-repository-is">This repository</a> · <a href="#the-platform">The platform</a> · <a href="#where-it-stands">Where it stands</a> · <a href="#ownership">Ownership</a>
+
 </div>
 
 > [!NOTE]
@@ -36,6 +38,17 @@ worst moment of their trip.
 high-intent customer opening their product at exactly the moment they need it. And the hard
 part, a network of lockers and partner shops in every city, already exists: a luggage-storage
 network could carry the kits on shelves it already has, for the same travellers.
+
+## The storefront
+
+The Travel Rescue website — how a traveller first meets the product. Four kit tiers, a booking flow
+in the commerce style, built for phones first.
+
+| Home | Four kit tiers |
+|:---:|:---:|
+| <img src="./docs/brand/site-home.png" width="420" alt="Travel Rescue home page" /> | <img src="./docs/brand/site-kits.png" width="420" alt="Travel Rescue kit tiers: Essentials, Comfort, Premium, Luxury" /> |
+| **A kit page** | **On a phone** |
+| <img src="./docs/brand/site-kit-page.png" width="420" alt="Travel Rescue Luxury Kit page" /> | <img src="./docs/brand/site-phone.png" width="200" alt="Travel Rescue home page on a phone" /> |
 
 ## What this repository is
 
@@ -143,8 +156,7 @@ What is verified:
 - Sign-in is real (Convex Auth): every function finds the caller from the session, never from
   an argument; each app has its own sign-in; staff join by invitation only.
 
-What is not done yet, on purpose and in writing
-([audit](https://github.com/plinkdev1/travel-rescue-customer/blob/main/docs/AUDIT-2026-11.md)):
+What is not done yet, on purpose and in writing ([audit](https://github.com/plinkdev1/travel-rescue-customer/blob/main/docs/AUDIT-2026-11.md)):
 
 - **Payments are simulated.** Stripe Connect is the proposed provider, pending the owner's
   decision; exactly one provider is ever active per operator.

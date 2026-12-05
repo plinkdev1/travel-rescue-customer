@@ -112,7 +112,7 @@ export function SpotChoiceCard({
         borderRadius: t.radii.card,
         backgroundColor: t.colors.surface.page,
         overflow: "hidden",
-        shadowColor: "#16161A",
+        shadowColor: "#141414",
         shadowOpacity: 0.06,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 6 },

@@ -42,6 +42,8 @@ function header(r) {
 
 ${badges}
 
+${contents(r)}
+
 </div>
 
 > [!NOTE]
@@ -69,6 +71,38 @@ high-intent customer opening their product at exactly the moment they need it. A
 part, a network of lockers and partner shops in every city, already exists: a luggage-storage
 network could carry the kits on shelves it already has, for the same travellers.
 
+${storefront(r)}`;
+}
+
+/** Anchor links to the sections every README has, in order. */
+function contents(r) {
+  const items = [["The idea", "the-idea-in-one-minute"]];
+  if (r.dir !== "travel-rescue-website") items.push(["The storefront", "the-storefront"]);
+  items.push([r.contentsLabel ?? "This repository", "what-this-repository-is"]);
+  items.push([r.public ? "The full product" : r.edition === "rebound" ? "The Rebound apps" : "The platform", r.public ? "the-full-product" : r.edition === "rebound" ? "the-rebound-apps" : "the-platform"]);
+  if (!r.public) items.push(["Where it stands", "where-it-stands"]);
+  items.push(["Ownership", "ownership"]);
+  return items.map(([t, a]) => `<a href="#${a}">${t}</a>`).join(" · ");
+}
+
+/**
+ * The edition's own website first, so anyone opening the repository sees the brand before
+ * the code. Screens live in docs/brand/site-*.png, copied per edition by sync-site-shots.
+ */
+function storefront(r) {
+  if (r.dir === "travel-rescue-website") return "";
+  const name = r.edition === "rebound" ? "Rebound" : "Travel Rescue";
+  return `## The storefront
+
+The ${name} website — how a traveller first meets the product. Four kit tiers, a booking flow
+in the commerce style, built for phones first.
+
+| Home | Four kit tiers |
+|:---:|:---:|
+| <img src="./docs/brand/site-home.png" width="420" alt="${name} home page" /> | <img src="./docs/brand/site-kits.png" width="420" alt="${name} kit tiers: Essentials, Comfort, Premium, Luxury" /> |
+| **A kit page** | **On a phone** |
+| <img src="./docs/brand/site-kit-page.png" width="420" alt="${name} Luxury Kit page" /> | <img src="./docs/brand/site-phone.png" width="200" alt="${name} home page on a phone" /> |
+
 `;
 }
 
@@ -80,6 +114,22 @@ The live product is eight apps on one real-time backend: the traveller's app you
 an app for rescue points (cafés, hotels, lockers), a courier app, a servicing app for returned
 kits, an admin and brand console, an internal operations console, an operator toolkit and the
 marketing website — in two brand editions. Their source and backend are private.
+
+`;
+  }
+  if (r.edition === "rebound") {
+    return `## The Rebound apps
+
+The Rebound edition of each app, in [\`repos/\`](./repos). Same platform underneath — one
+real-time backend, one typed API — with Rebound's name, mark, indigo palette, Hanken Grotesk
+type and voice set by the operator's theme.
+
+| App | For | Built with |
+|---|---|---|
+${REPOS.filter((x) => x.edition === "travel-rescue" && !["travel-rescue-ecosystem", "travel-rescue-public-demo"].includes(x.dir)).map((x) => {
+  const n = x.dir.replace("travel-rescue-", "rebound-");
+  return `| [\`${n}\`](./repos/${n}) | ${x.who} | ${x.platform} |`;
+}).join("\n")}
 
 `;
   }
@@ -119,8 +169,7 @@ What is verified:
 - Sign-in is real (Convex Auth): every function finds the caller from the session, never from
   an argument; each app has its own sign-in; staff join by invitation only.
 
-What is not done yet, on purpose and in writing
-([audit](${GH}/travel-rescue-customer/blob/main/docs/AUDIT-2026-11.md)):
+What is not done yet, on purpose and in writing${r.edition === "rebound" ? "" : ` ([audit](${GH}/travel-rescue-customer/blob/main/docs/AUDIT-2026-11.md))`}:
 
 - **Payments are simulated.** Stripe Connect is the proposed provider, pending the owner's
   decision; exactly one provider is ever active per operator.

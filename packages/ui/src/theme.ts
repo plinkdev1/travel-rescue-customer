@@ -63,7 +63,7 @@ export function resolveTheme(theme?: TenantTheme): ResolvedTheme {
   // Deep, mutable clone of the default colour palette.
   const colors = JSON.parse(JSON.stringify(baseColors)) as unknown as ThemeColors;
 
-  // Apply flat "group/key" overrides (e.g. "brand/primary": "#4F46E5").
+  // Apply flat "group/key" overrides (e.g. "brand/primary": "#FF5A1F").
   for (const [key, value] of Object.entries(theme?.tokens ?? {})) {
     const [group, token] = key.split("/");
     const bucket = (colors as unknown as Record<string, Record<string, string>>)[group];

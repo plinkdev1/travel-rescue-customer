@@ -20,5 +20,5 @@ export type MapViewProps = {
 };
 
 export default function MapView(_props: MapViewProps) {
-  return <View style={{ flex: 1, backgroundColor: "#ECEAFE" }} />;
+  return <View style={{ flex: 1, backgroundColor: "#FFF1E9" }} />;
 }

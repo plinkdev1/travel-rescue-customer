@@ -6,6 +6,7 @@
  *
  * Usage: node scripts/capture-customer.mjs
  */
+import { existsSync } from "node:fs";
 import http from "node:http";
 import { readFile, mkdir, stat } from "node:fs/promises";
 import path from "node:path";
@@ -93,7 +94,7 @@ async function main() {
   // The sandbox egress proxy MITMs TLS with a CA that Chromium doesn't trust, so
   // external CDNs (fonts, Leaflet, OSM tiles) fail cert checks here. Ignore cert
   // errors for screenshots only — the deployed app is unaffected.
-  const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
+  const browser = await chromium.launch({ args: ["--ignore-certificate-errors"], ...(existsSync("/opt/pw-browsers/chromium") ? { executablePath: "/opt/pw-browsers/chromium" } : {}) });
   const ctx = await browser.newContext({
     ignoreHTTPSErrors: true,
     viewport: { width: 390, height: 844 },

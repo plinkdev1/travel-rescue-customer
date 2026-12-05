@@ -35,7 +35,7 @@ export default function MapView({
   selectedId,
   onSelectMarker,
   onPressMap,
-  tint = "#4F46E5",
+  tint = "#FF5A1F",
 }: MapViewProps) {
   const elRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);

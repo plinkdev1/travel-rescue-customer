@@ -105,3 +105,9 @@ finished company and not a pitch to fund a separate brand.
   and lockers into the airports themselves, far faster than a startup could alone.
 - **The flywheel.** More kits on shelves → more rescues → more brands paying for placement →
   more partners and drivers earning → more locations and lockers → more rescues.
+- **It stays asset-light.** Brands and service partners handle the stock from top to bottom —
+  items, cases, the safe zips and seals, washing and refurbishment. The network operator
+  supplies shelf space, software and customers, and takes a cut: no inventory on its books.
+- **Cross-sell.** Someone rescued by the network is far more likely to come back for luggage
+  storage than a cold user.
+

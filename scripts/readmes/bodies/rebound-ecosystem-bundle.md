@@ -22,12 +22,6 @@ repositories listed under *The platform* below.
 
 ## Product tour
 
-### Website — the Rebound edition
-
-|  |  |  |
-|:--:|:--:|:--:|
-| <img src="./gallery/website-home.png" width="360" alt="Rebound home page" /> | <img src="./gallery/website-how.png" width="360" alt="How it works" /> | <img src="./gallery/website-phone-kit.png" width="150" alt="Kit page on a phone" /> |
-
 ### The apps
 
 |  |  |  |  |

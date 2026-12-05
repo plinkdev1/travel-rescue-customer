@@ -14,13 +14,6 @@ individual repositories listed under *The platform* below; when the two differ, 
 | <img src="./gallery/customer-home.png" width="195" alt="Map of nearby rescue points" /> | <img src="./gallery/customer-spot.png" width="195" alt="A rescue point" /> | <img src="./gallery/customer-dates.png" width="195" alt="Choose dates" /> | <img src="./gallery/customer-booking.png" width="195" alt="Booking review" /> |
 | <img src="./gallery/customer-track.png" width="195" alt="Following the sealed kit" /> | <img src="./gallery/customer-rate.png" width="195" alt="Rating" /> | <img src="./gallery/customer-notifications.png" width="195" alt="Notifications" /> | <img src="./gallery/customer-languages.png" width="195" alt="16 languages, right-to-left included" /> |
 
-### Marketing website — two editions, four kit tiers
-
-|  |  |
-|:--:|:--:|
-| <img src="./gallery/website-hero.png" width="400" alt="Home page with offer badge" /> | <img src="./gallery/website-kits.png" width="400" alt="Essentials, Comfort, Premium and Luxury" /> |
-| <img src="./gallery/website-how.png" width="400" alt="Every kit, item by item" /> | <img src="./gallery/website-delivery.png" width="400" alt="Luxury Kit page" /> |
-
 ### Admin and brand console
 
 <p>
