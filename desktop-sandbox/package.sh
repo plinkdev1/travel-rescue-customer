@@ -19,7 +19,8 @@ OUT="$B/out"; rm -rf "$OUT"; mkdir -p "$OUT"
 payload() { # $1 = destination app folder, $2 = backend zip target, $3 = backend file name
   local dest="$1"
   mkdir -p "$dest/backend"
-  cp "$HERE/main.js" "$HERE/package.json" "$dest/"
+  cp "$HERE/main.js" "$dest/"
+  node -e 'const [src, out, name] = process.argv.slice(1); const p = JSON.parse(require("fs").readFileSync(src)); p.name = name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); p.productName = name; require("fs").writeFileSync(out, JSON.stringify(p, null, 2));' "$HERE/package.json" "$dest/package.json" "$NAME"
   cp -r "$HERE/launcher" "$dest/launcher"
   [ -d "$B/launcher-img" ] && cp "$B/launcher-img/"* "$dest/launcher/img/"
   cp -r "$B/apps" "$dest/apps"
@@ -57,7 +58,7 @@ if [ -f "$B/dl/electron-linux-x64.zip" ]; then
   unzip -q "$B/dl/electron-linux-x64.zip" -d "$X"
   mv "$X/electron" "$X/travel-rescue-sandbox"
   D="$X/resources/app"; mkdir -p "$D/backend"
-  cp "$HERE/main.js" "$HERE/package.json" "$D/"; cp -r "$HERE/launcher" "$D/launcher"; [ -d "$B/launcher-img" ] && cp "$B/launcher-img/"* "$D/launcher/img/"; cp -r "$B/apps" "$D/apps"
+  cp "$HERE/main.js" "$D/"; node -e 'const [src, out, name] = process.argv.slice(1); const p = JSON.parse(require("fs").readFileSync(src)); p.name = name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); p.productName = name; require("fs").writeFileSync(out, JSON.stringify(p, null, 2));' "$HERE/package.json" "$D/package.json" "$NAME"; cp -r "$HERE/launcher" "$D/launcher"; [ -d "$B/launcher-img" ] && cp "$B/launcher-img/"* "$D/launcher/img/"; cp -r "$B/apps" "$D/apps"
   cp -r "$B/seed-data" "$D/data"; cp "$B/sandbox.json" "$D/sandbox.json"
   cp "${LINUX_BACKEND:?set LINUX_BACKEND to a Linux convex-local-backend}" "$D/backend/convex-local-backend"; chmod +x "$D/backend/convex-local-backend"
 fi

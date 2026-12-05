@@ -50,7 +50,8 @@ function serve(dir, port) {
   });
 }
 
-const dataDir = () => path.join(app.getPath("userData"), "sandbox-data");
+// Each edition keeps its own data, keyed by its backend instance — never shared.
+const dataDir = () => path.join(app.getPath("userData"), `sandbox-data-${CFG.instanceName}`);
 function freshData() {
   fs.rmSync(dataDir(), { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, "data"), dataDir(), { recursive: true });

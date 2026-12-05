@@ -24,14 +24,19 @@ repositories listed under *The platform* below.
 
 ### The apps
 
-|  |  |  |  |
-|:--:|:--:|:--:|:--:|
-| <img src="./repos/rebound-customer/docs/screenshots/customer-home.png" width="185" alt="Traveller: map" /> | <img src="./repos/rebound-customer/docs/screenshots/customer-tiers.png" width="185" alt="Traveller: kit tiers" /> | <img src="./repos/rebound-customer/docs/screenshots/customer-track.png" width="185" alt="Traveller: follow the sealed kit" /> | <img src="./repos/rebound-partner/docs/screenshots/08-walkin.png" width="185" alt="Rescue point: walk-in rental" /> |
-| <img src="./repos/rebound-driver/docs/screenshots/03-leg.png" width="185" alt="Courier: a leg" /> | <img src="./repos/rebound-servicer/docs/screenshots/03-job.png" width="185" alt="Servicer: inspection" /> | <img src="./repos/rebound-partner/docs/screenshots/03-job.png" width="185" alt="Rescue point: hand-over" /> | <img src="./repos/rebound-customer/docs/screenshots/customer-review.png" width="185" alt="Traveller: review and pay" /> |
+Captured from the Rebound desktop sandbox — every app on its own Rebound backend.
 
-<p>
-<img src="./repos/rebound-admin/docs/screenshots/01-overview.png" width="400" alt="Admin overview" /> <img src="./repos/rebound-admin/docs/screenshots/07-white-label.png" width="400" alt="White-label theme" />
-</p>
+| Traveller | Rescue point | Courier | Servicer |
+|:--:|:--:|:--:|:--:|
+| <img src="./repos/rebound-customer/docs/screenshots/sandbox-customer.png" width="185" alt="Traveller app: map of rescue points" /> | <img src="./repos/rebound-partner/docs/screenshots/sandbox-partner.png" width="185" alt="Rescue point: queue" /> | <img src="./repos/rebound-driver/docs/screenshots/sandbox-driver.png" width="185" alt="Courier: available legs" /> | <img src="./repos/rebound-servicer/docs/screenshots/sandbox-servicer.png" width="185" alt="Servicer: service queue" /> |
+
+| Admin and brand console | Operator toolkit |
+|:--:|:--:|
+| <img src="./repos/rebound-admin/docs/screenshots/sandbox-admin.png" width="400" alt="Admin console overview" /> | <img src="./repos/rebound-operator-toolkit/docs/screenshots/sandbox-toolkit.png" width="400" alt="Operator toolkit" /> |
+
+### The desktop sandbox
+
+<img src="./docs/brand/sandbox-launcher.png" width="640" alt="Rebound Sandbox launcher" />
 
 ## In this bundle
 

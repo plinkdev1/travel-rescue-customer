@@ -79,7 +79,14 @@ ${storefront(r)}`;
  * and this repo's Android test app when its APK is committed in downloads/.
  */
 function tryIt(r) {
-  if (r.public || r.edition === "rebound") return "";
+  if (r.public) return "";
+  if (r.edition === "rebound") {
+    return `> [!TIP]
+> **Try it** — every Rebound app on your computer, offline, with sample data and demo sign-in:
+> [Rebound Sandbox for Windows and Mac](${GH}/rebound-ecosystem-bundle/releases/latest)
+
+`;
+  }
   const apk = fs.existsSync(path.join(ROOT, r.dir, "downloads")) ? fs.readdirSync(path.join(ROOT, r.dir, "downloads")).find((f) => f.endsWith(".apk")) : null;
   const rows = [
     `| **Every prototype on your computer** — Windows and Mac, offline, sample data, demo sign-in | [Travel Rescue Sandbox](${GH}/travel-rescue-customer/releases/latest) |`,
